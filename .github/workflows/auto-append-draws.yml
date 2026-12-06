@@ -54,8 +54,19 @@ jobs:
       - name: Build React production bundle
         run: npm run build
 
+      - name: Check Firebase Hosting deploy secret
+        id: fb_secret
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DRESULTS_4F6EF }}
+        run: |
+          if [ -n "$SA_JSON" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy to Firebase Hosting (dresults-4f6ef)
-        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DRESULTS_4F6EF != '' }}
+        if: steps.fb_secret.outputs.configured == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
