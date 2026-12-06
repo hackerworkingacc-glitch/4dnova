@@ -1,18 +1,14 @@
 /**
- * 4DNova — Resumable Vertex AI / Nano Banana 2 (gemini-3.1-flash-image) 2x2 Nanyang Art Generator
- * ===============================================================================================
- * Generates authentic Malaysian/Nanyang vintage hand-painted gouache 2x2 quad sheets,
- * converts them to crisp 768x768 WebP (~45 KB each), and updates public/data/dict-art-manifest.json.
- *
- * Authentication (loaded automatically from .env.local or environment):
- *   Option A (Simplest): VERTEX_API_KEY=...   (from "Get API key" in Gemini Platform Studio)
- *   Option B (Service Account): GOOGLE_APPLICATION_CREDENTIALS=path/to/key.sa.json
- *                               VERTEX_PROJECT_ID=project-2e3bed8e-cd31-4846-a47
+ * 4DNova — Multi-Lane Vertex AI ADC 2x2 Nanyang Hand-Painted Art Generator
+ * ========================================================================
+ * Uses Google Application Default Credentials (ADC) across multiple Vertex AI
+ * regional/model lanes to stay smoothly inside Free Trial RPM limits while
+ * maximizing throughput (zero API keys, zero service account key files!).
  *
  * Usage:
- *   node scripts/art/generate-dict-art.mjs --limit=2              # Test 2 quads (8 illustrations)
- *   node scripts/art/generate-dict-art.mjs --tier=1               # Generate all Tier 1 (popular + 大伯公 3D)
- *   node scripts/art/generate-dict-art.mjs --concurrency=4        # Full resumable run
+ *   node scripts/art/generate-dict-art.mjs --limit=6     # Test all lanes
+ *   node scripts/art/generate-dict-art.mjs --tier=1      # Generate Tier 1 (744 quads / 2,976 concepts)
+ *   node scripts/art/generate-dict-art.mjs               # Full resumable run (2,931 quads / 11,724 concepts)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,23 +19,13 @@ const ROOT = process.cwd();
 const QUEUE_PATH = path.join(ROOT, 'scripts', 'art', 'queue.json');
 const SHEETS_DIR = path.join(ROOT, 'public', 'images', 'dict-sheets');
 const MANIFEST_PATH = path.join(ROOT, 'public', 'data', 'dict-art-manifest.json');
-const MODEL_ID = process.env.VERTEX_IMAGE_MODEL || 'gemini-3.1-flash-image';
+const PROJECT_ID = (process.env.VERTEX_PROJECT_ID || 'project-2e3bed8e-cd31-4846-a47').trim();
 
-function loadEnvLocal() {
-  for (const fname of ['.env.local', '.env']) {
-    const p = path.join(ROOT, fname);
-    if (!fs.existsSync(p)) continue;
-    for (const line of fs.readFileSync(p, 'utf8').split(/\r?\n/)) {
-      const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
-      if (!m) continue;
-      let val = m[2].trim();
-      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
-        val = val.slice(1, -1);
-      }
-      if (!process.env[m[1]]) process.env[m[1]] = val;
-    }
-  }
-}
+// 2 independent model lanes (matches Free Trial ~5-6 RPM project ceiling cleanly with near-zero 429s!)
+const LANES = [
+  { location: 'global', model: 'gemini-3.1-flash-image' },
+  { location: 'us-central1', model: 'gemini-2.5-flash-image' }
+];
 
 const adcAuth = new GoogleAuth({
   scopes: ['https://www.googleapis.com/auth/cloud-platform']
@@ -67,7 +53,7 @@ function buildQuadPrompt(quad) {
     'Create a STRICT 2x2 four-panel square grid illustration sheet (4 equal square panels arranged 2 across by 2 down, meeting cleanly at exact 50% vertical and 50% horizontal center lines with NO outer margins and NO thick borders).',
     'Art style for ALL 4 panels: warm nostalgic Malaysian Nanyang vintage hand-painted editorial gouache & ink-line storybook illustration, rich warm sunlit palette, fine ink contour details, authentic Southeast Asian / Malaysian shophouse everyday atmosphere (wooden shutters, iron grilles, ceramic flowerpots, bamboo steamers, kopitiam textures where natural).',
     'CRITICAL RULES:',
-    '1. ABSOLUTELY NO TEXT, NO NUMBERS, NO LETTERS, NO CHINESE CHARACTERS, NO CAPTIONS, NO LABELS, NO WATERMARKS anywhere inside any panel!',
+    '1. ABSOLUTELY NO TEXT, NO NUMBERS, NO LETTERS, NO CHINESE CHARACTERS, NO CAPTIONS, NO LABELS, NO WATERMARKS anywhere inside any panel (keep signs, tins, books and banners purely decorative with no readable words)!',
     '2. Each panel must be an edge-to-edge full-bleed square scene occupying its exact 50%x50% quadrant.',
     '3. Keep all subjects family-friendly, tasteful, and vividly recognizable at a glance.',
     'Subjects for the 4 equal square panels:',
@@ -75,30 +61,28 @@ function buildQuadPrompt(quad) {
   ].join('\n');
 }
 
-async function generateQuadImageBuffer(prompt) {
-  const bearerToken = (process.env.VERTEX_ACCESS_TOKEN || '').trim();
-  const projectId = (process.env.VERTEX_PROJECT_ID || 'project-2e3bed8e-cd31-4846-a47').trim();
+function buildEndpointUrl(location, model) {
+  const host = location === 'global' ? 'aiplatform.googleapis.com' : `${location}-aiplatform.googleapis.com`;
+  return `https://${host}/v1/projects/${PROJECT_ID}/locations/${location}/publishers/google/models/${model}:generateContent`;
+}
 
+async function generateQuadOnLane(prompt, lane) {
+  const token = await getAdcBearerToken();
+  const url = buildEndpointUrl(lane.location, lane.model);
   const body = {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
     generationConfig: {
       responseModalities: ['IMAGE'],
-      imageConfig: {
-        aspectRatio: '1:1',
-        imageSize: '1K'
-      }
+      imageConfig: { aspectRatio: '1:1' }
     }
   };
-
-  const token = bearerToken || (await getAdcBearerToken());
-  const url = `https://aiplatform.googleapis.com/v1/projects/${projectId}/locations/global/publishers/google/models/${MODEL_ID}:generateContent`;
   const headers = {
     'Content-Type': 'application/json',
     Authorization: `Bearer ${token}`,
-    'x-goog-user-project': projectId
+    'x-goog-user-project': PROJECT_ID
   };
 
-  for (let attempt = 1; attempt <= 5; attempt++) {
+  for (let attempt = 1; attempt <= 8; attempt++) {
     const resp = await fetch(url, {
       method: 'POST',
       headers,
@@ -107,15 +91,17 @@ async function generateQuadImageBuffer(prompt) {
     });
 
     if (resp.status === 429 || resp.status >= 500) {
-      const waitMs = Math.min(30000, 2000 * Math.pow(2, attempt - 1));
-      console.warn(`  [HTTP ${resp.status}] backing off ${waitMs}ms (attempt ${attempt}/5)...`);
+      const waitMs = Math.min(60000, 10000 * attempt + Math.floor(Math.random() * 3000));
+      console.warn(`  [${lane.location}/${lane.model} HTTP ${resp.status}] sleep ${waitMs}ms (${attempt}/8)...`);
       await new Promise((r) => setTimeout(r, waitMs));
       continue;
     }
 
     const json = await resp.json();
     if (!resp.ok) {
-      throw new Error(`HTTP ${resp.status}: ${JSON.stringify(json).slice(0, 400)}`);
+      const err = new Error(`HTTP ${resp.status}: ${JSON.stringify(json).slice(0, 260)}`);
+      err.status = resp.status;
+      throw err;
     }
 
     const parts = json?.candidates?.[0]?.content?.parts || [];
@@ -123,9 +109,9 @@ async function generateQuadImageBuffer(prompt) {
       const b64 = part?.inlineData?.data;
       if (b64) return Buffer.from(b64, 'base64');
     }
-    throw new Error(`No inlineData image returned: ${JSON.stringify(json).slice(0, 300)}`);
+    throw new Error(`No inlineData returned (${lane.location}): ${JSON.stringify(json).slice(0, 200)}`);
   }
-  throw new Error('Exhausted retries after rate limiting / server errors');
+  throw new Error(`Exhausted retries on ${lane.location}/${lane.model}`);
 }
 
 function writeManifest(queue) {
@@ -135,8 +121,6 @@ function writeManifest(queue) {
       : []
   );
 
-  // Compact manifest: { sheets: { [conceptKey]: [sheetId, slot] } }
-  // e.g. "zh:大伯公": ["q0000", 0]
   const map = {};
   let covered = 0;
   for (const q of queue.quads) {
@@ -152,7 +136,6 @@ function writeManifest(queue) {
 }
 
 async function main() {
-  loadEnvLocal();
   if (!fs.existsSync(QUEUE_PATH)) {
     throw new Error('Missing scripts/art/queue.json — run `node scripts/art/build-queue.mjs` first!');
   }
@@ -161,11 +144,11 @@ async function main() {
   const args = process.argv.slice(2);
   const limitArg = args.find((a) => a.startsWith('--limit='));
   const tierArg = args.find((a) => a.startsWith('--tier='));
-  const concArg = args.find((a) => a.startsWith('--concurrency='));
+  const delayArg = args.find((a) => a.startsWith('--delay='));
 
   const limit = limitArg ? Number(limitArg.slice(8)) : Infinity;
   const maxTier = tierArg ? Number(tierArg.slice(7)) : 3;
-  const concurrency = Math.max(1, Math.min(8, concArg ? Number(concArg.slice(14)) : 3));
+  const laneDelayMs = delayArg ? Number(delayArg.slice(8)) : 18000;
 
   const queue = JSON.parse(fs.readFileSync(QUEUE_PATH, 'utf8'));
   const pending = queue.quads.filter((q) => {
@@ -174,39 +157,58 @@ async function main() {
   });
 
   const targets = pending.slice(0, limit);
+  const activeLanes = LANES.slice(0, Math.min(LANES.length, targets.length || 1));
+
   console.log(
-    `Model: ${MODEL_ID} | Pending (tier <= ${maxTier}): ${pending.length} quads | Running: ${targets.length} quads (concurrency=${concurrency})`
+    `Multi-Lane ADC Generator | Project: ${PROJECT_ID} | Pending (tier <= ${maxTier}): ${pending.length} | Running: ${targets.length} across ${activeLanes.length} lanes (delay=${laneDelayMs}ms)`
   );
 
   let done = 0;
   let failed = 0;
   let cursor = 0;
+  const tStart = Date.now();
 
-  const worker = async (wid) => {
-    while (cursor < targets.length) {
+  const worker = async (lane, laneIdx) => {
+    // Stagger worker startup by 1.2s each so initial burst doesn't collide
+    await new Promise((r) => setTimeout(r, laneIdx * 1200));
+    let laneBroken = false;
+
+    while (cursor < targets.length && !laneBroken) {
       const idx = cursor++;
       const q = targets[idx];
       const outPath = path.join(SHEETS_DIR, `${q.id}.webp`);
       const label = q.items.map((i) => i.zh || i.en).join(' | ');
       try {
-        const rawBuf = await generateQuadImageBuffer(buildQuadPrompt(q));
+        const rawBuf = await generateQuadOnLane(buildQuadPrompt(q), lane);
         await sharp(rawBuf)
-          .resize(768, 768, { fit: 'cover' })
-          .webp({ quality: 80, effort: 4 })
+          .resize(640, 640, { fit: 'cover' })
+          .webp({ quality: 74, effort: 4 })
           .toFile(outPath);
         done++;
-        console.log(`[W${wid}] OK ${q.id} (${done}/${targets.length}): ${label}`);
-        if (done % 10 === 0) writeManifest(queue);
+        const mins = ((Date.now() - tStart) / 60000).toFixed(1);
+        console.log(`[${lane.location}] OK ${q.id} (${done}/${targets.length}, ${mins}m): ${label}`);
+        if (done % 5 === 0) writeManifest(queue);
       } catch (err) {
+        if (err.status === 404 || err.status === 403) {
+          console.error(`[${lane.location}] Disabling unsupported lane: ${err.message}`);
+          // Put item back onto global fallback? Just mark failed so next resumable pass grabs it
+          laneBroken = true;
+        } else {
+          console.error(`[${lane.location}] FAIL ${q.id} (${label}): ${err.message}`);
+        }
         failed++;
-        console.error(`[W${wid}] FAIL ${q.id} (${label}): ${err.message}`);
+      }
+      if (cursor < targets.length && !laneBroken && laneDelayMs > 0) {
+        await new Promise((r) => setTimeout(r, laneDelayMs));
       }
     }
   };
 
-  await Promise.all(Array.from({ length: concurrency }, (_, i) => worker(i + 1)));
+  await Promise.all(activeLanes.map((lane, i) => worker(lane, i)));
   const stats = writeManifest(queue);
-  console.log(`Finished batch: ${done} succeeded, ${failed} failed | Total live sheets: ${stats.sheetsCount} (${stats.covered} concepts covered)`);
+  console.log(
+    `Finished batch in ${((Date.now() - tStart) / 60000).toFixed(1)}m: ${done} succeeded, ${failed} failed | Total live sheets: ${stats.sheetsCount} (${stats.covered} concepts covered)`
+  );
 }
 
 main().catch((err) => {

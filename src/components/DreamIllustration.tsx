@@ -50,7 +50,8 @@ interface DictArtManifest {
   version: number;
   sheetsCount: number;
   covered: number;
-  map: Record<string, [string, number]>;
+  // [sheetId, slot] for 2x2 quad, or [sheetId, slot, 4] for 4x4 16-panel sheet
+  map: Record<string, [string, number] | [string, number, number]>;
 }
 
 let manifestCache: DictArtManifest | null = null;
@@ -78,13 +79,34 @@ function normalizeConceptKey(en = '', zh = ''): string {
   return '';
 }
 
-// Slight 2% inset per panel inside the 2x2 quad guarantees zero seam artifacts between panels!
-const SLOT_BG_POSITION: Record<number, string> = {
+// Exact crop positions (trims ~1.5% on each side so gridlines never peek into the card!)
+const SLOT_BG_2X2: Record<number, string> = {
   0: '1% 1%',
   1: '99% 1%',
   2: '1% 99%',
   3: '99% 99%'
 };
+
+// For 4x4 sheet with backgroundSize 412% 412%: cell centers cleanly trimmed inside 25%/50%/75% gridlines
+const GRID4_POS = ['0.48%', '33.49%', '66.51%', '99.52%'];
+function getBgStyleForSheet(sheetId: string, slot: number, grid: number): React.CSSProperties {
+  if (grid === 4) {
+    const row = Math.floor(slot / 4);
+    const col = slot % 4;
+    return {
+      backgroundImage: `url('/images/dict-sheets/${sheetId}.webp')`,
+      backgroundSize: '412% 412%',
+      backgroundPosition: `${GRID4_POS[col] || '0.48%'} ${GRID4_POS[row] || '0.48%'}`,
+      backgroundRepeat: 'no-repeat'
+    };
+  }
+  return {
+    backgroundImage: `url('/images/dict-sheets/${sheetId}.webp')`,
+    backgroundSize: '206% 206%',
+    backgroundPosition: SLOT_BG_2X2[slot] || '1% 1%',
+    backgroundRepeat: 'no-repeat'
+  };
+}
 
 function pickIcon(text: string) {
   const s = text.toLowerCase();
@@ -173,7 +195,7 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
   const artHit = conceptKey && manifest?.map ? manifest.map[conceptKey] : undefined;
 
   if (artHit) {
-    const [sheetId, slot] = artHit;
+    const [sheetId, slot, grid = 2] = artHit;
     const sizeCls = compact ? 'h-24 w-24' : 'h-36 w-36 sm:h-40 sm:w-40';
     return (
       <div
@@ -183,12 +205,7 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
       >
         <div
           className="h-full w-full transition-transform duration-300 hover:scale-105"
-          style={{
-            backgroundImage: `url('/images/dict-sheets/${sheetId}.webp')`,
-            backgroundSize: '206% 206%',
-            backgroundPosition: SLOT_BG_POSITION[slot] || '1% 1%',
-            backgroundRepeat: 'no-repeat'
-          }}
+          style={getBgStyleForSheet(sheetId, slot, grid)}
         />
       </div>
     );
