@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { RefreshCw, Volume2, VolumeX, Radio, Play, Square } from 'lucide-react';
+import { RefreshCw, Volume2, VolumeX, Radio, Calendar } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { playRevealChime } from '../utils/liveChime';
@@ -47,44 +47,6 @@ const OP_LABELS: Record<string, { en: string; zh: string; dot: string }> = {
   S: { en: 'Singapore 4D', zh: '新加坡万字', dot: 'bg-[#0284C7]' }
 };
 
-function maskFeedForSimulation<T extends Record<string, Standard4DFeed | undefined>>(raw: T, keys: string[]): T {
-  const clone: Record<string, Standard4DFeed | undefined> = { ...raw };
-  for (const k of keys) {
-    const src = raw[k];
-    if (!src) continue;
-    const masked: Standard4DFeed = { ...src, LS: '1', P1: '----', P2: '----', P3: '----' };
-    for (let i = 1; i <= 13; i++) {
-      if (masked[`S${i}`] !== undefined) masked[`S${i}`] = '----';
-    }
-    for (let i = 1; i <= 10; i++) {
-      if (masked[`C${i}`] !== undefined) masked[`C${i}`] = '----';
-    }
-    clone[k] = masked;
-  }
-  return clone as T;
-}
-
-function getRevealQueue(raw: Record<string, Standard4DFeed | undefined>, opKeys: string[]) {
-  // Authentic official draw order: Consolation -> Special -> 3rd -> 2nd -> 1st Prize!
-  const slots = [
-    ...Array.from({ length: 10 }, (_, i) => `C${i + 1}`),
-    ...Array.from({ length: 13 }, (_, i) => `S${i + 1}`),
-    'P3',
-    'P2',
-    'P1'
-  ];
-  const queue: { op: string; field: string; val: string }[] = [];
-  for (const field of slots) {
-    for (const op of opKeys) {
-      const val = raw[op]?.[field];
-      if (val && /^\d{4}$/.test(val)) {
-        queue.push({ op, field, val });
-      }
-    }
-  }
-  return queue;
-}
-
 const DEFAULT_APPS_SCRIPT_LIVE_URL =
   'https://script.google.com/macros/s/AKfycbzNkYiJizDHRA-J0r0MzTa_NQjBk4bw7WabxxGE0aR1VG3FAHVM-nfPIwKBz2530i-E/exec';
 
@@ -119,13 +81,10 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  // Football-Scoreboard Live Mode states
+  // Live Draw Scoreboard states (shown only during active live draws)
   const [soundOn, setSoundOn] = useState(false);
   const [liveEvents, setLiveEvents] = useState<LiveEvent[]>([]);
   const [flashMap, setFlashMap] = useState<Record<string, Set<string>>>({});
-  const [simulating, setSimulating] = useState(false);
-  const [lastSyncTime, setLastSyncTime] = useState<string>('');
-  const [liveSourceMode, setLiveSourceMode] = useState<'firestore' | 'gas' | 'snapshot'>('snapshot');
 
   const firestoreActiveRef = useRef(false);
 
@@ -133,8 +92,6 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
   const eastRef = useRef<EastFeedData | null>(null);
   const sgRef = useRef<SgFeedData | null>(null);
   const soundRef = useRef(soundOn);
-  const simTimerRef = useRef<number | null>(null);
-  const simBackupRef = useRef<WestFeedData | EastFeedData | SgFeedData | null>(null);
 
   useEffect(() => {
     soundRef.current = soundOn;
@@ -221,76 +178,8 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
     [pushLiveEvents]
   );
 
-  const stopSimulation = useCallback(() => {
-    if (simTimerRef.current !== null) {
-      window.clearInterval(simTimerRef.current);
-      simTimerRef.current = null;
-    }
-    if (simBackupRef.current) {
-      if (region === 'west') setWestData(simBackupRef.current as WestFeedData);
-      else if (region === 'east') setEastData(simBackupRef.current as EastFeedData);
-      else setSgData(simBackupRef.current as SgFeedData);
-      simBackupRef.current = null;
-    }
-    setSimulating(false);
-    setFlashMap({});
-  }, [region]);
-
-  const startSimulation = useCallback(() => {
-    const current = region === 'west' ? westRef.current : region === 'east' ? eastRef.current : sgRef.current;
-    if (!current) return;
-    const opKeys = region === 'west' ? ['D', 'M', 'T', 'G', 'N'] : region === 'east' ? ['K', 'B', 'W'] : ['S'];
-
-    simBackupRef.current = current;
-    setSimulating(true);
-    setLiveEvents([]);
-
-    let stateObj = maskFeedForSimulation(current as Record<string, Standard4DFeed | undefined>, opKeys);
-    if (region === 'west') setWestData({ ...(stateObj as WestFeedData) });
-    else if (region === 'east') setEastData({ ...(stateObj as EastFeedData) });
-    else setSgData({ ...(stateObj as SgFeedData) });
-
-    const queue = getRevealQueue(current as Record<string, Standard4DFeed | undefined>, opKeys);
-    let cursor = 0;
-
-    simTimerRef.current = window.setInterval(() => {
-      if (cursor >= queue.length) {
-        if (simTimerRef.current !== null) {
-          window.clearInterval(simTimerRef.current);
-          simTimerRef.current = null;
-        }
-        // Mark LS=0 once complete
-        const done = { ...(simBackupRef.current as Record<string, Standard4DFeed | undefined>) };
-        if (region === 'west') setWestData(done as WestFeedData);
-        else if (region === 'east') setEastData(done as EastFeedData);
-        else setSgData(done as SgFeedData);
-        setSimulating(false);
-        return;
-      }
-
-      const item = queue[cursor++];
-      const nextOp: Standard4DFeed = { ...(stateObj[item.op] || {}), [item.field]: item.val };
-      stateObj = { ...stateObj, [item.op]: nextOp };
-
-      if (region === 'west') setWestData({ ...(stateObj as WestFeedData) });
-      else if (region === 'east') setEastData({ ...(stateObj as EastFeedData) });
-      else setSgData({ ...(stateObj as SgFeedData) });
-
-      pushLiveEvents([item]);
-    }, 650);
-  }, [region, pushLiveEvents]);
-
   const applyIncomingFeed = useCallback(
-    (json: unknown, source: 'firestore' | 'gas' | 'snapshot') => {
-      setLiveSourceMode(source);
-      setLastSyncTime(
-        new Date().toLocaleTimeString(isZh ? 'zh-CN' : 'en-US', {
-          hour12: false,
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit'
-        })
-      );
+    (json: unknown) => {
       if (region === 'west') {
         const next = json as WestFeedData;
         diffFeeds(
@@ -324,13 +213,12 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
       }
       setLoading(false);
     },
-    [region, isZh, diffFeeds]
+    [region, diffFeeds]
   );
 
   const fetchFeed = useCallback(
     async (manual = false) => {
-      if (simTimerRef.current !== null) return; // Don't overwrite active simulation demo
-      if (!manual && firestoreActiveRef.current) return; // Zero Apps Script polling while Firestore push is connected!
+      if (!manual && firestoreActiveRef.current) return; // Zero Apps Script polling while Firestore push is connected
       if (manual) setRefreshing(true);
       const prefix = isZh ? '/zh-cn' : '';
       const ts = Date.now();
@@ -338,7 +226,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
       const feedFile =
         region === 'west' ? 'feedwest.json' : region === 'east' ? 'feedeast.json' : 'feedsg.json';
 
-      const loadJson = async (): Promise<{ data: unknown; mode: 'gas' | 'snapshot' }> => {
+      const loadJson = async (): Promise<unknown> => {
         if (gasUrl) {
           try {
             const sep = gasUrl.includes('?') ? '&' : '?';
@@ -349,7 +237,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
             if (liveRes.ok) {
               const parsed = await liveRes.json();
               if (!parsed.error) {
-                return { data: parsed, mode: 'gas' };
+                return parsed;
               }
             }
           } catch {
@@ -357,13 +245,13 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
           }
         }
         const res = await fetch(`${prefix}/${feedFile}?_=${ts}`, { cache: 'no-store' });
-        return { data: await res.json(), mode: 'snapshot' };
+        return await res.json();
       };
 
       try {
-        const { data, mode } = await loadJson();
+        const data = await loadJson();
         if (!firestoreActiveRef.current || manual) {
-          applyIncomingFeed(data, firestoreActiveRef.current ? 'firestore' : mode);
+          applyIncomingFeed(data);
         }
       } catch {
         // Keep last loaded snapshot
@@ -375,21 +263,12 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
     [region, isZh, applyIncomingFeed]
   );
 
-  // Stop simulation when switching regions
   useEffect(() => {
-    setSimulating(false);
     setLiveEvents([]);
     setFlashMap({});
-    return () => {
-      if (simTimerRef.current !== null) {
-        window.clearInterval(simTimerRef.current);
-        simTimerRef.current = null;
-      }
-    };
   }, [region]);
 
   const anyLiveActive =
-    simulating ||
     westData?.D?.LS === '1' ||
     westData?.M?.LS === '1' ||
     westData?.T?.LS === '1' ||
@@ -397,36 +276,32 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
     westData?.N?.LS === '1' ||
     eastData?.K?.LS === '1' ||
     eastData?.B?.LS === '1' ||
-    eastData?.W?.LS === '1';
+    eastData?.W?.LS === '1' ||
+    sgData?.S?.LS === '1';
 
   useEffect(() => {
     setLoading(true);
-    setSimulating(false);
     setLiveEvents([]);
     firestoreActiveRef.current = false;
 
-    // Primary real-time channel: Cloud Firestore WebSocket `onSnapshot` push (Scorecast / Asiaboba architecture!)
-    // Supports hundreds of concurrent viewers with ZERO polling traffic hitting Google Apps Script.
+    // Real-time Firestore WebSocket push channel (silent under the hood)
     const unsubscribe = subscribeLiveDraw(
       region,
       (docData) => {
-        if (simTimerRef.current !== null) return;
         const rawStr = isZh ? docData?.payloadZh || docData?.payloadEn : docData?.payloadEn || docData?.payloadZh;
         if (!rawStr) {
-          // Doc not seeded yet -> fallback once to Apps Script / CDN
           if (!firestoreActiveRef.current) void fetchFeed(false);
           return;
         }
         try {
           const parsed = JSON.parse(rawStr);
           firestoreActiveRef.current = true;
-          applyIncomingFeed(parsed, 'firestore');
+          applyIncomingFeed(parsed);
         } catch {
           if (!firestoreActiveRef.current) void fetchFeed(false);
         }
       },
       () => {
-        // Graceful automatic fallback if Firestore quota or network is unavailable
         firestoreActiveRef.current = false;
         void fetchFeed(false);
       }
@@ -481,62 +356,42 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 lg:justify-end">
-          {/* Live Status Pill */}
-          <div
-            className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold shadow-2xs ${
-              anyLiveActive
-                ? 'border-[#10B981]/50 bg-[#ECFDF5] text-[#065F46]'
-                : 'border-[#E5DFD2] bg-white text-[#374151]'
-            }`}
-          >
-            <span
-              className={`h-2 w-2 rounded-full ${
-                anyLiveActive ? 'animate-ping bg-[#10B981]' : 'animate-pulse bg-[#10B981]'
-              }`}
-            />
-            <span>
-              {simulating
-                ? t('LIVE DRAW BROADCAST (DEMO)', '实时开彩直播演示中')
-                : liveSourceMode === 'firestore'
-                  ? t('Firestore Live Push', 'Firestore 实时推送')
-                  : liveSourceMode === 'gas'
-                    ? t('Apps Script Live 3s', 'Apps Script 3秒实时同步')
-                    : t('Live Draw Sync', '实时开彩同步')}
-              {drawDateBanner ? ` · ${drawDateBanner}` : ''}
-              {lastSyncTime ? ` · ${lastSyncTime}` : ''}
-            </span>
-          </div>
+          {/* Show LIVE badge + Sound toggle ONLY when an actual draw is live! */}
+          {anyLiveActive ? (
+            <>
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#10B981]/50 bg-[#ECFDF5] px-3.5 py-1.5 text-xs font-bold text-[#065F46] shadow-2xs">
+                <span className="h-2 w-2 animate-ping rounded-full bg-[#10B981]" />
+                <span>
+                  {t('LIVE DRAW', '正在直播开彩')}
+                  {drawDateBanner ? ` · ${drawDateBanner}` : ''}
+                </span>
+              </div>
 
-          {/* Sound Chime Alert Toggle */}
-          <button
-            onClick={() => {
-              const next = !soundOn;
-              setSoundOn(next);
-              if (next) playRevealChime(false);
-            }}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-2xs transition ${
-              soundOn
-                ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
-                : 'border-[#E5DFD2] bg-white text-[#4B5563] hover:border-[#C89B3C]'
-            }`}
-            title={t('Toggle sound chime on new number reveal', '开启/关闭新号码揭晓提示音')}
-          >
-            {soundOn ? <Volume2 className="h-3.5 w-3.5 text-[#9A7020]" /> : <VolumeX className="h-3.5 w-3.5" />}
-            <span>{soundOn ? t('Sound On', '音效开') : t('Sound', '音效')}</span>
-          </button>
-
-          {/* Simulate Live Draw Button (Football Scoreboard Preview) */}
-          <button
-            onClick={() => (simulating ? stopSimulation() : startSimulation())}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-2xs transition ${
-              simulating
-                ? 'border-[#DC2626] bg-[#FEE2E2] text-[#B91C1C]'
-                : 'border-[#C89B3C] bg-[#0F1218] text-[#E6B958] hover:bg-[#1D2330]'
-            }`}
-          >
-            {simulating ? <Square className="h-3 w-3 fill-current" /> : <Play className="h-3 w-3 fill-current" />}
-            <span>{simulating ? t('Stop Live Demo', '停止演示') : t('Live Draw Demo', '模拟直播开彩')}</span>
-          </button>
+              <button
+                onClick={() => {
+                  const next = !soundOn;
+                  setSoundOn(next);
+                  if (next) playRevealChime(false);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-2xs transition ${
+                  soundOn
+                    ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
+                    : 'border-[#E5DFD2] bg-white text-[#4B5563] hover:border-[#C89B3C]'
+                }`}
+                title={t('Toggle sound chime on new number reveal', '开启/关闭新号码揭晓提示音')}
+              >
+                {soundOn ? <Volume2 className="h-3.5 w-3.5 text-[#9A7020]" /> : <VolumeX className="h-3.5 w-3.5" />}
+                <span>{soundOn ? t('Sound On', '音效开') : t('Sound', '音效')}</span>
+              </button>
+            </>
+          ) : (
+            drawDateBanner && (
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#E5DFD2] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#374151] shadow-2xs">
+                <Calendar className="h-3.5 w-3.5 text-[#9A7020]" />
+                <span>{drawDateBanner}</span>
+              </div>
+            )
+          )}
 
           {/* Manual Refresh */}
           <button
@@ -549,8 +404,8 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
         </div>
       </div>
 
-      {/* Football-Scoreboard Style Live Reveal Ticker Strip (shows whenever numbers drop live!) */}
-      {(anyLiveActive || liveEvents.length > 0) && (
+      {/* Football-Scoreboard Style Live Reveal Ticker Strip (ONLY visible during real live draws!) */}
+      {anyLiveActive && (
         <div className="mb-5 overflow-hidden rounded-2xl border border-[#C89B3C]/35 bg-[#0F1218] px-4 py-3 text-white shadow-lg">
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#10B981]/20 px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-[#34D399] uppercase ring-1 ring-[#10B981]/40">
@@ -600,8 +455,8 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
       {/* Hint bar */}
       <p className="mb-4 text-xs text-[#6B7280]">
         {t(
-          'Tip: Click any 4D winning number to inspect its 1985–2026 winning history & dream dictionary. Click "Live Draw Demo" to preview real-time number-by-number live scoreboard reveals.',
-          '提示：点击任意 4 位中奖号码可直达 1985–2026 历史记录与万字图解；点击「模拟直播开彩」可立即体验足球比分式的逐字实时开彩效果。'
+          'Tip: Click any 4D winning number to inspect its 1985–2026 winning history & dream dictionary.',
+          '提示：点击任意 4 位中奖号码可直达 1985–2026 历年中奖记录与万字图解。'
         )}
       </p>
 
