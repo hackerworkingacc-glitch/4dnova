@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -79,6 +79,7 @@ export const PastResultsPage: React.FC = () => {
   const [myDates, setMyDates] = useState<string[]>([]);
   const [selectedDate, setSelectedDate] = useState<string>(paramDate || '');
   const [activeTab, setActiveTab] = useState<'a' | 'b' | 'c' | 'kh'>('a');
+  const preferredTabRef = useRef<'a' | 'b' | 'c' | 'kh'>('a');
   const [dayContent, setDayContent] = useState<PastDayContent | null>(null);
   const [loading, setLoading] = useState(false);
   const [monthCache, setMonthCache] = useState<Record<string, Record<string, PastDayContent>>>({});
@@ -135,17 +136,26 @@ export const PastResultsPage: React.FC = () => {
     const ym = selectedDate.slice(0, 7);
     const applyContent = (content: PastDayContent | null) => {
       setDayContent(content);
-      const hasMySg = Boolean(
-        content?.a ||
-          content?.b ||
-          content?.c ||
-          (content?.ops && Object.keys(content.ops).length > 0)
-      );
-      // Auto-select Cambodia tab on Mon/Tue/Thu/Fri days where only Grand Dragon & Nine Lotto drew!
-      if (content && !hasMySg && (content.g || content.n)) {
+      if (!content) return;
+      const avail: Record<'a' | 'b' | 'c' | 'kh', boolean> = {
+        a: Boolean(content.a || content.ops?.D || content.ops?.M || content.ops?.T),
+        b: Boolean(content.b || content.ops?.K || content.ops?.B || content.ops?.W),
+        c: Boolean(content.c || content.ops?.S),
+        kh: Boolean(content.g || content.n)
+      };
+      // Always prefer user's chosen tab (default: West Malaysia 'a') whenever it has results on this date!
+      // Only fall back temporarily to Cambodia ('kh') on Mon/Tue/Thu/Fri when MY/SG didn't draw.
+      const pref = preferredTabRef.current;
+      if (avail[pref]) {
+        setActiveTab(pref);
+      } else if (avail.a) {
+        setActiveTab('a');
+      } else if (avail.kh) {
         setActiveTab('kh');
-      } else if (content && !content.g && !content.n && hasMySg) {
-        setActiveTab((prev) => (prev === 'kh' ? 'a' : prev));
+      } else if (avail.b) {
+        setActiveTab('b');
+      } else if (avail.c) {
+        setActiveTab('c');
       }
     };
 
@@ -391,7 +401,10 @@ export const PastResultsPage: React.FC = () => {
           ].map((tab) => (
             <button
               key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
+              onClick={() => {
+                preferredTabRef.current = tab.key;
+                setActiveTab(tab.key);
+              }}
               className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition sm:text-sm ${
                 activeTab === tab.key
                   ? 'bg-[#0F1218] text-[#E6B958]'
