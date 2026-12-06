@@ -47,7 +47,7 @@ export const DictionaryPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/data/dictionary.json?v=3', { cache: 'no-cache' })
+    fetch('/data/dictionary.json?v=4', { cache: 'no-cache' })
       .then((r) => r.json())
       .then((d: DictionaryDatabase) => setDictData(d))
       .catch(() => {})
