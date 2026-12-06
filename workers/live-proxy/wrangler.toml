@@ -1,0 +1,10 @@
+name = "4dnova-live-proxy"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+GH_REPO = "hackerworkingacc-glitch/4dnova"
+
+[triggers]
+# Runs EXACTLY on the second every day at 20:05 & 20:45 MYT (12:05 & 12:45 UTC)
+crons = ["5 12 * * *", "45 12 * * *"]

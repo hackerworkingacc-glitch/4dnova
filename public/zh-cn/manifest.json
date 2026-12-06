@@ -1,0 +1,16 @@
+{
+  "name": "4DNova 星耀万字 — 实时万字成绩",
+  "short_name": "4DNova",
+  "description": "马来西亚与新加坡实时万字开彩成绩、过往开彩记录、万字数据统计与万字图字典。",
+  "start_url": "/zh-cn/",
+  "display": "standalone",
+  "background_color": "#F7F5F0",
+  "theme_color": "#0F1218",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

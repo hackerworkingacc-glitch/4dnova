@@ -1,0 +1,16 @@
+{
+  "name": "4DNova — Live 4D Results",
+  "short_name": "4DNova",
+  "description": "Fastest live 4D results, past draw archive, 4D history & permutation analytics, and 4D dream dictionary for Malaysia & Singapore.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F5F0",
+  "theme_color": "#0F1218",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

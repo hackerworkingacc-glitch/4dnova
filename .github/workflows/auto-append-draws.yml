@@ -1,0 +1,64 @@
+name: Auto-Append 4D Draws & Deploy to Firebase Hosting
+
+on:
+  # Primary trigger: instant workflow_dispatch called on-the-second by Cloudflare Worker Cron
+  # (or cron-job.org) — executes immediately with ZERO GitHub schedule queue delay!
+  workflow_dispatch:
+    inputs:
+      backfill_from:
+        description: 'Optional: backfill classic 7 operators from YYYY-MM-DD'
+        required: false
+        default: ''
+  # Fallback daily safety net (every day for daily draws like Grand Dragon & Nine Lotto)
+  schedule:
+    - cron: '15 12 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  append-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24 (built-in node:sqlite)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Optional Backfill
+        if: ${{ github.event.inputs.backfill_from != '' }}
+        run: node scripts/db/backfill.mjs --from=${{ github.event.inputs.backfill_from }}
+
+      - name: Append latest draw results into SQLite & export 64 CDN shards
+        run: node scripts/db/append.mjs --days=7
+
+      - name: Commit updated shards & feeds to repository
+        run: |
+          git config user.name "4DNova Draw Bot"
+          git config user.email "bot@4dnova.local"
+          git add public/feed*.json public/zh-cn/feed*.json public/data/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(db): auto-append latest 4D draw results ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git push
+          else
+            echo "No new draw results to commit."
+          fi
+
+      - name: Build React production bundle
+        run: npm run build
+
+      - name: Deploy to Firebase Hosting (dresults-4f6ef)
+        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DRESULTS_4F6EF != '' }}
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DRESULTS_4F6EF }}
+          projectId: dresults-4f6ef
+          channelId: live
