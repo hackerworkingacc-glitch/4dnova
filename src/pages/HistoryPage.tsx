@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Search, Check, BookOpen, ArrowRight, Target, Shuffle, ShieldCheck, Database } from 'lucide-react';
+import { Search, Check, BookOpen, ArrowRight, Target, Shuffle, ShieldCheck, Database, Loader2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { DreamIllustration } from '../components/DreamIllustration';
 import type { OperatorCode, DictionaryDatabase, DictSourceKey } from '../types/lottery';
@@ -41,6 +41,154 @@ interface HitRow {
   prize: '1st' | '2nd' | '3rd' | 'Special' | 'Consolation';
 }
 
+const INITIAL_BATCH = 60;
+const LAZY_BATCH = 80;
+
+interface LazyHistoryTableCardProps {
+  title: string;
+  icon: React.ReactNode;
+  rows: HitRow[];
+  loadingShard: boolean;
+  t: (en: string, zh: string) => string;
+  toPath: (path: string) => string;
+  renderPrizeBadge: (prize: HitRow['prize']) => React.ReactNode;
+}
+
+const LazyHistoryTableCard: React.FC<LazyHistoryTableCardProps> = ({
+  title,
+  icon,
+  rows,
+  loadingShard,
+  t,
+  toPath,
+  renderPrizeBadge
+}) => {
+  const [limit, setLimit] = useState(INITIAL_BATCH);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+
+  // Reset visible count whenever filtered rows change
+  useEffect(() => {
+    setLimit(INITIAL_BATCH);
+  }, [rows]);
+
+  const hasMore = rows.length > limit;
+
+  // IntersectionObserver infinite-scroll lazy loader (no manual clicking needed!)
+  useEffect(() => {
+    if (!hasMore || loadingShard) return;
+    const el = sentinelRef.current;
+    if (!el) return;
+
+    const loadMore = () => {
+      setLimit((prev) => Math.min(prev + LAZY_BATCH, rows.length));
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          loadMore();
+        }
+      },
+      { root: null, rootMargin: '420px 0px', threshold: 0 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasMore, loadingShard, limit, rows.length]);
+
+  const visible = useMemo(() => rows.slice(0, limit), [rows, limit]);
+
+  return (
+    <section className="overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
+      <div className="flex items-center justify-between border-b border-[#EFECE4] px-5 py-4">
+        <div className="flex items-center gap-2">
+          {icon}
+          <h3 className="text-base font-bold text-[#111827]">{title}</h3>
+        </div>
+        <span className="rounded-full bg-[#F1EDE4] px-3 py-0.5 text-xs font-bold text-[#4A3C22]">
+          {rows.length.toLocaleString()} {t('matches', '条记录')}
+        </span>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-[#EFECE4] bg-[#FAF8F4] text-left text-xs font-bold text-[#6B7280] uppercase">
+              <th className="px-5 py-2.5">{t('Operator', '博彩公司')}</th>
+              <th className="px-4 py-2.5">4D</th>
+              <th className="px-4 py-2.5">{t('Draw Date', '开彩日期')}</th>
+              <th className="px-5 py-2.5 text-right">{t('Prize', '奖项')}</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#F3F0E8]">
+            {loadingShard ? (
+              <tr>
+                <td colSpan={4} className="px-5 py-10 text-center text-sm text-gray-500">
+                  {t('Querying all-time archive shard...', '正在检索历年开彩数据库...')}
+                </td>
+              </tr>
+            ) : visible.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="px-5 py-10 text-center text-sm text-gray-500">
+                  {t('No winning records found for the selected criteria.', '所选条件内暂无中奖记录。')}
+                </td>
+              </tr>
+            ) : (
+              visible.map((r, i) => {
+                const op = OP_LOOKUP[r.op];
+                return (
+                  <tr key={`${r.op}-${r.date}-${r.num}-${i}`} className="transition hover:bg-[#FAF8F4]">
+                    <td className="px-5 py-3">
+                      <span className="inline-flex items-center gap-2 font-medium text-[#111827]">
+                        {op && <img src={op.logo} alt={op.label} className="h-5 w-5 rounded object-contain" />}
+                        <span>{op?.label || r.op}</span>
+                      </span>
+                    </td>
+                    <td className="font-mono-num px-4 py-3 font-bold text-[#111827]">{r.num}</td>
+                    <td className="font-mono-num px-4 py-3">
+                      <Link
+                        to={toPath(`/past-results/${r.date}`)}
+                        className="font-semibold text-[#9A7020] hover:underline"
+                      >
+                        {r.date}
+                      </Link>
+                    </td>
+                    <td className="px-5 py-3 text-right">{renderPrizeBadge(r.prize)}</td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {hasMore ? (
+        <div
+          ref={sentinelRef}
+          className="flex items-center justify-center gap-2 border-t border-[#EFECE4] bg-[#FAF8F4] px-5 py-3.5 text-xs font-semibold text-[#6B7280]"
+        >
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#C89B3C]" />
+          <span>
+            {t(
+              `Showing ${visible.length.toLocaleString()} of ${rows.length.toLocaleString()} · Scroll down to load more automatically`,
+              `已显示 ${visible.length.toLocaleString()} / ${rows.length.toLocaleString()} 条 · 向下滚动自动加载`
+            )}
+          </span>
+        </div>
+      ) : (
+        rows.length > INITIAL_BATCH && (
+          <div className="border-t border-[#EFECE4] bg-[#FAF8F4]/70 px-5 py-3 text-center text-[11px] font-medium text-[#6B7280]">
+            {t(
+              `All ${rows.length.toLocaleString()} matching records loaded`,
+              `全部 ${rows.length.toLocaleString()} 条中奖记录已加载完毕`
+            )}
+          </div>
+        )
+      )}
+    </section>
+  );
+};
+
 export const HistoryPage: React.FC = () => {
   const { num4d: urlNum } = useParams<{ num4d?: string }>();
   const navigate = useNavigate();
@@ -61,8 +209,6 @@ export const HistoryPage: React.FC = () => {
   const [dictData, setDictData] = useState<DictionaryDatabase | null>(null);
   const [dbStats, setDbStats] = useState<DbStats | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
-  const [straightLimit, setStraightLimit] = useState(100);
-  const [permLimit, setPermLimit] = useState(100);
 
   useEffect(() => {
     loadHistoryMeta().then(setMeta).catch(() => {});
@@ -91,8 +237,6 @@ export const HistoryPage: React.FC = () => {
     }
     let cancelled = false;
     setLoadingShard(true);
-    setStraightLimit(100);
-    setPermLimit(100);
     loadHistoryShardForNumber(searchedNum)
       .then(({ rows }) => {
         if (!cancelled) setShardRows(rows);
@@ -191,96 +335,6 @@ export const HistoryPage: React.FC = () => {
       <span className="inline-flex rounded-full bg-[#F3F4F6] px-2.5 py-0.5 text-xs font-medium text-[#4B5563]">
         {t('Consolation', '安慰奖')}
       </span>
-    );
-  };
-
-  const renderTableCard = (
-    title: string,
-    icon: React.ReactNode,
-    rows: HitRow[],
-    limit: number,
-    onMore: () => void
-  ) => {
-    const visible = rows.slice(0, limit);
-    return (
-      <section className="overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
-        <div className="flex items-center justify-between border-b border-[#EFECE4] px-5 py-4">
-          <div className="flex items-center gap-2">
-            {icon}
-            <h3 className="text-base font-bold text-[#111827]">{title}</h3>
-          </div>
-          <span className="rounded-full bg-[#F1EDE4] px-3 py-0.5 text-xs font-bold text-[#4A3C22]">
-            {rows.length.toLocaleString()} {t('matches', '条记录')}
-          </span>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-[#EFECE4] bg-[#FAF8F4] text-left text-xs font-bold text-[#6B7280] uppercase">
-                <th className="px-5 py-2.5">{t('Operator', '博彩公司')}</th>
-                <th className="px-4 py-2.5">4D</th>
-                <th className="px-4 py-2.5">{t('Draw Date', '开彩日期')}</th>
-                <th className="px-5 py-2.5 text-right">{t('Prize', '奖项')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#F3F0E8]">
-              {loadingShard ? (
-                <tr>
-                  <td colSpan={4} className="px-5 py-10 text-center text-sm text-gray-500">
-                    {t('Querying all-time archive shard...', '正在检索历年开彩数据库...')}
-                  </td>
-                </tr>
-              ) : visible.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="px-5 py-10 text-center text-sm text-gray-500">
-                    {t('No winning records found for the selected criteria.', '所选条件内暂无中奖记录。')}
-                  </td>
-                </tr>
-              ) : (
-                visible.map((r, i) => {
-                  const op = OP_LOOKUP[r.op];
-                  return (
-                    <tr key={`${r.op}-${r.date}-${r.num}-${i}`} className="transition hover:bg-[#FAF8F4]">
-                      <td className="px-5 py-3">
-                        <span className="inline-flex items-center gap-2 font-medium text-[#111827]">
-                          {op && <img src={op.logo} alt={op.label} className="h-5 w-5 rounded object-contain" />}
-                          <span>{op?.label || r.op}</span>
-                        </span>
-                      </td>
-                      <td className="font-mono-num px-4 py-3 font-bold text-[#111827]">{r.num}</td>
-                      <td className="font-mono-num px-4 py-3">
-                        <Link
-                          to={toPath(`/past-results/${r.date}`)}
-                          className="font-semibold text-[#9A7020] hover:underline"
-                        >
-                          {r.date}
-                        </Link>
-                      </td>
-                      <td className="px-5 py-3 text-right">{prizeBadge(r.prize)}</td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {rows.length > limit && (
-          <div className="border-t border-[#EFECE4] bg-[#FAF8F4] px-5 py-3 text-center">
-            <button
-              type="button"
-              onClick={onMore}
-              className="rounded-lg border border-[#C89B3C] bg-white px-4 py-1.5 text-xs font-bold text-[#4A3C22] transition hover:bg-[#FBF5E6]"
-            >
-              {t(
-                `Show more (${rows.length - limit} remaining)`,
-                `加载更多（剩余 ${rows.length - limit} 条）`
-              )}
-            </button>
-          </div>
-        )}
-      </section>
     );
   };
 
@@ -484,22 +538,27 @@ export const HistoryPage: React.FC = () => {
             </div>
           </section>
 
-          <div className={`grid grid-cols-1 gap-5 ${permutation ? 'lg:grid-cols-2' : ''}`}>
-            {renderTableCard(
-              t('Straight Number History Results', '正字中奖记录'),
-              <Target className="h-5 w-5 text-[#C89B3C]" />,
-              straightRows,
-              straightLimit,
-              () => setStraightLimit((v) => v + 100)
+          <div className={`grid grid-cols-1 items-start gap-5 ${permutation ? 'lg:grid-cols-2' : ''}`}>
+            <LazyHistoryTableCard
+              title={t('Straight Number History Results', '正字中奖记录')}
+              icon={<Target className="h-5 w-5 text-[#C89B3C]" />}
+              rows={straightRows}
+              loadingShard={loadingShard}
+              t={t}
+              toPath={toPath}
+              renderPrizeBadge={prizeBadge}
+            />
+            {permutation && (
+              <LazyHistoryTableCard
+                title={t('Permutation Number History Results', '跳字 / 排字中奖记录')}
+                icon={<Shuffle className="h-5 w-5 text-[#C89B3C]" />}
+                rows={permRows}
+                loadingShard={loadingShard}
+                t={t}
+                toPath={toPath}
+                renderPrizeBadge={prizeBadge}
+              />
             )}
-            {permutation &&
-              renderTableCard(
-                t('Permutation Number History Results', '跳字 / 排字中奖记录'),
-                <Shuffle className="h-5 w-5 text-[#C89B3C]" />,
-                permRows,
-                permLimit,
-                () => setPermLimit((v) => v + 100)
-              )}
           </div>
         </>
       )}
