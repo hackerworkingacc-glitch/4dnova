@@ -1,8 +1,8 @@
 name: Auto-Append 4D Draws & Deploy to Firebase Hosting
 
 on:
-  # Primary trigger: instant workflow_dispatch called on-the-second by Cloudflare Worker Cron
-  # (or cron-job.org) — executes immediately with ZERO GitHub schedule queue delay!
+  # Primary trigger: instant workflow_dispatch called on-the-minute by Google Apps Script
+  # (scripts/apps-script/Code.gs -> triggerDailyArchive) — ZERO GitHub schedule queue delay!
   workflow_dispatch:
     inputs:
       backfill_from:

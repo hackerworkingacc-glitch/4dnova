@@ -19,8 +19,59 @@
   100% { background-color: transparent; }
 }
 
+@keyframes nova-reveal {
+  0% {
+    transform: scale(0.84) rotateX(-65deg);
+    background-color: #34d399;
+    color: #064e3b;
+  }
+  45% {
+    transform: scale(1.08) rotateX(0deg);
+    background-color: #a7f3d0;
+    color: #064e3b;
+  }
+  100% {
+    transform: scale(1) rotateX(0deg);
+    background-color: transparent;
+  }
+}
+
+@keyframes nova-top-reveal {
+  0% {
+    transform: scale(0.8) rotateX(-75deg);
+    background-color: #facc15;
+    color: #111827;
+  }
+  40% {
+    transform: scale(1.12) rotateX(0deg);
+    background-color: #fef08a;
+    color: #9a7020;
+  }
+  100% {
+    transform: scale(1) rotateX(0deg);
+    background-color: transparent;
+  }
+}
+
+@keyframes pending-pulse {
+  0%, 100% { opacity: 0.32; }
+  50% { opacity: 0.72; }
+}
+
 .animate-nova-flash {
   animation: nova-flash 1.2s ease-out 5;
+}
+
+.animate-nova-reveal {
+  animation: nova-reveal 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-nova-top-reveal {
+  animation: nova-top-reveal 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-pending-slot {
+  animation: pending-pulse 1.6s ease-in-out infinite;
 }
 
 /* Clean styling for parsed historical HTML cards & editorial prize structure tables */

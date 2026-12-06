@@ -1,9 +1,10 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, Volume2, VolumeX, Radio, Play, Square } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useWakeLock } from '../hooks/useWakeLock';
-import type { WestFeedData, EastFeedData, SgFeedData } from '../types/lottery';
+import { playRevealChime } from '../utils/liveChime';
+import type { WestFeedData, EastFeedData, SgFeedData, Standard4DFeed } from '../types/lottery';
 import {
   Standard4DCard,
   SportsTotoFireballCard,
@@ -19,8 +20,86 @@ import {
 
 export type Region = 'west' | 'east' | 'sg';
 
+interface LiveEvent {
+  id: string;
+  opName: string;
+  opDot: string;
+  tierLabel: string;
+  num: string;
+  isTop: boolean;
+  timeStr: string;
+}
+
 interface LiveResultsPageProps {
   region: Region;
+}
+
+const OP_LABELS: Record<string, { en: string; zh: string; dot: string }> = {
+  D: { en: 'Damacai 1+3D', zh: '大马彩 1+3D', dot: 'bg-[#14247B]' },
+  M: { en: 'Magnum 4D', zh: '万能万字', dot: 'bg-[#FACC15]' },
+  T: { en: 'SportsToto 4D', zh: '多多博彩', dot: 'bg-[#B91C1C]' },
+  G: { en: 'Grand Dragon 4D', zh: '豪龙 4D', dot: 'bg-[#DC2626]' },
+  N: { en: 'Nine Lotto', zh: 'Nine Lotto', dot: 'bg-[#B43B0F]' },
+  K: { en: 'Sandakan 4D', zh: '山打根', dot: 'bg-[#F59E0B]' },
+  B: { en: 'Sabah 4D', zh: '沙巴 4D', dot: 'bg-[#2563EB]' },
+  W: { en: 'CashSweep', zh: '砂劳越大万', dot: 'bg-[#15803D]' },
+  S: { en: 'Singapore 4D', zh: '新加坡万字', dot: 'bg-[#0284C7]' }
+};
+
+function maskFeedForSimulation<T extends Record<string, Standard4DFeed | undefined>>(raw: T, keys: string[]): T {
+  const clone: Record<string, Standard4DFeed | undefined> = { ...raw };
+  for (const k of keys) {
+    const src = raw[k];
+    if (!src) continue;
+    const masked: Standard4DFeed = { ...src, LS: '1', P1: '----', P2: '----', P3: '----' };
+    for (let i = 1; i <= 13; i++) {
+      if (masked[`S${i}`] !== undefined) masked[`S${i}`] = '----';
+    }
+    for (let i = 1; i <= 10; i++) {
+      if (masked[`C${i}`] !== undefined) masked[`C${i}`] = '----';
+    }
+    clone[k] = masked;
+  }
+  return clone as T;
+}
+
+function getRevealQueue(raw: Record<string, Standard4DFeed | undefined>, opKeys: string[]) {
+  // Authentic official draw order: Consolation -> Special -> 3rd -> 2nd -> 1st Prize!
+  const slots = [
+    ...Array.from({ length: 10 }, (_, i) => `C${i + 1}`),
+    ...Array.from({ length: 13 }, (_, i) => `S${i + 1}`),
+    'P3',
+    'P2',
+    'P1'
+  ];
+  const queue: { op: string; field: string; val: string }[] = [];
+  for (const field of slots) {
+    for (const op of opKeys) {
+      const val = raw[op]?.[field];
+      if (val && /^\d{4}$/.test(val)) {
+        queue.push({ op, field, val });
+      }
+    }
+  }
+  return queue;
+}
+
+function getAppsScriptLiveUrl(): string {
+  if (typeof window !== 'undefined') {
+    const sp = new URLSearchParams(window.location.search);
+    const paramUrl = sp.get('liveUrl');
+    if (paramUrl && paramUrl.startsWith('https://script.google.com/')) {
+      try {
+        localStorage.setItem('4dnova_gas_url', paramUrl);
+      } catch {}
+      return paramUrl;
+    }
+    try {
+      const saved = localStorage.getItem('4dnova_gas_url');
+      if (saved && saved.startsWith('https://script.google.com/')) return saved;
+    } catch {}
+  }
+  return (import.meta.env.VITE_APPS_SCRIPT_LIVE_URL || '').trim();
 }
 
 export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
@@ -36,67 +115,279 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
+  // Football-Scoreboard Live Mode states
+  const [soundOn, setSoundOn] = useState(false);
+  const [liveEvents, setLiveEvents] = useState<LiveEvent[]>([]);
+  const [flashMap, setFlashMap] = useState<Record<string, Set<string>>>({});
+  const [simulating, setSimulating] = useState(false);
+  const [lastSyncTime, setLastSyncTime] = useState<string>('');
+  const [liveSourceMode, setLiveSourceMode] = useState<'gas' | 'snapshot'>('snapshot');
+
   const westRef = useRef<WestFeedData | null>(null);
   const eastRef = useRef<EastFeedData | null>(null);
   const sgRef = useRef<SgFeedData | null>(null);
+  const soundRef = useRef(soundOn);
+  const simTimerRef = useRef<number | null>(null);
+  const simBackupRef = useRef<WestFeedData | EastFeedData | SgFeedData | null>(null);
+
+  useEffect(() => {
+    soundRef.current = soundOn;
+  }, [soundOn]);
+
+  const formatTier = useCallback(
+    (field: string) => {
+      if (field === 'P1') return t('1st Prize', '首奖');
+      if (field === 'P2') return t('2nd Prize', '二奖');
+      if (field === 'P3') return t('3rd Prize', '三奖');
+      if (field.startsWith('S')) return t('Special', '特别奖');
+      return t('Consolation', '安慰奖');
+    },
+    [t]
+  );
+
+  const pushLiveEvents = useCallback(
+    (reveals: { op: string; field: string; val: string }[]) => {
+      if (reveals.length === 0) return;
+      const nowStr = new Date().toLocaleTimeString(isZh ? 'zh-CN' : 'en-US', {
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+
+      const nextFlash: Record<string, Set<string>> = {};
+      const newItems: LiveEvent[] = [];
+      let hasTop = false;
+
+      for (const r of reveals) {
+        if (!nextFlash[r.op]) nextFlash[r.op] = new Set();
+        nextFlash[r.op].add(r.field);
+        const isTop = r.field === 'P1' || r.field === 'P2' || r.field === 'P3';
+        if (isTop) hasTop = true;
+        const meta = OP_LABELS[r.op] || { en: r.op, zh: r.op, dot: 'bg-[#C89B3C]' };
+        newItems.push({
+          id: `${r.op}-${r.field}-${r.val}-${Date.now()}-${Math.random()}`,
+          opName: isZh ? meta.zh : meta.en,
+          opDot: meta.dot,
+          tierLabel: formatTier(r.field),
+          num: r.val,
+          isTop,
+          timeStr: nowStr
+        });
+      }
+
+      setFlashMap(nextFlash);
+      setLiveEvents((prev) => [...newItems, ...prev].slice(0, 14));
+      if (soundRef.current) {
+        playRevealChime(hasTop);
+      }
+      window.setTimeout(() => setFlashMap({}), 2600);
+    },
+    [isZh, formatTier]
+  );
+
+  const diffFeeds = useCallback(
+    (
+      prevObj: Record<string, Standard4DFeed | undefined> | null,
+      nextObj: Record<string, Standard4DFeed | undefined>,
+      opKeys: string[]
+    ) => {
+      if (!prevObj) return;
+      const reveals: { op: string; field: string; val: string }[] = [];
+      const fields = [
+        'P1',
+        'P2',
+        'P3',
+        ...Array.from({ length: 13 }, (_, i) => `S${i + 1}`),
+        ...Array.from({ length: 10 }, (_, i) => `C${i + 1}`)
+      ];
+      for (const op of opKeys) {
+        for (const f of fields) {
+          const oldV = prevObj[op]?.[f];
+          const newV = nextObj[op]?.[f];
+          if (oldV === '----' && newV && /^\d{4}$/.test(newV)) {
+            reveals.push({ op, field: f, val: newV });
+          }
+        }
+      }
+      if (reveals.length > 0) pushLiveEvents(reveals);
+    },
+    [pushLiveEvents]
+  );
+
+  const stopSimulation = useCallback(() => {
+    if (simTimerRef.current !== null) {
+      window.clearInterval(simTimerRef.current);
+      simTimerRef.current = null;
+    }
+    if (simBackupRef.current) {
+      if (region === 'west') setWestData(simBackupRef.current as WestFeedData);
+      else if (region === 'east') setEastData(simBackupRef.current as EastFeedData);
+      else setSgData(simBackupRef.current as SgFeedData);
+      simBackupRef.current = null;
+    }
+    setSimulating(false);
+    setFlashMap({});
+  }, [region]);
+
+  const startSimulation = useCallback(() => {
+    const current = region === 'west' ? westRef.current : region === 'east' ? eastRef.current : sgRef.current;
+    if (!current) return;
+    const opKeys = region === 'west' ? ['D', 'M', 'T', 'G', 'N'] : region === 'east' ? ['K', 'B', 'W'] : ['S'];
+
+    simBackupRef.current = current;
+    setSimulating(true);
+    setLiveEvents([]);
+
+    let stateObj = maskFeedForSimulation(current as Record<string, Standard4DFeed | undefined>, opKeys);
+    if (region === 'west') setWestData({ ...(stateObj as WestFeedData) });
+    else if (region === 'east') setEastData({ ...(stateObj as EastFeedData) });
+    else setSgData({ ...(stateObj as SgFeedData) });
+
+    const queue = getRevealQueue(current as Record<string, Standard4DFeed | undefined>, opKeys);
+    let cursor = 0;
+
+    simTimerRef.current = window.setInterval(() => {
+      if (cursor >= queue.length) {
+        if (simTimerRef.current !== null) {
+          window.clearInterval(simTimerRef.current);
+          simTimerRef.current = null;
+        }
+        // Mark LS=0 once complete
+        const done = { ...(simBackupRef.current as Record<string, Standard4DFeed | undefined>) };
+        if (region === 'west') setWestData(done as WestFeedData);
+        else if (region === 'east') setEastData(done as EastFeedData);
+        else setSgData(done as SgFeedData);
+        setSimulating(false);
+        return;
+      }
+
+      const item = queue[cursor++];
+      const nextOp: Standard4DFeed = { ...(stateObj[item.op] || {}), [item.field]: item.val };
+      stateObj = { ...stateObj, [item.op]: nextOp };
+
+      if (region === 'west') setWestData({ ...(stateObj as WestFeedData) });
+      else if (region === 'east') setEastData({ ...(stateObj as EastFeedData) });
+      else setSgData({ ...(stateObj as SgFeedData) });
+
+      pushLiveEvents([item]);
+    }, 650);
+  }, [region, pushLiveEvents]);
 
   const fetchFeed = useCallback(
     async (manual = false) => {
+      if (simTimerRef.current !== null) return; // Don't overwrite active simulation demo
       if (manual) setRefreshing(true);
       const prefix = isZh ? '/zh-cn' : '';
       const ts = Date.now();
-      // Optional zero-delay Cloudflare Worker live edge relay (set VITE_LIVE_API_BASE in .env)
-      const liveBase = (import.meta.env.VITE_LIVE_API_BASE || '').replace(/\/$/, '');
+      const gasUrl = getAppsScriptLiveUrl();
       const feedFile =
         region === 'west' ? 'feedwest.json' : region === 'east' ? 'feedeast.json' : 'feedsg.json';
 
       const loadJson = async () => {
-        if (liveBase) {
+        if (gasUrl) {
           try {
-            const liveRes = await fetch(`${liveBase}${prefix}/${feedFile}?_=${ts}`, {
-              cache: 'no-store',
-              signal: AbortSignal.timeout(5000)
-            });
-            if (liveRes.ok) return await liveRes.json();
+            const sep = gasUrl.includes('?') ? '&' : '?';
+            const liveRes = await fetch(
+              `${gasUrl}${sep}region=${region}&lang=${isZh ? 'zh' : 'en'}&_=${ts}`,
+              { signal: AbortSignal.timeout(8000) }
+            );
+            if (liveRes.ok) {
+              const parsed = await liveRes.json();
+              if (!parsed.error) {
+                setLiveSourceMode('gas');
+                return parsed;
+              }
+            }
           } catch {
-            // Fall back seamlessly to local Hosting snapshot
+            // Fall back cleanly to static CDN snapshot
           }
         }
+        setLiveSourceMode('snapshot');
         const res = await fetch(`${prefix}/${feedFile}?_=${ts}`, { cache: 'no-store' });
         return await res.json();
       };
 
       try {
         const json = await loadJson();
+        setLastSyncTime(
+          new Date().toLocaleTimeString(isZh ? 'zh-CN' : 'en-US', {
+            hour12: false,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+          })
+        );
         if (region === 'west') {
+          diffFeeds(
+            westRef.current as Record<string, Standard4DFeed | undefined> | null,
+            json as Record<string, Standard4DFeed | undefined>,
+            ['D', 'M', 'T', 'G', 'N']
+          );
           if (westRef.current) setPrevWest(westRef.current);
           westRef.current = json;
           setWestData(json);
         } else if (region === 'east') {
+          diffFeeds(
+            eastRef.current as Record<string, Standard4DFeed | undefined> | null,
+            json as Record<string, Standard4DFeed | undefined>,
+            ['K', 'B', 'W']
+          );
           if (eastRef.current) setPrevEast(eastRef.current);
           eastRef.current = json;
           setEastData(json);
         } else {
+          diffFeeds(
+            sgRef.current as Record<string, Standard4DFeed | undefined> | null,
+            json as Record<string, Standard4DFeed | undefined>,
+            ['S']
+          );
           if (sgRef.current) setPrevSg(sgRef.current);
           sgRef.current = json;
           setSgData(json);
         }
       } catch {
-        // Keep last loaded snapshot on transient network hiccup
+        // Keep last loaded snapshot
       } finally {
         setLoading(false);
-        if (manual) setTimeout(() => setRefreshing(false), 450);
+        if (manual) setTimeout(() => setRefreshing(false), 400);
       }
     },
-    [region, isZh]
+    [region, isZh, diffFeeds]
   );
+
+  // Stop simulation when switching regions
+  useEffect(() => {
+    setSimulating(false);
+    setLiveEvents([]);
+    setFlashMap({});
+    return () => {
+      if (simTimerRef.current !== null) {
+        window.clearInterval(simTimerRef.current);
+        simTimerRef.current = null;
+      }
+    };
+  }, [region]);
+
+  const anyLiveActive =
+    simulating ||
+    westData?.D?.LS === '1' ||
+    westData?.M?.LS === '1' ||
+    westData?.T?.LS === '1' ||
+    westData?.G?.LS === '1' ||
+    westData?.N?.LS === '1' ||
+    eastData?.K?.LS === '1' ||
+    eastData?.B?.LS === '1' ||
+    eastData?.W?.LS === '1';
 
   useEffect(() => {
     setLoading(true);
+    setSimulating(false);
+    setLiveEvents([]);
     void fetchFeed(false);
-    // Poll every 5s when real-time Cloudflare live relay is configured, otherwise every 15s
-    const intervalMs = import.meta.env.VITE_LIVE_API_BASE ? 5000 : 15000;
-    const id = window.setInterval(() => void fetchFeed(false), intervalMs);
+    // 3-second real-time scoreboard polling when Apps Script live relay is active!
+    const pollMs = getAppsScriptLiveUrl() ? 3500 : 15000;
+    const id = window.setInterval(() => void fetchFeed(false), pollMs);
     return () => window.clearInterval(id);
   }, [fetchFeed]);
 
@@ -115,8 +406,8 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-6 pb-8 sm:px-6">
-      {/* Sub-header Bar: Region Segmented Tabs + Live Sync Status + Refresh */}
-      <div className="mb-6 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
+      {/* Sub-header Bar: Region Tabs + Football Live Scoreboard Controls */}
+      <div className="mb-4 flex flex-col items-stretch justify-between gap-3 lg:flex-row lg:items-center">
         <div className="inline-flex rounded-full border border-[#E5DFD2] bg-white p-1 shadow-2xs">
           {tabs.map((tab) => {
             const active = region === tab.key;
@@ -136,14 +427,63 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
           })}
         </div>
 
-        <div className="flex items-center justify-between gap-2.5 sm:justify-end">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#E5DFD2] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#374151] shadow-2xs">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-[#10B981]" />
+        <div className="flex flex-wrap items-center justify-between gap-2 lg:justify-end">
+          {/* Live Status Pill */}
+          <div
+            className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold shadow-2xs ${
+              anyLiveActive
+                ? 'border-[#10B981]/50 bg-[#ECFDF5] text-[#065F46]'
+                : 'border-[#E5DFD2] bg-white text-[#374151]'
+            }`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                anyLiveActive ? 'animate-ping bg-[#10B981]' : 'animate-pulse bg-[#10B981]'
+              }`}
+            />
             <span>
-              {t('Live Draw Sync', '实时开彩同步')}
+              {simulating
+                ? t('LIVE DRAW BROADCAST (DEMO)', '实时开彩直播演示中')
+                : liveSourceMode === 'gas'
+                  ? t('Apps Script Live 3s', 'Apps Script 3秒实时同步')
+                  : t('Live Draw Sync', '实时开彩同步')}
               {drawDateBanner ? ` · ${drawDateBanner}` : ''}
+              {lastSyncTime ? ` · ${lastSyncTime}` : ''}
             </span>
           </div>
+
+          {/* Sound Chime Alert Toggle */}
+          <button
+            onClick={() => {
+              const next = !soundOn;
+              setSoundOn(next);
+              if (next) playRevealChime(false);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-2xs transition ${
+              soundOn
+                ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
+                : 'border-[#E5DFD2] bg-white text-[#4B5563] hover:border-[#C89B3C]'
+            }`}
+            title={t('Toggle sound chime on new number reveal', '开启/关闭新号码揭晓提示音')}
+          >
+            {soundOn ? <Volume2 className="h-3.5 w-3.5 text-[#9A7020]" /> : <VolumeX className="h-3.5 w-3.5" />}
+            <span>{soundOn ? t('Sound On', '音效开') : t('Sound', '音效')}</span>
+          </button>
+
+          {/* Simulate Live Draw Button (Football Scoreboard Preview) */}
+          <button
+            onClick={() => (simulating ? stopSimulation() : startSimulation())}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-2xs transition ${
+              simulating
+                ? 'border-[#DC2626] bg-[#FEE2E2] text-[#B91C1C]'
+                : 'border-[#C89B3C] bg-[#0F1218] text-[#E6B958] hover:bg-[#1D2330]'
+            }`}
+          >
+            {simulating ? <Square className="h-3 w-3 fill-current" /> : <Play className="h-3 w-3 fill-current" />}
+            <span>{simulating ? t('Stop Live Demo', '停止演示') : t('Live Draw Demo', '模拟直播开彩')}</span>
+          </button>
+
+          {/* Manual Refresh */}
           <button
             onClick={() => void fetchFeed(true)}
             className="inline-flex items-center gap-1.5 rounded-full border border-[#E5DFD2] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111827] shadow-2xs transition hover:border-[#C89B3C] hover:bg-[#FBF5E6]"
@@ -154,21 +494,66 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
         </div>
       </div>
 
+      {/* Football-Scoreboard Style Live Reveal Ticker Strip (shows whenever numbers drop live!) */}
+      {(anyLiveActive || liveEvents.length > 0) && (
+        <div className="mb-5 overflow-hidden rounded-2xl border border-[#C89B3C]/35 bg-[#0F1218] px-4 py-3 text-white shadow-lg">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#10B981]/20 px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-[#34D399] uppercase ring-1 ring-[#10B981]/40">
+              <Radio className="h-3.5 w-3.5 animate-pulse" />
+              {t('LIVE FEED', '最新揭晓')}
+            </span>
+
+            {liveEvents.length === 0 ? (
+              <span className="text-xs text-gray-300">
+                {t(
+                  'Connected to live draw board — waiting for next number reveal...',
+                  '已连接实时开彩看板，等待下一个号码揭晓...'
+                )}
+              </span>
+            ) : (
+              <div className="flex flex-1 items-center gap-2 overflow-x-auto pb-0.5">
+                {liveEvents.slice(0, 6).map((ev, idx) => (
+                  <div
+                    key={ev.id}
+                    className={`inline-flex shrink-0 items-center gap-2 rounded-xl border px-3 py-1.5 text-xs transition ${
+                      idx === 0
+                        ? ev.isTop
+                          ? 'border-[#FACC15]/70 bg-[#FACC15]/15 text-white'
+                          : 'border-[#34D399]/60 bg-[#10B981]/15 text-white'
+                        : 'border-white/10 bg-white/5 text-gray-300'
+                    }`}
+                  >
+                    <span className={`h-2 w-2 rounded-full ${ev.opDot}`} />
+                    <span className="font-semibold">{ev.opName}</span>
+                    <span className="text-[11px] text-gray-400">{ev.tierLabel}</span>
+                    <span
+                      className={`font-mono-num text-sm font-extrabold ${
+                        ev.isTop ? 'text-[#FACC15]' : 'text-[#34D399]'
+                      }`}
+                    >
+                      {ev.num}
+                    </span>
+                    <span className="font-mono-num text-[10px] text-gray-500">{ev.timeStr}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Hint bar */}
       <p className="mb-4 text-xs text-[#6B7280]">
         {t(
-          'Tip: Click any 4D winning number to instantly inspect its historical winning records & dream dictionary meaning.',
-          '提示：点击任意 4 位中奖号码，即可直接查看该号码的历史中奖记录与万字图解。'
+          'Tip: Click any 4D winning number to inspect its 1985–2026 winning history & dream dictionary. Click "Live Draw Demo" to preview real-time number-by-number live scoreboard reveals.',
+          '提示：点击任意 4 位中奖号码可直达 1985–2026 历史记录与万字图解；点击「模拟直播开彩」可立即体验足球比分式的逐字实时开彩效果。'
         )}
       </p>
 
       {loading ? (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((n) => (
-            <div
-              key={n}
-              className="h-96 animate-pulse rounded-2xl border border-[#E5DFD2] bg-white p-5"
-            />
+            <div key={n} className="h-96 animate-pulse rounded-2xl border border-[#E5DFD2] bg-white p-5" />
           ))}
         </div>
       ) : region === 'west' ? (
@@ -181,6 +566,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
               headerBg="bg-[#14247B]"
               data={westData?.D}
               prevData={prevWest?.D}
+              flashKeys={flashMap.D}
               specialCount={10}
               showJackpot
               jackpotTitle={t('1+3D Jackpot Estimated Amount', '预计下期 1+3D 积宝奖金')}
@@ -194,6 +580,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
               headerText="text-[#111827]"
               data={westData?.M}
               prevData={prevWest?.M}
+              flashKeys={flashMap.M}
               specialCount={13}
               showJackpot
               jackpotTitle={t('4D Jackpot Estimated Amount', '预计下期万字积宝奖金')}
@@ -206,6 +593,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
               headerBg="bg-[#B91C1C]"
               data={westData?.T}
               prevData={prevWest?.T}
+              flashKeys={flashMap.T}
               specialCount={13}
               showZodiac
               showJackpot
@@ -223,6 +611,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
               headerBg="bg-[#DC2626]"
               data={westData?.G}
               prevData={prevWest?.G}
+              flashKeys={flashMap.G}
               specialCount={13}
             />
             <Standard4DCard
@@ -231,6 +620,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
               headerBg="bg-[#B43B0F]"
               data={westData?.N}
               prevData={prevWest?.N}
+              flashKeys={flashMap.N}
               specialCount={13}
             />
             <div className="space-y-5">
@@ -258,6 +648,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
             headerText="text-[#064E3B]"
             data={eastData?.K}
             prevData={prevEast?.K}
+            flashKeys={flashMap.K}
             specialCount={13}
           />
           <div className="space-y-5">
@@ -268,6 +659,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
               headerBg="bg-[#2563EB]"
               data={eastData?.B}
               prevData={prevEast?.B}
+              flashKeys={flashMap.B}
               specialCount={13}
             />
             <SabahLottoCard data={eastData?.B} />
@@ -278,6 +670,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
             headerBg="bg-[#15803D]"
             data={eastData?.W}
             prevData={prevEast?.W}
+            flashKeys={flashMap.W}
             specialCount={10}
           />
         </div>
@@ -289,6 +682,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
             headerBg="bg-[#0284C7]"
             data={sgData?.S}
             prevData={prevSg?.S}
+            flashKeys={flashMap.S}
             specialCount={10}
           />
           <SingaporeTotoCard data={sgData?.G} />

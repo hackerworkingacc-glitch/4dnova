@@ -8,39 +8,55 @@ interface NumberCellProps {
   prevValue?: string;
   size?: 'hero' | 'grid';
   clickable?: boolean;
+  isLive?: boolean;
+  justRevealed?: boolean;
 }
 
 const NumberCell: React.FC<NumberCellProps> = ({
   value = '----',
   prevValue,
   size = 'grid',
-  clickable = true
+  clickable = true,
+  isLive = false,
+  justRevealed = false
 }) => {
   const { toPath } = useLanguage();
-  const isNew = prevValue === '----' && value !== '----' && value !== prevValue;
+  const isNew = justRevealed || (prevValue === '----' && value !== '----' && value !== prevValue);
+  const isPending = !value || value === '----';
   const isFourDigit = /^\d{4}$/.test(value);
 
   const cls =
     size === 'hero'
-      ? 'font-mono-num text-[28px] sm:text-[31px] font-extrabold tracking-tight text-[#111827] leading-none'
+      ? 'font-mono-num text-[28px] sm:text-[31px] font-extrabold tracking-tight text-[#111827] leading-none py-1'
       : 'font-mono-num text-[17px] sm:text-[18px] font-semibold text-[#1F2937]';
+
+  const revealAnim = isNew
+    ? size === 'hero'
+      ? 'animate-nova-top-reveal'
+      : 'animate-nova-reveal'
+    : '';
 
   if (clickable && isFourDigit) {
     return (
       <Link
         to={toPath(`/4d-history/${value}`)}
         title={`View 4D History for ${value}`}
-        className={`inline-block w-full rounded-md transition-colors hover:bg-[#FBF5E6] hover:text-[#9A7020] ${cls} ${
-          isNew ? 'animate-nova-flash' : ''
-        }`}
+        className={`relative inline-block w-full rounded-md transition-colors hover:bg-[#FBF5E6] hover:text-[#9A7020] ${cls} ${revealAnim}`}
       >
         {value}
+        {isNew && (
+          <span className="absolute top-0.5 right-1 h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+        )}
       </Link>
     );
   }
 
   return (
-    <span className={`inline-block w-full ${cls} ${isNew ? 'animate-nova-flash' : ''}`}>
+    <span
+      className={`inline-block w-full rounded-md ${cls} ${revealAnim} ${
+        isPending && isLive ? 'animate-pending-slot text-[#9CA3AF]' : isPending ? 'text-[#9CA3AF]' : ''
+      }`}
+    >
       {value || '----'}
     </span>
   );
@@ -59,7 +75,7 @@ interface Standard4DCardProps {
   jackpotTitle?: string;
   jp1Label?: string;
   jp2Label?: string;
-  showFireball?: boolean;
+  flashKeys?: Set<string>;
 }
 
 export const Standard4DCard: React.FC<Standard4DCardProps> = ({
@@ -75,20 +91,29 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
   jackpotTitle,
   jp1Label,
   jp2Label,
-  showFireball = false
+  flashKeys
 }) => {
   const { t } = useLanguage();
   const isLive = data?.LS === '1';
 
   const specials = Array.from({ length: specialCount }, (_, i) => ({
+    key: `S${i + 1}`,
     val: data?.[`S${i + 1}`] || '----',
     prev: prevData?.[`S${i + 1}`]
   }));
 
   const consolations = Array.from({ length: 10 }, (_, i) => ({
+    key: `C${i + 1}`,
     val: data?.[`C${i + 1}`] || '----',
     prev: prevData?.[`C${i + 1}`]
   }));
+
+  // Compute live reveal progress (23 prizes total: 3 top + 10 special + 10 consolation)
+  const revealedTop = [data?.P1, data?.P2, data?.P3].filter((v) => /^\d{4}$/.test(v || '')).length;
+  const revealedSpec = specials.filter((s) => /^\d{4}$/.test(s.val)).length;
+  const revealedCons = consolations.filter((c) => /^\d{4}$/.test(c.val)).length;
+  const revealedTotal = Math.min(23, revealedTop + revealedSpec + revealedCons);
+  const progressPct = Math.round((revealedTotal / 23) * 100);
 
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] transition-shadow hover:shadow-[0_8px_28px_-6px_rgba(17,24,39,0.1)]">
@@ -106,25 +131,54 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
           </div>
         </div>
         {isLive && (
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/25 px-2.5 py-1 text-[11px] font-bold tracking-wider text-white backdrop-blur-xs">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-[#34D399]" />
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/30 px-2.5 py-1 text-[11px] font-bold tracking-wider text-white backdrop-blur-xs ring-1 ring-white/20">
+            <span className="h-2 w-2 animate-ping rounded-full bg-[#34D399]" />
             LIVE
           </span>
         )}
       </div>
 
+      {/* Football-Scoreboard Live Progress Bar (shown during active live draw) */}
+      {isLive && (
+        <div className="border-b border-[#E5DFD2] bg-[#0F1218] px-4 py-2 text-white">
+          <div className="mb-1 flex items-center justify-between text-[11px]">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#34D399]">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#34D399]" />
+              {revealedTotal < 23
+                ? t('Drawing live...', '正在实时揭晓...')
+                : t('All prizes drawn', '全部奖项已揭晓')}
+            </span>
+            <span className="font-mono-num font-bold text-[#E6B958]">
+              {revealedTotal} / 23 ({progressPct}%)
+            </span>
+          </div>
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#E6B958] transition-all duration-500"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        </div>
+      )}
+
       {/* Top 3 Podium */}
       <div className="grid grid-cols-3 divide-x divide-[#EFECE4] border-b border-[#E5DFD2]">
         {[
-          { label: t('1st Prize', '首奖'), val: data?.P1, prev: prevData?.P1 },
-          { label: t('2nd Prize', '二奖'), val: data?.P2, prev: prevData?.P2 },
-          { label: t('3rd Prize', '三奖'), val: data?.P3, prev: prevData?.P3 }
+          { key: 'P1', label: t('1st Prize', '首奖'), val: data?.P1, prev: prevData?.P1 },
+          { key: 'P2', label: t('2nd Prize', '二奖'), val: data?.P2, prev: prevData?.P2 },
+          { key: 'P3', label: t('3rd Prize', '三奖'), val: data?.P3, prev: prevData?.P3 }
         ].map((prize) => (
-          <div key={prize.label} className="flex flex-col items-center px-1.5 py-3.5 text-center">
+          <div key={prize.key} className="flex flex-col items-center px-1.5 py-3.5 text-center">
             <span className="mb-1.5 text-[11px] font-bold tracking-wider text-[#6B5B3E] uppercase">
               {prize.label}
             </span>
-            <NumberCell value={prize.val} prevValue={prize.prev} size="hero" />
+            <NumberCell
+              value={prize.val}
+              prevValue={prize.prev}
+              size="hero"
+              isLive={isLive}
+              justRevealed={flashKeys?.has(prize.key)}
+            />
           </div>
         ))}
       </div>
@@ -143,18 +197,28 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
           {t('Special', '特别奖')}
         </div>
         <div className="grid grid-cols-5 divide-x divide-y divide-[#F3F0E8] px-1 py-1 text-center">
-          {specials.slice(0, 10).map((item, idx) => (
-            <div key={idx} className="py-2">
-              <NumberCell value={item.val} prevValue={item.prev} />
+          {specials.slice(0, 10).map((item) => (
+            <div key={item.key} className="py-2">
+              <NumberCell
+                value={item.val}
+                prevValue={item.prev}
+                isLive={isLive}
+                justRevealed={flashKeys?.has(item.key)}
+              />
             </div>
           ))}
         </div>
         {specialCount === 13 && (
           <div className="grid grid-cols-5 divide-x divide-[#F3F0E8] border-t border-[#F3F0E8] px-1 py-1 text-center">
             <div />
-            {specials.slice(10, 13).map((item, idx) => (
-              <div key={idx} className="py-2">
-                <NumberCell value={item.val} prevValue={item.prev} />
+            {specials.slice(10, 13).map((item) => (
+              <div key={item.key} className="py-2">
+                <NumberCell
+                  value={item.val}
+                  prevValue={item.prev}
+                  isLive={isLive}
+                  justRevealed={flashKeys?.has(item.key)}
+                />
               </div>
             ))}
             <div />
@@ -168,9 +232,14 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
           {t('Consolation', '安慰奖')}
         </div>
         <div className="grid grid-cols-5 divide-x divide-y divide-[#F3F0E8] px-1 py-1 text-center">
-          {consolations.map((item, idx) => (
-            <div key={idx} className="py-2">
-              <NumberCell value={item.val} prevValue={item.prev} />
+          {consolations.map((item) => (
+            <div key={item.key} className="py-2">
+              <NumberCell
+                value={item.val}
+                prevValue={item.prev}
+                isLive={isLive}
+                justRevealed={flashKeys?.has(item.key)}
+              />
             </div>
           ))}
         </div>

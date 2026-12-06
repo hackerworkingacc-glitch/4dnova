@@ -17,14 +17,11 @@ A modern, bilingual (**English / 中文**), zero-monthly-cost 4D results, 42-yea
    - `public/data/history/s00.json`..`s63.json`: 64 canonical-permutation shards — searching any 4D number (Straight + Permutation across 42 years) fetches **1 single ~70 KB gzipped file** (`<50ms`, `$0` database read cost).
    - `public/data/past/{YYYY-MM}.json`: Monthly past-draw archive shards.
    - `public/data/daily-gn-archive.json`: Compact Grand Dragon & Nine Lotto daily draw archive.
-2. **Real-Time First-Hand Live Draws (<3s delay, Free Cloudflare Worker)**:
-   - See `workers/live-proxy/worker.js` — deploy to Cloudflare Workers (Free tier: 100,000 requests/day, no credit card):
-     ```bash
-     cd workers/live-proxy
-     npx wrangler deploy
-     ```
-   - Set `VITE_LIVE_API_BASE=https://4dnova-live-proxy.<your-subdomain>.workers.dev` in `.env` (or GitHub Actions build env) and rebuild so users get **live second-by-second draw updates** during 7:00–8:00 PM MYT draw nights!
-   - The Worker's built-in **Cloudflare Cron Trigger** fires GitHub Actions `workflow_dispatch` **on the exact second** at 20:05 & 20:45 MYT daily — completely eliminating GitHub Actions' 1–5 hour schedule delay!
+2. **Football-Scoreboard Real-Time Live Draws & Zero-Delay Archive (Google Apps Script, $0/month)**:
+   - See `scripts/apps-script/Code.gs` and `scripts/apps-script/SETUP.md` (3-minute paste & deploy in Google Apps Script, no CLI or credit card needed).
+   - **3-Second Live Relay (`doGet`)**: Polls live official draw feeds with 3-second server-side `CacheService` caching so viewers watch numbers reveal one by one (Consolation → Special → 3rd → 2nd → 1st) with a Football-Scoreboard live ticker, per-operator reveal progress bars (`X / 23`), flip-glow animations, and optional sound chimes.
+   - **Exact-Time Daily Trigger (`triggerDailyArchive`)**: Calls GitHub Actions `workflow_dispatch` on the exact minute at 20:15 MYT daily — completely eliminating GitHub Actions' 1–5 hour schedule queue delay.
+   - Connect your deployed Apps Script Web App URL via `VITE_APPS_SCRIPT_LIVE_URL` in `.env` (or test instantly via `/?liveUrl=https://script.google.com/macros/s/.../exec`).
 
 ## Local Commands
 ```bash
