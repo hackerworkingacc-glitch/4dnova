@@ -2,7 +2,8 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import type { PastDayContent } from '../types/lottery';
+import { Standard4DCard } from '../components/ResultCards';
+import type { PastDayContent, CompactDrawData, Standard4DFeed } from '../types/lottery';
 
 function localizePastHtml(html: string, isZh: boolean): string {
   if (!isZh || !html) return html;
@@ -41,14 +42,43 @@ function localizePastHtml(html: string, isZh: boolean): string {
     .replace(/>or</g, '>或<');
 }
 
+function formatDrawDateLabel(isoDate: string): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  if (!y || !m || !d) return isoDate;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `(${days[dt.getUTCDay()]}) ${String(d).padStart(2, '0')}-${months[m - 1]}-${y}`;
+}
+
+function compactToFeed(isoDate: string, item?: CompactDrawData): Standard4DFeed | undefined {
+  if (!item) return undefined;
+  const feed: Standard4DFeed = {
+    DD: formatDrawDateLabel(isoDate),
+    DN: item.dn || '',
+    LS: '0',
+    P1: item.p1,
+    P2: item.p2,
+    P3: item.p3
+  };
+  item.s.forEach((v, i) => {
+    feed[`S${i + 1}`] = v;
+  });
+  item.c.forEach((v, i) => {
+    feed[`C${i + 1}`] = v;
+  });
+  return feed;
+}
+
 export const PastResultsPage: React.FC = () => {
   const { date: paramDate } = useParams<{ date?: string }>();
   const navigate = useNavigate();
   const { isZh, t, toPath } = useLanguage();
 
   const [allDates, setAllDates] = useState<string[]>([]);
+  const [myDates, setMyDates] = useState<string[]>([]);
   const [selectedDate, setSelectedDate] = useState<string>(paramDate || '');
-  const [activeTab, setActiveTab] = useState<'a' | 'b' | 'c'>('a');
+  const [activeTab, setActiveTab] = useState<'a' | 'b' | 'c' | 'kh'>('a');
   const [dayContent, setDayContent] = useState<PastDayContent | null>(null);
   const [loading, setLoading] = useState(false);
   const [monthCache, setMonthCache] = useState<Record<string, Record<string, PastDayContent>>>({});
@@ -57,6 +87,7 @@ export const PastResultsPage: React.FC = () => {
   const [calMonth, setCalMonth] = useState(11); // 0-indexed (11 = Dec)
 
   const dateSet = useMemo(() => new Set(allDates), [allDates]);
+  const myDateSet = useMemo(() => new Set(myDates), [myDates]);
   const availableYears = useMemo(() => {
     const yrs = new Set<number>();
     for (const d of allDates) yrs.add(Number(d.slice(0, 4)));
@@ -70,9 +101,10 @@ export const PastResultsPage: React.FC = () => {
   useEffect(() => {
     fetch('/data/past-index.json')
       .then((r) => r.json())
-      .then((idx: { dates?: string[] }) => {
+      .then((idx: { dates?: string[]; myDates?: string[] }) => {
         const list = idx?.dates || [];
         setAllDates(list);
+        setMyDates(idx?.myDates || list);
         if (paramDate) {
           setSelectedDate(paramDate);
           const [y, m] = paramDate.split('-').map(Number);
@@ -101,8 +133,18 @@ export const PastResultsPage: React.FC = () => {
   useEffect(() => {
     if (!selectedDate || !/^\d{4}-\d{2}-\d{2}$/.test(selectedDate)) return;
     const ym = selectedDate.slice(0, 7);
+    const applyContent = (content: PastDayContent | null) => {
+      setDayContent(content);
+      // Auto-select Cambodia tab on Mon/Tue/Thu/Fri days where only Grand Dragon & Nine Lotto drew!
+      if (content && !content.a && !content.b && !content.c && (content.g || content.n)) {
+        setActiveTab('kh');
+      } else if (content && !content.g && !content.n && content.a) {
+        setActiveTab((prev) => (prev === 'kh' ? 'a' : prev));
+      }
+    };
+
     if (monthCache[ym]) {
-      setDayContent(monthCache[ym][selectedDate] || null);
+      applyContent(monthCache[ym][selectedDate] || null);
       return;
     }
     setLoading(true);
@@ -110,7 +152,7 @@ export const PastResultsPage: React.FC = () => {
       .then((r) => (r.ok ? r.json() : {}))
       .then((mData: Record<string, PastDayContent>) => {
         setMonthCache((prev) => ({ ...prev, [ym]: mData }));
-        setDayContent(mData[selectedDate] || null);
+        applyContent(mData[selectedDate] || null);
       })
       .catch(() => setDayContent(null))
       .finally(() => setLoading(false));
@@ -126,7 +168,6 @@ export const PastResultsPage: React.FC = () => {
   const prevDrawDate = currentIndex >= 0 && currentIndex + 1 < allDates.length ? allDates[currentIndex + 1] : null;
   const nextDrawDate = currentIndex > 0 ? allDates[currentIndex - 1] : null;
 
-  // Build calendar grid for calYear / calMonth
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
   const firstDow = new Date(calYear, calMonth, 1).getDay();
 
@@ -135,6 +176,10 @@ export const PastResultsPage: React.FC = () => {
     setCalYear(d.getFullYear());
     setCalMonth(d.getMonth());
   };
+
+  const hasCambodia = Boolean(dayContent?.g || dayContent?.n);
+  const gdFeed = useMemo(() => compactToFeed(selectedDate, dayContent?.g), [selectedDate, dayContent?.g]);
+  const nineFeed = useMemo(() => compactToFeed(selectedDate, dayContent?.n), [selectedDate, dayContent?.n]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-6 pb-8 sm:px-6">
@@ -150,8 +195,8 @@ export const PastResultsPage: React.FC = () => {
             </h1>
             <p className="mt-1 text-xs text-[#6B7280]">
               {t(
-                `${allDates.length} official draw dates archived across West Malaysia, East Malaysia & Singapore.`,
-                `已收录 ${allDates.length} 期西马、东马与新加坡官方开彩记录。`
+                `${allDates.length.toLocaleString()} official draw dates archived across Malaysia (incl. Special Tue), Singapore & Cambodia daily draws.`,
+                `已收录 ${allDates.length.toLocaleString()} 期马来西亚（含特别开彩日）、新加坡及柬埔寨每日开彩记录。`
               )}
             </p>
           </div>
@@ -178,7 +223,7 @@ export const PastResultsPage: React.FC = () => {
               </button>
 
               {calendarOpen && (
-                <div className="absolute right-0 z-30 mt-2 w-72 rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-2xl">
+                <div className="absolute right-0 z-30 mt-2 w-76 rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-2xl">
                   <div className="mb-3 flex items-center justify-between gap-1">
                     <button
                       onClick={() => shiftMonth(-1)}
@@ -229,7 +274,8 @@ export const PastResultsPage: React.FC = () => {
                     {Array.from({ length: daysInMonth }, (_, i) => {
                       const day = i + 1;
                       const key = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                      const hasDraw = dateSet.has(key);
+                      const hasMySg = myDateSet.has(key);
+                      const hasAny = dateSet.has(key);
                       const isSel = key === selectedDate;
                       return (
                         <button
@@ -238,9 +284,11 @@ export const PastResultsPage: React.FC = () => {
                           className={`flex h-8 w-8 items-center justify-center rounded-lg font-mono-num transition ${
                             isSel
                               ? 'bg-[#0F1218] font-bold text-[#E6B958]'
-                              : hasDraw
-                                ? 'bg-[#FBF5E6] font-bold text-[#4A3C22] ring-1 ring-[#C89B3C]/50 hover:bg-[#C89B3C] hover:text-white'
-                                : 'text-gray-400 hover:bg-gray-100'
+                              : hasMySg
+                                ? 'bg-[#FBF5E6] font-bold text-[#4A3C22] ring-1 ring-[#C89B3C]/60 hover:bg-[#C89B3C] hover:text-white'
+                                : hasAny
+                                  ? 'bg-[#FEF2F2] font-semibold text-[#991B1B] ring-1 ring-[#FCA5A5]/70 hover:bg-[#DC2626] hover:text-white'
+                                  : 'text-gray-400 hover:bg-gray-100'
                           }`}
                         >
                           {day}
@@ -248,9 +296,15 @@ export const PastResultsPage: React.FC = () => {
                       );
                     })}
                   </div>
-                  <div className="mt-3 flex items-center gap-2 border-t border-[#EFECE4] pt-2 text-[11px] text-gray-500">
-                    <span className="inline-block h-3 w-3 rounded bg-[#FBF5E6] ring-1 ring-[#C89B3C]/60" />
-                    <span>{t('Highlighted dates have draw results', '金色高亮日期为开彩日')}</span>
+                  <div className="mt-3 space-y-1.5 border-t border-[#EFECE4] pt-2.5 text-[11px] text-gray-600">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-block h-3 w-3 shrink-0 rounded bg-[#FBF5E6] ring-1 ring-[#C89B3C]/60" />
+                      <span>{t('MY / SG + Cambodia (incl. Special Tue)', '马新 + 柬埔寨开彩日（含特别开彩）')}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="inline-block h-3 w-3 shrink-0 rounded bg-[#FEF2F2] ring-1 ring-[#FCA5A5]/70" />
+                      <span>{t('Cambodia Daily (Grand Dragon · Nine Lotto)', '柬埔寨每日开彩（豪龙 · Nine Lotto）')}</span>
+                    </div>
                   </div>
                 </div>
               )}
@@ -301,24 +355,34 @@ export const PastResultsPage: React.FC = () => {
       </div>
 
       {/* Region Tabs */}
-      <div className="mb-5 inline-flex rounded-full border border-[#E5DFD2] bg-white p-1 shadow-2xs">
-        {[
-          { key: 'a' as const, label: t('West Malaysia', '万能 多多 大马彩') },
-          { key: 'b' as const, label: t('East Malaysia', '沙巴 砂劳越') },
-          { key: 'c' as const, label: t('Singapore', '新加坡') }
-        ].map((tab) => (
-          <button
-            key={tab.key}
-            onClick={() => setActiveTab(tab.key)}
-            className={`rounded-full px-4 py-2 text-xs font-bold transition sm:text-sm ${
-              activeTab === tab.key
-                ? 'bg-[#0F1218] text-[#E6B958]'
-                : 'text-[#4B5563] hover:text-[#111827]'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      <div className="mb-5 flex flex-wrap items-center gap-2">
+        <div className="inline-flex flex-wrap rounded-full border border-[#E5DFD2] bg-white p-1 shadow-2xs">
+          {[
+            { key: 'a' as const, label: t('West Malaysia', '万能 多多 大马彩'), hasData: Boolean(dayContent?.a) },
+            { key: 'b' as const, label: t('East Malaysia', '沙巴 砂劳越'), hasData: Boolean(dayContent?.b) },
+            { key: 'c' as const, label: t('Singapore', '新加坡'), hasData: Boolean(dayContent?.c) },
+            {
+              key: 'kh' as const,
+              label: t('Cambodia (GD · Nine Lotto)', '柬埔寨 (豪龙 · Nine Lotto)'),
+              hasData: hasCambodia
+            }
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition sm:text-sm ${
+                activeTab === tab.key
+                  ? 'bg-[#0F1218] text-[#E6B958]'
+                  : 'text-[#4B5563] hover:text-[#111827]'
+              }`}
+            >
+              <span>{tab.label}</span>
+              {tab.hasData && activeTab !== tab.key && (
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C89B3C]" />
+              )}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Results Output */}
@@ -326,16 +390,87 @@ export const PastResultsPage: React.FC = () => {
         <div className="rounded-2xl border border-[#E5DFD2] bg-white p-12 text-center text-sm text-gray-500">
           {t('Loading archived draw results...', '正在加载过往开彩成绩...')}
         </div>
+      ) : activeTab === 'kh' ? (
+        hasCambodia ? (
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {gdFeed && (
+              <Standard4DCard
+                title={t('Grand Dragon 4D', '豪龙 4D')}
+                logo="/images/logo_gdlotto.jpg"
+                headerBg="bg-[#DC2626]"
+                headerText="text-white"
+                data={gdFeed}
+              />
+            )}
+            {nineFeed && (
+              <Standard4DCard
+                title="Nine Lotto"
+                logo="/images/logo_9lotto.jpg"
+                headerBg="bg-[#B43B0F]"
+                headerText="text-white"
+                data={nineFeed}
+              />
+            )}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-[#E5DFD2] bg-white p-10 text-center text-sm text-gray-600">
+            {t(
+              `No Cambodia 4D (Grand Dragon / Nine Lotto) draw archived for ${selectedDate}. Cambodia daily archives start from 2020-04-11.`,
+              `日期 ${selectedDate} 暂无柬埔寨万字（豪龙 / Nine Lotto）记录。柬埔寨每日开彩档案自 2020-04-11 起收录。`
+            )}
+          </div>
+        )
       ) : dayContent && dayContent[activeTab] ? (
-        <div
-          className="past-card-grid"
-          dangerouslySetInnerHTML={{ __html: localizePastHtml(dayContent[activeTab] || '', isZh) }}
-        />
+        <div className="space-y-6">
+          <div
+            className="past-card-grid"
+            dangerouslySetInnerHTML={{ __html: localizePastHtml(dayContent[activeTab] || '', isZh) }}
+          />
+          {/* On West Malaysia tab, also surface Cambodia cards if available on this draw date */}
+          {activeTab === 'a' && hasCambodia && (
+            <div className="space-y-3 pt-2">
+              <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-[#9A7020] uppercase">
+                <span>{t('Cambodia Daily 4D (Same Date)', '同日柬埔寨开彩（豪龙 · Nine Lotto）')}</span>
+                <span className="h-px flex-1 bg-[#E5DFD2]" />
+              </div>
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {gdFeed && (
+                  <Standard4DCard
+                    title={t('Grand Dragon 4D', '豪龙 4D')}
+                    logo="/images/logo_gdlotto.jpg"
+                    headerBg="bg-[#DC2626]"
+                    headerText="text-white"
+                    data={gdFeed}
+                  />
+                )}
+                {nineFeed && (
+                  <Standard4DCard
+                    title="Nine Lotto"
+                    logo="/images/logo_9lotto.jpg"
+                    headerBg="bg-[#B43B0F]"
+                    headerText="text-white"
+                    data={nineFeed}
+                  />
+                )}
+              </div>
+            </div>
+          )}
+        </div>
       ) : (
         <div className="rounded-2xl border border-[#E5DFD2] bg-white p-10 text-center text-sm text-gray-600">
           {t(
-            `No draw results found for ${selectedDate}. 4D draws are typically held on Wed, Sat, Sun & Special Tue.`,
-            `日期 ${selectedDate} 没有找到开彩记录。万字通常在星期三、星期六、星期日及特别开彩日开彩。`
+            `No Malaysia/Singapore draw results found for ${selectedDate}. Regular draws are held on Wed, Sat, Sun & Special Tuesdays.`,
+            `日期 ${selectedDate} 没有马新万字开彩记录（马新常规开彩日为周三、周六、周日及特别开彩周二）。`
+          )}
+          {hasCambodia && (
+            <div className="mt-4">
+              <button
+                onClick={() => setActiveTab('kh')}
+                className="rounded-full bg-[#0F1218] px-4 py-2 text-xs font-bold text-[#E6B958] hover:bg-[#1D2330]"
+              >
+                {t('View Cambodia 4D Results for this date', '查看本日柬埔寨（豪龙 / Nine Lotto）成绩')}
+              </button>
+            </div>
           )}
         </div>
       )}

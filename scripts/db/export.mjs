@@ -29,16 +29,19 @@ function main() {
   fs.mkdirSync(PAST_DIR, { recursive: true });
   fs.mkdirSync(HIST_DIR, { recursive: true });
 
-  // 1. Export monthly past-draw shards + past-index.json
+  // 1. Export monthly past-draw shards + past-index.json (ALL 9 operators: MY/SG + Special Tue + Daily Cambodia G/N!)
   const pastRows = db
     .prepare('SELECT draw_date, west_html, east_html, sg_html FROM past_pages ORDER BY draw_date DESC')
     .all();
 
   const byMonth = {};
-  const allPastDates = [];
+  const mySgDatesSet = new Set();
+  const allPastDatesSet = new Set();
+
   for (const row of pastRows) {
     if (!row.west_html && !row.east_html && !row.sg_html) continue;
-    allPastDates.push(row.draw_date);
+    mySgDatesSet.add(row.draw_date);
+    allPastDatesSet.add(row.draw_date);
     const ym = row.draw_date.slice(0, 7);
     if (!byMonth[ym]) byMonth[ym] = {};
     byMonth[ym][row.draw_date] = {
@@ -48,10 +51,40 @@ function main() {
     };
   }
 
+  // Merge Cambodia daily draws (Grand Dragon 4D 'G' & Nine Lotto 'N') into monthly past shards!
+  const gnPastRows = db
+    .prepare(
+      "SELECT draw_date, operator_code, draw_no, p1, p2, p3, specials_json, consolations_json FROM draws WHERE operator_code IN ('G','N') ORDER BY draw_date DESC"
+    )
+    .all();
+
+  for (const r of gnPastRows) {
+    const ym = r.draw_date.slice(0, 7);
+    if (!byMonth[ym]) byMonth[ym] = {};
+    if (!byMonth[ym][r.draw_date]) byMonth[ym][r.draw_date] = {};
+    const key = r.operator_code === 'G' ? 'g' : 'n';
+    const entry = {
+      p1: r.p1,
+      p2: r.p2,
+      p3: r.p3,
+      s: JSON.parse(r.specials_json),
+      c: JSON.parse(r.consolations_json)
+    };
+    if (r.draw_no) entry.dn = r.draw_no;
+    byMonth[ym][r.draw_date][key] = entry;
+    allPastDatesSet.add(r.draw_date);
+  }
+
+  const allPastDates = [...allPastDatesSet].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+  const myDates = [...mySgDatesSet].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+
   for (const [ym, obj] of Object.entries(byMonth)) {
     fs.writeFileSync(path.join(PAST_DIR, `${ym}.json`), JSON.stringify(obj));
   }
-  fs.writeFileSync(path.join(DATA_DIR, 'past-index.json'), JSON.stringify({ dates: allPastDates }));
+  fs.writeFileSync(
+    path.join(DATA_DIR, 'past-index.json'),
+    JSON.stringify({ dates: allPastDates, myDates })
+  );
 
   // 2. Export 64 canonical-permutation shards for all-time 4D History!
   // Compact schema per shard:

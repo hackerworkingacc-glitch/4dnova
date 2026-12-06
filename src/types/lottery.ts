@@ -54,10 +54,21 @@ export type DictSourceKey = 'magnum' | 'sportstoto' | 'damacai' | 'tpk';
 export type DictionaryEntry = [string, string];
 export type DictionaryDatabase = Record<DictSourceKey, Record<string, DictionaryEntry>>;
 
+export interface CompactDrawData {
+  p1: string;
+  p2: string;
+  p3: string;
+  s: string[];
+  c: string[];
+  dn?: string;
+}
+
 export interface PastDayContent {
   a?: string;
   b?: string;
   c?: string;
+  g?: CompactDrawData;
+  n?: CompactDrawData;
 }
 
 export interface InfoPageEntry {

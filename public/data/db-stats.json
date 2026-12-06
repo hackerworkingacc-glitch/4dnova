@@ -2,9 +2,9 @@
   "earliestDate": "1985-05-04",
   "latestDate": "2026-12-06",
   "drawDays": 7928,
-  "pastPageDays": 6585,
+  "pastPageDays": 7928,
   "operatorDraws": 38362,
   "winningRecords": 877744,
   "shardCount": 64,
-  "updatedAt": "2026-12-06T15:05:54.213Z"
+  "updatedAt": "2026-12-06T15:41:26.478Z"
 }
