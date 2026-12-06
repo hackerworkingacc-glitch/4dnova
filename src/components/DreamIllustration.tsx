@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Sparkles,
   Car,
@@ -45,6 +45,46 @@ interface DreamIllustrationProps {
   source: DictSourceKey;
   compact?: boolean;
 }
+
+interface DictArtManifest {
+  version: number;
+  sheetsCount: number;
+  covered: number;
+  map: Record<string, [string, number]>;
+}
+
+let manifestCache: DictArtManifest | null = null;
+let manifestPromise: Promise<DictArtManifest | null> | null = null;
+
+function loadArtManifest(): Promise<DictArtManifest | null> {
+  if (manifestCache) return Promise.resolve(manifestCache);
+  if (!manifestPromise) {
+    manifestPromise = fetch('/data/dict-art-manifest.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: DictArtManifest | null) => {
+        if (data && data.map) manifestCache = data;
+        return manifestCache;
+      })
+      .catch(() => null);
+  }
+  return manifestPromise;
+}
+
+function normalizeConceptKey(en = '', zh = ''): string {
+  const cleanZh = String(zh || '').trim().replace(/\s+/g, '');
+  if (cleanZh && cleanZh !== '—' && cleanZh !== '-') return `zh:${cleanZh}`;
+  const cleanEn = String(en || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (cleanEn && cleanEn !== '—' && cleanEn !== '-') return `en:${cleanEn}`;
+  return '';
+}
+
+// Slight 2% inset per panel inside the 2x2 quad guarantees zero seam artifacts between panels!
+const SLOT_BG_POSITION: Record<number, string> = {
+  0: '1% 1%',
+  1: '99% 1%',
+  2: '1% 99%',
+  3: '99% 99%'
+};
 
 function pickIcon(text: string) {
   const s = text.toLowerCase();
@@ -119,32 +159,62 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
   source,
   compact = false
 }) => {
+  const [manifest, setManifest] = useState<DictArtManifest | null>(manifestCache);
+
+  useEffect(() => {
+    if (!manifest) {
+      void loadArtManifest().then((m) => {
+        if (m) setManifest(m);
+      });
+    }
+  }, [manifest]);
+
+  const conceptKey = normalizeConceptKey(en, zh);
+  const artHit = conceptKey && manifest?.map ? manifest.map[conceptKey] : undefined;
+
+  if (artHit) {
+    const [sheetId, slot] = artHit;
+    const sizeCls = compact ? 'h-24 w-24' : 'h-36 w-36 sm:h-40 sm:w-40';
+    return (
+      <div
+        className={`relative overflow-hidden rounded-xl border-2 border-[#E6DCC6] bg-[#FAF6EC] shadow-sm ring-1 ring-[#C89B3C]/25 ${sizeCls}`}
+        role="img"
+        aria-label={`${num} ${en} ${zh}`.trim()}
+      >
+        <div
+          className="h-full w-full transition-transform duration-300 hover:scale-105"
+          style={{
+            backgroundImage: `url('/images/dict-sheets/${sheetId}.webp')`,
+            backgroundSize: '206% 206%',
+            backgroundPosition: SLOT_BG_POSITION[slot] || '1% 1%',
+            backgroundRepeat: 'no-repeat'
+          }}
+        />
+      </div>
+    );
+  }
+
   const Icon = pickIcon(`${en} ${zh}`);
-  const style = SOURCE_ACCENT[source];
-  // Extract first Chinese character (if available) for an authentic editorial seal stamp
-  const hanzi = zh.match(/[\u4e00-\u9fff]/)?.[0];
+  const theme = SOURCE_ACCENT[source] || SOURCE_ACCENT.tpk;
+  const sealChar = (zh || '').replace(/[^\u4e00-\u9fff]/g, '').slice(0, 1) || num.slice(-1);
 
   return (
     <div
-      className={`relative flex items-center justify-center rounded-2xl bg-gradient-to-br ${style.bg} ring-1 ${style.ring} ${
-        compact ? 'h-16 w-16' : 'h-20 w-20'
+      className={`relative flex items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br ${theme.bg} ring-1 ${theme.ring} ${
+        compact ? 'h-20 w-20' : 'h-28 w-28'
       }`}
-      aria-hidden="true"
+      aria-label={`${num} ${en} ${zh}`.trim()}
     >
-      <Icon className={`${compact ? 'h-7 w-7' : 'h-8 w-8'} ${style.icon} stroke-[1.75]`} />
-      {hanzi ? (
-        <span
-          className={`absolute -right-1.5 -bottom-1.5 flex h-6 w-6 items-center justify-center rounded-lg text-[11px] font-bold shadow-2xs ring-1 ring-white ${style.stamp}`}
-        >
-          {hanzi}
-        </span>
-      ) : (
-        <span
-          className={`font-mono-num absolute -right-1.5 -bottom-1.5 rounded-md px-1.5 py-0.5 text-[9px] font-bold shadow-2xs ring-1 ring-white ${style.stamp}`}
-        >
-          {num.slice(-2)}
-        </span>
-      )}
+      <div className="pointer-events-none absolute -top-3 -right-3 h-12 w-12 rounded-full bg-white/50 blur-md" />
+      <div className="pointer-events-none absolute -bottom-3 -left-3 h-10 w-10 rounded-full bg-[#C89B3C]/10 blur-md" />
+
+      <Icon className={`${compact ? 'h-8 w-8' : 'h-11 w-11'} ${theme.icon} drop-shadow-2xs`} strokeWidth={1.75} />
+
+      <span
+        className={`absolute right-1.5 bottom-1.5 rounded-md px-1.5 py-0.5 text-[10px] leading-none font-bold shadow-2xs ${theme.stamp}`}
+      >
+        {sealChar}
+      </span>
     </div>
   );
 };

@@ -11,7 +11,9 @@
     "db:backfill-daily": "node scripts/db/backfill-daily.mjs",
     "db:append": "node scripts/db/append.mjs",
     "db:export": "node scripts/db/export.mjs",
-    "db:status": "node scripts/db/status.mjs"
+    "db:status": "node scripts/db/status.mjs",
+    "art:queue": "node scripts/art/build-queue.mjs",
+    "art:gen": "node scripts/art/generate-dict-art.mjs"
   },
   "dependencies": {
     "firebase": "^13.4.0",
@@ -25,6 +27,8 @@
     "@types/react": "^19.1.4",
     "@types/react-dom": "^19.1.5",
     "@vitejs/plugin-react": "^4.5.0",
+    "google-auth-library": "^11.3.4",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.1.7",
     "typescript": "~5.8.3",
     "vite": "^6.3.5"
