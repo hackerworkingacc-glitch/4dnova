@@ -9,9 +9,9 @@ on:
         description: 'Optional: backfill classic 7 operators from YYYY-MM-DD'
         required: false
         default: ''
-  # Fallback daily safety net (every day for daily draws like Grand Dragon & Nine Lotto)
+  # Fallback daily safety net (23:00 MYT / 15:00 UTC, strictly backup behind Apps Script smart trigger)
   schedule:
-    - cron: '15 12 * * *'
+    - cron: '0 15 * * *'
 
 permissions:
   contents: write

@@ -113,6 +113,20 @@ async function main() {
           if (parsed) {
             saveParsedDay(parsed);
             seeded++;
+          } else if (content.ops && Object.keys(content.ops).length > 0) {
+            const draws = Object.entries(content.ops).map(([opCode, d]) => ({
+              draw_date: dt,
+              operator_code: opCode,
+              draw_no: d.dn || null,
+              p1: d.p1,
+              p2: d.p2,
+              p3: d.p3,
+              zodiac: null,
+              specials: d.s || [],
+              consolations: d.c || []
+            }));
+            saveParsedDay({ date: dt, westHtml: '', eastHtml: '', sgHtml: '', draws });
+            seeded++;
           }
         }
       }
