@@ -1,23 +1,25 @@
 /**
- * 4DNova — Google Apps Script Live 4D Relay & Exact-Time Daily Archive Dispatcher
- * ==============================================================================
+ * 4DNova — Google Apps Script Live 4D Relay & Smart Completion Auto-Archiver
+ * ==========================================================================
  * 100% FREE on Google Apps Script (no credit card, no server, no Cloudflare needed).
  *
  * Function 1 — Real-Time Live 4D Web App (`doGet`):
  *   - Deploy as Web App (Execute as: Me, Who has access: Anyone).
- *   - Uses 3-second CacheService so hundreds of simultaneous viewers share 1 upstream
- *     fetch every 3 seconds (staying far below Google's 20,000 UrlFetch/day free quota).
+ *   - Uses 3-second CacheService during draw window (18:50–21:30 MYT) so viewers
+ *     share 1 upstream fetch every 3 seconds.
  *   - Supports:
  *       ?region=west&lang=en   (West Malaysia: Damacai, Magnum, SportsToto, GD Lotto, Nine Lotto)
  *       ?region=east&lang=en   (East Malaysia: Sandakan STC, Sabah 88, CashSweep)
  *       ?region=sg&lang=en     (Singapore Pools 4D & Toto)
  *       lang=zh                (Simplified Chinese labels)
  *
- * Function 2 — Exact-Time Daily Archive Trigger (`triggerDailyArchive`):
- *   - Add a Time-Driven Trigger in Apps Script: Day timer -> 8pm to 9pm (MYT).
- *   - Immediately fires GitHub Actions `workflow_dispatch` on your repo so the day's
- *     finalized draw results are appended to your 1985–present database & deployed
- *     within seconds (completely avoiding GitHub cron's 4-5 hour delay!).
+ * Function 2 — Smart Completion-Triggered Archiver (`checkAndArchiveIfComplete`):
+ *   - Runs every 5 minutes (auto-exits in <5ms outside 19:45–23:00 MYT or once today is archived).
+ *   - Checks whether EVERY operator drawing today (including late Damacai draws, Wed/Sat/Sun
+ *     full slate, Special Draw Tuesdays, and daily Grand Dragon & Nine Lotto) has finished
+ *     all 23/23 winning numbers (`LS !== '1'`, P1..P3 + 10 Special + 10 Consolation).
+ *   - The moment all draws for today are complete (OR at the 22:30 MYT safety fallback),
+ *     it immediately dispatches GitHub Actions `workflow_dispatch` ONCE for the day!
  *
  * Setup Script Properties (Project Settings -> Script Properties):
  *   - GH_REPO           : hackerworkingacc-glitch/4dnova
@@ -33,9 +35,10 @@ var FEED_MAP = {
   sg_zh: 'https://www.4dmoon.com/zh-cn/feedsg.json'
 };
 
+var MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
 /**
  * HTTP GET handler for 4DNova Frontend Live Polling
- * Example: https://script.google.com/macros/s/YOUR_DEPLOY_ID/exec?region=west&lang=zh
  */
 function doGet(e) {
   var params = (e && e.parameter) || {};
@@ -59,9 +62,8 @@ function doGet(e) {
     });
     if (resp.getResponseCode() === 200) {
       var body = resp.getContentText('UTF-8');
-      // Verify valid JSON before caching
-      JSON.parse(body);
-      // Cache 3 seconds during draw hours (18:50-20:45 MYT), 30 seconds off-hours
+      JSON.parse(body); // validate JSON
+      // Cache 3s during live draw window (18:50–21:30 MYT), 30s off-hours
       var ttl = isLiveDrawWindowMYT() ? 3 : 30;
       cache.put(cacheKey, body, ttl);
       return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
@@ -72,12 +74,16 @@ function doGet(e) {
   }
 }
 
-function isLiveDrawWindowMYT() {
+function getMYTNow() {
   var now = new Date();
-  var myt = new Date(now.getTime() + 8 * 60 * 60 * 1000);
+  return new Date(now.getTime() + 8 * 60 * 60 * 1000);
+}
+
+function isLiveDrawWindowMYT() {
+  var myt = getMYTNow();
   var mins = myt.getUTCHours() * 60 + myt.getUTCMinutes();
-  // 18:50 (1130) -> 20:45 (1245) MYT
-  return mins >= 1130 && mins <= 1245;
+  // 18:50 (1130) -> 21:30 (1290) MYT (covers late Damacai draws too!)
+  return mins >= 1130 && mins <= 1290;
 }
 
 function jsonError(msg) {
@@ -86,11 +92,136 @@ function jsonError(msg) {
   );
 }
 
+function isValid4D(v) {
+  return typeof v === 'string' && /^\d{4}$/.test(v.trim());
+}
+
 /**
- * Exact-Time Daily Trigger:
- * Fires GitHub Actions `workflow_dispatch` (runs in <5 seconds, zero GitHub cron delay!)
- * Attach to a Google Apps Script Time-Driven Trigger:
- *   Triggers -> Add Trigger -> triggerDailyArchive -> Time-driven -> Day timer -> 8pm to 9pm
+ * Checks whether a single operator's draw object has ALL 23 winning 4D numbers finalized
+ * (3 Top Prizes + 10 Special + 10 Consolation, and LS !== '1').
+ */
+function isOperatorComplete(op) {
+  if (!op) return false;
+  if (op.LS === '1') return false;
+  if (!isValid4D(op.P1) || !isValid4D(op.P2) || !isValid4D(op.P3)) return false;
+
+  var sCount = 0;
+  for (var i = 1; i <= 13; i++) {
+    if (isValid4D(op['S' + i])) sCount++;
+  }
+  var cCount = 0;
+  for (var j = 1; j <= 10; j++) {
+    if (isValid4D(op['C' + j])) cCount++;
+  }
+  return sCount >= 10 && cCount >= 10;
+}
+
+function fetchFeedJson(url) {
+  var resp = UrlFetchApp.fetch(url + '?_=' + Date.now(), {
+    muteHttpExceptions: true,
+    followRedirects: true,
+    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; 4DNovaArchiver/2.0)' }
+  });
+  if (resp.getResponseCode() !== 200) return null;
+  return JSON.parse(resp.getContentText('UTF-8'));
+}
+
+/**
+ * Smart Completion-Triggered Archiver:
+ * Attach to a 5-minute time-driven trigger via `installSmartArchiveTrigger()`.
+ * - Outside 19:45–23:00 MYT: exits immediately (<5ms, zero UrlFetch calls).
+ * - Already archived today: exits immediately.
+ * - Between 19:45–22:29 MYT: waits until EVERY operator drawing today has all 23/23 numbers finalized.
+ * - At >= 22:30 MYT: safety fallback archives whatever completed today so nothing is ever missed.
+ */
+function checkAndArchiveIfComplete() {
+  var myt = getMYTNow();
+  var mins = myt.getUTCHours() * 60 + myt.getUTCMinutes();
+  // Active window: 19:45 (1185) to 23:00 (1380) MYT
+  if (mins < 1185 || mins > 1380) return;
+
+  var yyyy = myt.getUTCFullYear();
+  var mmNum = myt.getUTCMonth();
+  var ddNum = myt.getUTCDate();
+  var ddStr = (ddNum < 10 ? '0' : '') + ddNum;
+  var isoToday = yyyy + '-' + (mmNum + 1 < 10 ? '0' : '') + (mmNum + 1) + '-' + ddStr;
+  var ddToken = ddStr + '-' + MONTHS_SHORT[mmNum] + '-' + yyyy; // e.g. "06-Dec-2026"
+  var dow = myt.getUTCDay(); // 0=Sun, 2=Tue, 3=Wed, 6=Sat
+
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('LAST_ARCHIVED_DATE') === isoToday) {
+    return; // Already archived today!
+  }
+
+  var west = fetchFeedJson(FEED_MAP.west_en) || {};
+  var east = fetchFeedJson(FEED_MAP.east_en) || {};
+  var sg = fetchFeedJson(FEED_MAP.sg_en) || {};
+
+  var allOps = {
+    M: west.M,
+    D: west.D,
+    T: west.T,
+    G: west.G,
+    N: west.N,
+    K: east.K,
+    B: east.B,
+    W: east.W,
+    S: sg.S
+  };
+
+  // Determine which operators are expected to draw today:
+  // - Daily draws (every day): G (Grand Dragon), N (Nine Lotto)
+  // - Regular draw days (Wed=3, Sat=6, Sun=0): M, D, T, K, B, W, S
+  // - Special Draw Tuesdays (or any bonus draw): include any operator whose DD already matches today!
+  var expected = { G: true, N: true };
+  if (dow === 0 || dow === 3 || dow === 6) {
+    expected.M = true;
+    expected.D = true;
+    expected.T = true;
+    expected.K = true;
+    expected.B = true;
+    expected.W = true;
+    expected.S = true;
+  }
+  var opKeys = Object.keys(allOps);
+  for (var k = 0; k < opKeys.length; k++) {
+    var code = opKeys[k];
+    var opObj = allOps[code];
+    if (opObj && typeof opObj.DD === 'string' && opObj.DD.indexOf(ddToken) !== -1) {
+      expected[code] = true;
+    }
+  }
+
+  var pending = [];
+  var expectedCodes = Object.keys(expected);
+  for (var eIdx = 0; eIdx < expectedCodes.length; eIdx++) {
+    var c = expectedCodes[eIdx];
+    var opData = allOps[c];
+    var hasTodayDate = opData && typeof opData.DD === 'string' && opData.DD.indexOf(ddToken) !== -1;
+    if (!hasTodayDate || !isOperatorComplete(opData)) {
+      pending.push(c);
+    }
+  }
+
+  var isSafetyFallbackTime = mins >= 1350; // 22:30 MYT safety fallback
+
+  if (pending.length === 0 || isSafetyFallbackTime) {
+    Logger.log(
+      'Triggering archive for ' +
+        isoToday +
+        (pending.length === 0 ? ' (ALL operators 23/23 complete!)' : ' (22:30 safety fallback, pending: ' + pending.join(',') + ')')
+    );
+    var ok = triggerDailyArchive();
+    if (ok) {
+      props.setProperty('LAST_ARCHIVED_DATE', isoToday);
+    }
+  } else {
+    Logger.log('Waiting for operators to finish today (' + isoToday + '): ' + pending.join(', '));
+  }
+}
+
+/**
+ * Fires GitHub Actions `workflow_dispatch` immediately (runs in <5s, zero GitHub cron delay!)
  */
 function triggerDailyArchive() {
   var props = PropertiesService.getScriptProperties();
@@ -99,7 +230,7 @@ function triggerDailyArchive() {
 
   if (!token) {
     Logger.log('Missing Script Property GH_DISPATCH_TOKEN. Set it in Project Settings -> Script Properties.');
-    return;
+    return false;
   }
 
   var url = 'https://api.github.com/repos/' + repo + '/actions/workflows/auto-append-draws.yml/dispatches';
@@ -115,28 +246,27 @@ function triggerDailyArchive() {
     payload: JSON.stringify({ ref: 'main' })
   });
 
-  Logger.log('GitHub workflow_dispatch HTTP ' + resp.getResponseCode() + ': ' + resp.getContentText());
+  var code = resp.getResponseCode();
+  Logger.log('GitHub workflow_dispatch HTTP ' + code + ': ' + resp.getContentText());
+  return code >= 200 && code < 300;
 }
 
 /**
- * One-click helper to install the daily 8:00-9:00 PM MYT trigger automatically.
- * Select `installDailyTrigger` in Apps Script editor toolbar and click Run once.
+ * One-click helper: installs the smart 5-minute completion detector trigger
+ * (and removes any old fixed-time triggers).
+ * Select `installSmartArchiveTrigger` in the Apps Script toolbar and click Run once!
  */
-function installDailyTrigger() {
-  // Remove any duplicate trigger first
+function installSmartArchiveTrigger() {
   var triggers = ScriptApp.getProjectTriggers();
   for (var i = 0; i < triggers.length; i++) {
-    if (triggers[i].getHandlerFunction() === 'triggerDailyArchive') {
+    var fn = triggers[i].getHandlerFunction();
+    if (fn === 'triggerDailyArchive' || fn === 'checkAndArchiveIfComplete') {
       ScriptApp.deleteTrigger(triggers[i]);
     }
   }
-  // Fire every day around 20:10 MYT (Asia/Kuala_Lumpur)
-  ScriptApp.newTrigger('triggerDailyArchive')
+  ScriptApp.newTrigger('checkAndArchiveIfComplete')
     .timeBased()
-    .everyDays(1)
-    .atHour(20)
-    .nearMinute(15)
-    .inTimezone('Asia/Kuala_Lumpur')
+    .everyMinutes(5)
     .create();
-  Logger.log('Installed daily 20:15 MYT trigger for triggerDailyArchive.');
+  Logger.log('Installed smart 5-minute completion-triggered archiver (active 19:45-23:00 MYT, auto-archives once all draws complete).');
 }

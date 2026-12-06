@@ -84,6 +84,9 @@ function getRevealQueue(raw: Record<string, Standard4DFeed | undefined>, opKeys:
   return queue;
 }
 
+const DEFAULT_APPS_SCRIPT_LIVE_URL =
+  'https://script.google.com/macros/s/AKfycbzNkYiJizDHRA-J0r0MzTa_NQjBk4bw7WabxxGE0aR1VG3FAHVM-nfPIwKBz2530i-E/exec';
+
 function getAppsScriptLiveUrl(): string {
   if (typeof window !== 'undefined') {
     const sp = new URLSearchParams(window.location.search);
@@ -99,7 +102,7 @@ function getAppsScriptLiveUrl(): string {
       if (saved && saved.startsWith('https://script.google.com/')) return saved;
     } catch {}
   }
-  return (import.meta.env.VITE_APPS_SCRIPT_LIVE_URL || '').trim();
+  return (import.meta.env.VITE_APPS_SCRIPT_LIVE_URL || DEFAULT_APPS_SCRIPT_LIVE_URL).trim();
 }
 
 export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
