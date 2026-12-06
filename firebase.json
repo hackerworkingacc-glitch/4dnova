@@ -37,6 +37,33 @@
         ]
       },
       {
+        "source": "/data/past-index.json",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=60, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/data/past/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=120, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/data/db-stats.json",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=60, must-revalidate"
+          }
+        ]
+      },
+      {
         "source": "/assets/**",
         "headers": [
           {

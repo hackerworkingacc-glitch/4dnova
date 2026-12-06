@@ -99,7 +99,7 @@ export const PastResultsPage: React.FC = () => {
   );
 
   useEffect(() => {
-    fetch('/data/past-index.json')
+    fetch('/data/past-index.json?v=2', { cache: 'no-cache' })
       .then((r) => r.json())
       .then((idx: { dates?: string[]; myDates?: string[] }) => {
         const list = idx?.dates || [];
@@ -135,10 +135,16 @@ export const PastResultsPage: React.FC = () => {
     const ym = selectedDate.slice(0, 7);
     const applyContent = (content: PastDayContent | null) => {
       setDayContent(content);
+      const hasMySg = Boolean(
+        content?.a ||
+          content?.b ||
+          content?.c ||
+          (content?.ops && Object.keys(content.ops).length > 0)
+      );
       // Auto-select Cambodia tab on Mon/Tue/Thu/Fri days where only Grand Dragon & Nine Lotto drew!
-      if (content && !content.a && !content.b && !content.c && (content.g || content.n)) {
+      if (content && !hasMySg && (content.g || content.n)) {
         setActiveTab('kh');
-      } else if (content && !content.g && !content.n && content.a) {
+      } else if (content && !content.g && !content.n && hasMySg) {
         setActiveTab((prev) => (prev === 'kh' ? 'a' : prev));
       }
     };
@@ -148,7 +154,7 @@ export const PastResultsPage: React.FC = () => {
       return;
     }
     setLoading(true);
-    fetch(`/data/past/${ym}.json`)
+    fetch(`/data/past/${ym}.json?v=2`, { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : {}))
       .then((mData: Record<string, PastDayContent>) => {
         setMonthCache((prev) => ({ ...prev, [ym]: mData }));
@@ -164,9 +170,21 @@ export const PastResultsPage: React.FC = () => {
     navigate(toPath(`/past-results/${dt}`));
   };
 
-  const currentIndex = allDates.indexOf(selectedDate);
-  const prevDrawDate = currentIndex >= 0 && currentIndex + 1 < allDates.length ? allDates[currentIndex + 1] : null;
-  const nextDrawDate = currentIndex > 0 ? allDates[currentIndex - 1] : null;
+  const { prevDrawDate, nextDrawDate } = useMemo(() => {
+    if (!selectedDate || allDates.length === 0) {
+      return { prevDrawDate: null as string | null, nextDrawDate: null as string | null };
+    }
+    // allDates is sorted descending (newest -> oldest): always find nearest older/newer draw even if selectedDate isn't listed!
+    const prev = allDates.find((d) => d < selectedDate) || null;
+    let next: string | null = null;
+    for (let i = allDates.length - 1; i >= 0; i--) {
+      if (allDates[i] > selectedDate) {
+        next = allDates[i];
+        break;
+      }
+    }
+    return { prevDrawDate: prev, nextDrawDate: next };
+  }, [allDates, selectedDate]);
 
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
   const firstDow = new Date(calYear, calMonth, 1).getDay();
@@ -180,6 +198,10 @@ export const PastResultsPage: React.FC = () => {
   const hasCambodia = Boolean(dayContent?.g || dayContent?.n);
   const gdFeed = useMemo(() => compactToFeed(selectedDate, dayContent?.g), [selectedDate, dayContent?.g]);
   const nineFeed = useMemo(() => compactToFeed(selectedDate, dayContent?.n), [selectedDate, dayContent?.n]);
+
+  const hasWest = Boolean(dayContent?.a || dayContent?.ops?.D || dayContent?.ops?.M || dayContent?.ops?.T);
+  const hasEast = Boolean(dayContent?.b || dayContent?.ops?.K || dayContent?.ops?.B || dayContent?.ops?.W);
+  const hasSg = Boolean(dayContent?.c || dayContent?.ops?.S);
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-6 pb-8 sm:px-6">
@@ -358,9 +380,9 @@ export const PastResultsPage: React.FC = () => {
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <div className="inline-flex flex-wrap rounded-full border border-[#E5DFD2] bg-white p-1 shadow-2xs">
           {[
-            { key: 'a' as const, label: t('West Malaysia', '万能 多多 大马彩'), hasData: Boolean(dayContent?.a) },
-            { key: 'b' as const, label: t('East Malaysia', '沙巴 砂劳越'), hasData: Boolean(dayContent?.b) },
-            { key: 'c' as const, label: t('Singapore', '新加坡'), hasData: Boolean(dayContent?.c) },
+            { key: 'a' as const, label: t('West Malaysia', '万能 多多 大马彩'), hasData: hasWest },
+            { key: 'b' as const, label: t('East Malaysia', '沙巴 砂劳越'), hasData: hasEast },
+            { key: 'c' as const, label: t('Singapore', '新加坡'), hasData: hasSg },
             {
               key: 'kh' as const,
               label: t('Cambodia (GD · Nine Lotto)', '柬埔寨 (豪龙 · Nine Lotto)'),
@@ -420,12 +442,84 @@ export const PastResultsPage: React.FC = () => {
             )}
           </div>
         )
-      ) : dayContent && dayContent[activeTab] ? (
+      ) : dayContent &&
+        (dayContent[activeTab] ||
+          (activeTab === 'a' && hasWest) ||
+          (activeTab === 'b' && hasEast) ||
+          (activeTab === 'c' && hasSg)) ? (
         <div className="space-y-6">
-          <div
-            className="past-card-grid"
-            dangerouslySetInnerHTML={{ __html: localizePastHtml(dayContent[activeTab] || '', isZh) }}
-          />
+          {dayContent[activeTab] ? (
+            <div
+              className="past-card-grid"
+              dangerouslySetInnerHTML={{ __html: localizePastHtml(dayContent[activeTab] || '', isZh) }}
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {activeTab === 'a' && dayContent.ops?.D && (
+                <Standard4DCard
+                  title={t('Damacai 1+3D', '大马彩 1+3D')}
+                  logo="/images/logo_damacai.gif"
+                  headerBg="bg-[#14247B]"
+                  headerText="text-white"
+                  data={compactToFeed(selectedDate, dayContent.ops.D)}
+                />
+              )}
+              {activeTab === 'a' && dayContent.ops?.M && (
+                <Standard4DCard
+                  title={t('Magnum 4D', '万能万字')}
+                  logo="/images/logo_magnum.gif"
+                  headerBg="bg-[#FACC15]"
+                  headerText="text-[#0F1218]"
+                  data={compactToFeed(selectedDate, dayContent.ops.M)}
+                />
+              )}
+              {activeTab === 'a' && dayContent.ops?.T && (
+                <Standard4DCard
+                  title={t('SportsToto 4D', '多多博彩')}
+                  logo="/images/logo_toto.gif"
+                  headerBg="bg-[#B91C1C]"
+                  headerText="text-white"
+                  data={compactToFeed(selectedDate, dayContent.ops.T)}
+                />
+              )}
+              {activeTab === 'b' && dayContent.ops?.K && (
+                <Standard4DCard
+                  title={t('Sandakan 4D', '山打根赛马会')}
+                  logo="/images/logo_stc4d.gif"
+                  headerBg="bg-[#F59E0B]"
+                  headerText="text-[#0F1218]"
+                  data={compactToFeed(selectedDate, dayContent.ops.K)}
+                />
+              )}
+              {activeTab === 'b' && dayContent.ops?.B && (
+                <Standard4DCard
+                  title={t('Sabah 4D', '沙巴 4D')}
+                  logo="/images/logo_sabah88.gif"
+                  headerBg="bg-[#2563EB]"
+                  headerText="text-white"
+                  data={compactToFeed(selectedDate, dayContent.ops.B)}
+                />
+              )}
+              {activeTab === 'b' && dayContent.ops?.W && (
+                <Standard4DCard
+                  title={t('Sarawak CashSweep', '砂劳越大万')}
+                  logo="/images/logo_cashsweep.gif"
+                  headerBg="bg-[#15803D]"
+                  headerText="text-white"
+                  data={compactToFeed(selectedDate, dayContent.ops.W)}
+                />
+              )}
+              {activeTab === 'c' && dayContent.ops?.S && (
+                <Standard4DCard
+                  title={t('Singapore 4D', '新加坡万字')}
+                  logo="/images/logo_sg4d.gif"
+                  headerBg="bg-[#0284C7]"
+                  headerText="text-white"
+                  data={compactToFeed(selectedDate, dayContent.ops.S)}
+                />
+              )}
+            </div>
+          )}
           {/* On West Malaysia tab, also surface Cambodia cards if available on this draw date */}
           {activeTab === 'a' && hasCambodia && (
             <div className="space-y-3 pt-2">

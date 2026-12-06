@@ -69,6 +69,7 @@ export interface PastDayContent {
   c?: string;
   g?: CompactDrawData;
   n?: CompactDrawData;
+  ops?: Partial<Record<OperatorCode, CompactDrawData>>;
 }
 
 export interface InfoPageEntry {

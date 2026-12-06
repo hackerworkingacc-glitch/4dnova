@@ -51,28 +51,54 @@ function main() {
     };
   }
 
-  // Merge Cambodia daily draws (Grand Dragon 4D 'G' & Nine Lotto 'N') into monthly past shards!
-  const gnPastRows = db
+  // Merge Cambodia daily draws (G, N) AND fallback structured draws for any recent MY/SG date lacking past_pages HTML (e.g. today!)
+  const allDrawRows = db
     .prepare(
-      "SELECT draw_date, operator_code, draw_no, p1, p2, p3, specials_json, consolations_json FROM draws WHERE operator_code IN ('G','N') ORDER BY draw_date DESC"
+      'SELECT draw_date, operator_code, draw_no, p1, p2, p3, specials_json, consolations_json FROM draws ORDER BY draw_date DESC'
     )
     .all();
 
-  for (const r of gnPastRows) {
+  for (const r of allDrawRows) {
     const ym = r.draw_date.slice(0, 7);
-    if (!byMonth[ym]) byMonth[ym] = {};
-    if (!byMonth[ym][r.draw_date]) byMonth[ym][r.draw_date] = {};
-    const key = r.operator_code === 'G' ? 'g' : 'n';
-    const entry = {
-      p1: r.p1,
-      p2: r.p2,
-      p3: r.p3,
-      s: JSON.parse(r.specials_json),
-      c: JSON.parse(r.consolations_json)
-    };
-    if (r.draw_no) entry.dn = r.draw_no;
-    byMonth[ym][r.draw_date][key] = entry;
-    allPastDatesSet.add(r.draw_date);
+    const code = r.operator_code;
+    if (code === 'G' || code === 'N') {
+      if (!byMonth[ym]) byMonth[ym] = {};
+      if (!byMonth[ym][r.draw_date]) byMonth[ym][r.draw_date] = {};
+      const key = code === 'G' ? 'g' : 'n';
+      const entry = {
+        p1: r.p1,
+        p2: r.p2,
+        p3: r.p3,
+        s: JSON.parse(r.specials_json),
+        c: JSON.parse(r.consolations_json)
+      };
+      if (r.draw_no) entry.dn = r.draw_no;
+      byMonth[ym][r.draw_date][key] = entry;
+      allPastDatesSet.add(r.draw_date);
+    } else if (!mySgDatesSet.has(r.draw_date)) {
+      // Structured fallback when MY/SG draw exists in SQLite before upstream past_pages HTML is published
+      if (!byMonth[ym]) byMonth[ym] = {};
+      if (!byMonth[ym][r.draw_date]) byMonth[ym][r.draw_date] = {};
+      if (!byMonth[ym][r.draw_date].ops) byMonth[ym][r.draw_date].ops = {};
+      const entry = {
+        p1: r.p1,
+        p2: r.p2,
+        p3: r.p3,
+        s: JSON.parse(r.specials_json),
+        c: JSON.parse(r.consolations_json)
+      };
+      if (r.draw_no) entry.dn = r.draw_no;
+      byMonth[ym][r.draw_date].ops[code] = entry;
+      allPastDatesSet.add(r.draw_date);
+    }
+  }
+  // Ensure any date with structured MY/SG ops is also marked in mySgDatesSet (gold calendar highlight)
+  for (const monthObj of Object.values(byMonth)) {
+    for (const [dt, dayObj] of Object.entries(monthObj)) {
+      if (dayObj.ops && Object.keys(dayObj.ops).length > 0) {
+        mySgDatesSet.add(dt);
+      }
+    }
   }
 
   const allPastDates = [...allPastDatesSet].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
