@@ -1,0 +1,69 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// Collection: live_draws
+// Document ID: region — strictly restricted to 'west', 'east', or 'sg'
+// Access Model:
+//   - Public, unauthenticated single-document read access (`get` /
+//     `onSnapshot(doc(db, 'live_draws', region))`) for the 3 known region IDs.
+//   - Collection listing (`list`) is explicitly denied to prevent enumeration
+//     and unnecessary collection queries.
+//   - All client-side writes (`create`, `update`, `delete`) are strictly
+//     denied. Live draw snapshots are pushed exclusively by trusted backend
+//     automation (Google Apps Script / Firebase Admin IAM OAuth credentials),
+//     which bypasses client-side Firestore Security Rules.
+// Data Classification:
+//   - Contains ONLY public, non-PII live 4D lottery draw snapshots:
+//       * 'west': West Malaysia operators (D, D6, M, G, N, T, MJG) & metadata
+//       * 'east': East Malaysia operators (K, B, W) & metadata
+//       * 'sg':   Singapore operators (S, G) & metadata
+//   - No user accounts, credentials, or PII are stored in Firestore.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Validates that the requested live_draws document ID is one of the
+    // three supported public lottery regions.
+    function isValidRegion(region) {
+      return region is string && region in ['west', 'east', 'sg'];
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Public real-time live draw snapshots (single-document reads only)
+    match /live_draws/{region} {
+      // Allow public single-document reads (including real-time onSnapshot
+      // on doc(db, 'live_draws', region)) strictly for 'west', 'east', 'sg'.
+      allow get: if isValidRegion(region);
+
+      // Disallow collection-level listing and queries.
+      allow list: if false;
+
+      // Deny all client-side mutations; backend IAM/Admin pushes bypass rules.
+      allow create, update, delete: if false;
+    }
+
+    // ===============================================================
+    // Default Deny
+    // ===============================================================
+
+    // Strictly deny all read and write access to every other collection,
+    // document, and subcollection by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -4,6 +4,7 @@ import { RefreshCw, Volume2, VolumeX, Radio, Play, Square } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { playRevealChime } from '../utils/liveChime';
+import { subscribeLiveDraw } from '../lib/firebase';
 import type { WestFeedData, EastFeedData, SgFeedData, Standard4DFeed } from '../types/lottery';
 import {
   Standard4DCard,
@@ -124,7 +125,9 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
   const [flashMap, setFlashMap] = useState<Record<string, Set<string>>>({});
   const [simulating, setSimulating] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState<string>('');
-  const [liveSourceMode, setLiveSourceMode] = useState<'gas' | 'snapshot'>('snapshot');
+  const [liveSourceMode, setLiveSourceMode] = useState<'firestore' | 'gas' | 'snapshot'>('snapshot');
+
+  const firestoreActiveRef = useRef(false);
 
   const westRef = useRef<WestFeedData | null>(null);
   const eastRef = useRef<EastFeedData | null>(null);
@@ -277,9 +280,57 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
     }, 650);
   }, [region, pushLiveEvents]);
 
+  const applyIncomingFeed = useCallback(
+    (json: unknown, source: 'firestore' | 'gas' | 'snapshot') => {
+      setLiveSourceMode(source);
+      setLastSyncTime(
+        new Date().toLocaleTimeString(isZh ? 'zh-CN' : 'en-US', {
+          hour12: false,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        })
+      );
+      if (region === 'west') {
+        const next = json as WestFeedData;
+        diffFeeds(
+          westRef.current as Record<string, Standard4DFeed | undefined> | null,
+          next as Record<string, Standard4DFeed | undefined>,
+          ['D', 'M', 'T', 'G', 'N']
+        );
+        if (westRef.current) setPrevWest(westRef.current);
+        westRef.current = next;
+        setWestData(next);
+      } else if (region === 'east') {
+        const next = json as EastFeedData;
+        diffFeeds(
+          eastRef.current as Record<string, Standard4DFeed | undefined> | null,
+          next as Record<string, Standard4DFeed | undefined>,
+          ['K', 'B', 'W']
+        );
+        if (eastRef.current) setPrevEast(eastRef.current);
+        eastRef.current = next;
+        setEastData(next);
+      } else {
+        const next = json as SgFeedData;
+        diffFeeds(
+          sgRef.current as Record<string, Standard4DFeed | undefined> | null,
+          next as Record<string, Standard4DFeed | undefined>,
+          ['S']
+        );
+        if (sgRef.current) setPrevSg(sgRef.current);
+        sgRef.current = next;
+        setSgData(next);
+      }
+      setLoading(false);
+    },
+    [region, isZh, diffFeeds]
+  );
+
   const fetchFeed = useCallback(
     async (manual = false) => {
       if (simTimerRef.current !== null) return; // Don't overwrite active simulation demo
+      if (!manual && firestoreActiveRef.current) return; // Zero Apps Script polling while Firestore push is connected!
       if (manual) setRefreshing(true);
       const prefix = isZh ? '/zh-cn' : '';
       const ts = Date.now();
@@ -287,7 +338,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
       const feedFile =
         region === 'west' ? 'feedwest.json' : region === 'east' ? 'feedeast.json' : 'feedsg.json';
 
-      const loadJson = async () => {
+      const loadJson = async (): Promise<{ data: unknown; mode: 'gas' | 'snapshot' }> => {
         if (gasUrl) {
           try {
             const sep = gasUrl.includes('?') ? '&' : '?';
@@ -298,56 +349,21 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
             if (liveRes.ok) {
               const parsed = await liveRes.json();
               if (!parsed.error) {
-                setLiveSourceMode('gas');
-                return parsed;
+                return { data: parsed, mode: 'gas' };
               }
             }
           } catch {
             // Fall back cleanly to static CDN snapshot
           }
         }
-        setLiveSourceMode('snapshot');
         const res = await fetch(`${prefix}/${feedFile}?_=${ts}`, { cache: 'no-store' });
-        return await res.json();
+        return { data: await res.json(), mode: 'snapshot' };
       };
 
       try {
-        const json = await loadJson();
-        setLastSyncTime(
-          new Date().toLocaleTimeString(isZh ? 'zh-CN' : 'en-US', {
-            hour12: false,
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit'
-          })
-        );
-        if (region === 'west') {
-          diffFeeds(
-            westRef.current as Record<string, Standard4DFeed | undefined> | null,
-            json as Record<string, Standard4DFeed | undefined>,
-            ['D', 'M', 'T', 'G', 'N']
-          );
-          if (westRef.current) setPrevWest(westRef.current);
-          westRef.current = json;
-          setWestData(json);
-        } else if (region === 'east') {
-          diffFeeds(
-            eastRef.current as Record<string, Standard4DFeed | undefined> | null,
-            json as Record<string, Standard4DFeed | undefined>,
-            ['K', 'B', 'W']
-          );
-          if (eastRef.current) setPrevEast(eastRef.current);
-          eastRef.current = json;
-          setEastData(json);
-        } else {
-          diffFeeds(
-            sgRef.current as Record<string, Standard4DFeed | undefined> | null,
-            json as Record<string, Standard4DFeed | undefined>,
-            ['S']
-          );
-          if (sgRef.current) setPrevSg(sgRef.current);
-          sgRef.current = json;
-          setSgData(json);
+        const { data, mode } = await loadJson();
+        if (!firestoreActiveRef.current || manual) {
+          applyIncomingFeed(data, firestoreActiveRef.current ? 'firestore' : mode);
         }
       } catch {
         // Keep last loaded snapshot
@@ -356,7 +372,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
         if (manual) setTimeout(() => setRefreshing(false), 400);
       }
     },
-    [region, isZh, diffFeeds]
+    [region, isZh, applyIncomingFeed]
   );
 
   // Stop simulation when switching regions
@@ -387,12 +403,46 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
     setLoading(true);
     setSimulating(false);
     setLiveEvents([]);
-    void fetchFeed(false);
-    // 3-second real-time scoreboard polling when Apps Script live relay is active!
-    const pollMs = getAppsScriptLiveUrl() ? 3500 : 15000;
-    const id = window.setInterval(() => void fetchFeed(false), pollMs);
-    return () => window.clearInterval(id);
-  }, [fetchFeed]);
+    firestoreActiveRef.current = false;
+
+    // Primary real-time channel: Cloud Firestore WebSocket `onSnapshot` push (Scorecast / Asiaboba architecture!)
+    // Supports hundreds of concurrent viewers with ZERO polling traffic hitting Google Apps Script.
+    const unsubscribe = subscribeLiveDraw(
+      region,
+      (docData) => {
+        if (simTimerRef.current !== null) return;
+        const rawStr = isZh ? docData?.payloadZh || docData?.payloadEn : docData?.payloadEn || docData?.payloadZh;
+        if (!rawStr) {
+          // Doc not seeded yet -> fallback once to Apps Script / CDN
+          if (!firestoreActiveRef.current) void fetchFeed(false);
+          return;
+        }
+        try {
+          const parsed = JSON.parse(rawStr);
+          firestoreActiveRef.current = true;
+          applyIncomingFeed(parsed, 'firestore');
+        } catch {
+          if (!firestoreActiveRef.current) void fetchFeed(false);
+        }
+      },
+      () => {
+        // Graceful automatic fallback if Firestore quota or network is unavailable
+        firestoreActiveRef.current = false;
+        void fetchFeed(false);
+      }
+    );
+
+    // Fallback polling timer ONLY runs when Firestore push is not active
+    const pollMs = getAppsScriptLiveUrl() ? 4500 : 15000;
+    const id = window.setInterval(() => {
+      if (!firestoreActiveRef.current) void fetchFeed(false);
+    }, pollMs);
+
+    return () => {
+      unsubscribe();
+      window.clearInterval(id);
+    };
+  }, [region, isZh, applyIncomingFeed, fetchFeed]);
 
   const drawDateBanner =
     region === 'west'
@@ -447,9 +497,11 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
             <span>
               {simulating
                 ? t('LIVE DRAW BROADCAST (DEMO)', '实时开彩直播演示中')
-                : liveSourceMode === 'gas'
-                  ? t('Apps Script Live 3s', 'Apps Script 3秒实时同步')
-                  : t('Live Draw Sync', '实时开彩同步')}
+                : liveSourceMode === 'firestore'
+                  ? t('Firestore Live Push', 'Firestore 实时推送')
+                  : liveSourceMode === 'gas'
+                    ? t('Apps Script Live 3s', 'Apps Script 3秒实时同步')
+                    : t('Live Draw Sync', '实时开彩同步')}
               {drawDateBanner ? ` · ${drawDateBanner}` : ''}
               {lastSyncTime ? ` · ${lastSyncTime}` : ''}
             </span>

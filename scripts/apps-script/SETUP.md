@@ -1,32 +1,37 @@
-# Google Apps Script 零延迟开彩直播 + 智能集齐自动归档配置指南
+# 4DNova — Firestore 实时推送 + Apps Script 智能归档说明
 
-只需 **3 分钟**，完全免费（无需信用卡、无需懂 Cloudflare Workers），即可实现：
-1. **3 秒级足球比分式 LIVE 开彩**（`doGet` + 3 秒服务器缓存，前端自动逐字揭晓 + 声音提示 + 顶部实时战报）。
-2. **「集齐即归档」智能入库**（不再死板卡在 20:15！即使大马彩或某家公司开彩偏晚，也会自动等到当天所有开彩公司 23 个号码全部集齐后再触发 GitHub Actions 归档入库，并带 22:30 兜底机制）。
+你的 Apps Script 项目（ID：`1LE2AMQhoYYVOCmuzLa-PZ6Uia0edMK3oOsu5SPOf1x26LLZTgtSVae-Q`）已经通过 `clasp` 自动同步更新至 **v3（Firestore Live Push + 智能集齐归档）**！
 
 ---
 
-## 第一步：更新 / 部署 Apps Script（实时 LIVE 中转）
+## 只需最后 2 步授权（共 1 分钟）
 
-1. 打开你的 Apps Script 项目（https://script.google.com/），将最新 [Code.gs](./Code.gs) 全部代码粘贴覆盖后按 `Ctrl+S` 保存。
-2. 如果你是**首次部署**：点击右上角 **「部署」→「新建部署」→ 类型选「Web 应用」**，执行身份选 **我**，访问权限选 **任何人**，点部署。
-3. 如果你**已经部署过**：点击右上角 **「部署」→「管理部署」→ 点右上角铅笔图标编辑 → 版本选「新版本」→ 点击「部署」**（这样你的 `/exec` 链接不会变！）。
+### 第 1 步：授权 Firestore 写入权限并一键安装触发器
+1. 打开你的 Apps Script 编辑器：
+   https://script.google.com/d/1LE2AMQhoYYVOCmuzLa-PZ6Uia0edMK3oOsu5SPOf1x26LLZTgtSVae-Q/edit
+2. 顶部函数下拉菜单选择 **`installAllTriggers`** → 点击 **▶ 运行**。
+3. 弹窗提示授权（因为新增了写入 Firestore 的 `datastore` 权限）→ 点击「审核权限」→ 选择你的 Google 账号（与 Firebase 项目 `dresults-4f6ef` 同账号）→ 允许。
+4. 看到日志 `All 4DNova triggers installed & initial Firestore live_draws synced!` 即大功告成：
+   - **`syncLiveToFirestore`（每 1 分钟）**：仅在 **18:50–21:45 MYT** 激活，每 4 秒检查一次，**只有号码真的变了**才写一次 Firestore `live_draws/{west|east|sg}`，所有在线观众由 Firestore WebSocket 300ms 内实时推送！
+   - **`checkAndArchiveIfComplete`（每 5 分钟）**：仅在 **19:45–23:00 MYT** 激活，等当天所有开彩公司全部出齐 **23/23**（或 22:30 兜底）自动归档入库！
 
 ---
 
-## 第二步：配置「全员集齐自动归档」触发器（无需固定时间）
+### 第 2 步：填入 `GH_DISPATCH_TOKEN`（让 Apps Script 自动触发 GitHub 归档入库）
 
-1. **生成 GitHub Token**（仅允许触发 Actions，最小权限）：
-   - 打开 https://github.com/settings/personal-access-tokens/new
-   - Repository access 选择 `Only select repositories` → 勾选 `4dnova`
-   - Repository permissions 仅给 **Actions → Read and write**
-   - 点击 **Generate token** 并复制。
-2. **填入脚本属性**：
-   - 在 Apps Script 左侧栏点 **⚙️ 项目设置 → 脚本属性 → 添加脚本属性**：
-     - `GH_REPO` = `hackerworkingacc-glitch/4dnova`
-     - `GH_DISPATCH_TOKEN` = `刚才复制的 GitHub Token`
-3. **一键开启智能检测**：
-   - 回到代码编辑器，在顶部函数下拉菜单选择 **`installSmartArchiveTrigger`** → 点击 **▶ 运行** 并允许授权。
-   - 工作原理：每 5 分钟轻量检查一次（仅在 **19:45–23:00 MYT** 生效，其余时间直接退出不耗额度）：
-     - 检测到当天应开彩的所有公司（周三/六/日为 9 家，平时为豪龙+Nine Lotto，特别开彩周二自动识别）**全部出齐 23/23 个号码且 `LS != '1'`** 时，立即调用 GitHub Actions 归档入库，当天只触发一次！
-     - 若遇到极少数假期或异常延迟，**22:30 MYT** 自动触发兜底归档，确保当天已开出的成绩绝不遗漏。
+**什么是 `GH_DISPATCH_TOKEN`？**
+它是你的 GitHub 仓库的「最小权限通行证」（Fine-grained Personal Access Token），**只允许** Apps Script 在每晚全部开彩集齐后「按一下 GitHub Actions 的归档按钮」，不能动你的其他仓库或代码。
+
+**怎么获取（30 秒）：**
+1. 登录 GitHub（`hackerworkingacc-glitch`）后打开：
+   https://github.com/settings/personal-access-tokens/new
+2. **Token name**：随便填，比如 `4dnova-auto-archive`
+3. **Expiration**：选 `No expiration` 或 `1 year`
+4. **Repository access**：选 `Only select repositories` → 勾选 **`4dnova`**
+5. 展开 **Permissions → Repository permissions**：
+   - 找到 **Actions** → 设为 **`Read and write`**（其余全部保持 No access）
+6. 拉到最底点 **Generate token**，复制那串 `github_pat_...` 开头的字符。
+7. 回到 Apps Script 左侧栏 **⚙️ 项目设置 → 脚本属性 → 添加脚本属性**：
+   - 属性名：`GH_REPO` ｜ 值：`hackerworkingacc-glitch/4dnova`
+   - 属性名：`GH_DISPATCH_TOKEN` ｜ 值：`粘贴刚才复制的 github_pat_...`
+8. 点击保存脚本属性即永久生效！
