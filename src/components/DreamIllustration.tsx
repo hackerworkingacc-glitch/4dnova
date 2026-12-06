@@ -60,7 +60,7 @@ let manifestPromise: Promise<DictArtManifest | null> | null = null;
 function loadArtManifest(): Promise<DictArtManifest | null> {
   if (manifestCache) return Promise.resolve(manifestCache);
   if (!manifestPromise) {
-    manifestPromise = fetch('/data/dict-art-manifest.json')
+    manifestPromise = fetch('/data/dict-art-manifest.json?v=2', { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null))
       .then((data: DictArtManifest | null) => {
         if (data && data.map) manifestCache = data;
@@ -174,6 +174,11 @@ const SOURCE_ACCENT: Record<DictSourceKey, { ring: string; bg: string; icon: str
   }
 };
 
+// Dedicated singular/disambiguated artwork overrides keyed by `${zh}|${en.toLowerCase()}`
+const EXACT_OVERRIDES: Record<string, string> = {
+  '金条|gold bar': '/images/dict-overrides/gold-bar-single.webp'
+};
+
 export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
   en = '',
   zh = '',
@@ -190,6 +195,26 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
       });
     }
   }, [manifest]);
+
+  const exactOverrideKey = `${String(zh || '').trim()}|${String(en || '').trim().toLowerCase()}`;
+  const overrideUrl = EXACT_OVERRIDES[exactOverrideKey];
+  if (overrideUrl) {
+    const sizeCls = compact ? 'h-24 w-24' : 'h-36 w-36 sm:h-40 sm:w-40';
+    return (
+      <div
+        className={`relative overflow-hidden rounded-xl border-2 border-[#E6DCC6] bg-[#FAF6EC] shadow-sm ring-1 ring-[#C89B3C]/25 ${sizeCls}`}
+        role="img"
+        aria-label={`${num} ${en} ${zh}`.trim()}
+      >
+        <img
+          src={overrideUrl}
+          alt={`${num} ${en} ${zh}`.trim()}
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+        />
+      </div>
+    );
+  }
 
   const conceptKey = normalizeConceptKey(en, zh);
   const artHit = conceptKey && manifest?.map ? manifest.map[conceptKey] : undefined;

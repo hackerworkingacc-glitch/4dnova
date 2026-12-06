@@ -212,7 +212,7 @@ export const HistoryPage: React.FC = () => {
 
   useEffect(() => {
     loadHistoryMeta().then(setMeta).catch(() => {});
-    fetch('/data/dictionary.json')
+    fetch('/data/dictionary.json?v=2', { cache: 'no-cache' })
       .then((r) => r.json())
       .then(setDictData)
       .catch(() => {});
