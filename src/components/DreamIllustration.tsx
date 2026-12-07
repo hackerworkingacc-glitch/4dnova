@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Sparkles,
   Car,
@@ -34,8 +35,11 @@ import {
   Shirt,
   Gem,
   Mountain,
-  Compass
+  Compass,
+  ZoomIn,
+  X
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import type { DictSourceKey } from '../types/lottery';
 
 interface DreamIllustrationProps {
@@ -198,6 +202,13 @@ const EXACT_OVERRIDES: Record<string, string> = {
   '金条|gold bar': '/images/dict-overrides/gold-bar-single.webp'
 };
 
+const SOURCE_META: Record<DictSourceKey, { name: string; logo: string }> = {
+  magnum: { name: 'Magnum', logo: '/images/logo_magnum.gif' },
+  sportstoto: { name: 'Toto', logo: '/images/logo_toto.gif' },
+  damacai: { name: 'Damacai', logo: '/images/logo_damacai.gif' },
+  tpk: { name: '大伯公 3D', logo: '/images/tpk.jpg' }
+};
+
 export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
   en = '',
   zh = '',
@@ -205,7 +216,9 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
   source,
   compact = false
 }) => {
+  const { isZh, t } = useLanguage();
   const [manifest, setManifest] = useState<DictArtManifest | null>(manifestCache);
+  const [zoomed, setZoomed] = useState(false);
 
   useEffect(() => {
     if (!manifest) {
@@ -215,23 +228,118 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
     }
   }, [manifest]);
 
+  useEffect(() => {
+    if (!zoomed) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomed(false);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [zoomed]);
+
+  const openZoom = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setZoomed(true);
+  };
+
+  const closeZoom = (e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    setZoomed(false);
+  };
+
+  const caption = isZh ? zh || en || '—' : en || zh || '—';
+  const srcMeta = SOURCE_META[source] || SOURCE_META.tpk;
+
+  const renderLightbox = (artNode: React.ReactNode) => {
+    if (!zoomed || typeof document === 'undefined') return null;
+    return createPortal(
+      <div
+        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+        onClick={closeZoom}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${srcMeta.name} ${num} ${caption}`}
+      >
+        <div
+          className="animate-tab-enter relative w-full max-w-[440px] overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-2xl sm:max-w-[500px]"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between border-b border-[#EFECE4] bg-[#FAF8F4] px-4 py-3 sm:px-5">
+            <div className="flex items-center gap-2.5">
+              <img src={srcMeta.logo} alt={srcMeta.name} className="h-6 w-6 rounded object-contain" />
+              <span className="text-base font-extrabold text-[#111827]">{srcMeta.name}</span>
+              <span className="font-mono-num rounded-md bg-[#0F1218] px-2.5 py-0.5 text-base font-extrabold text-[#E6B958]">
+                {num}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={closeZoom}
+              className="btn-tactile flex h-9 w-9 items-center justify-center rounded-full bg-[#EFECE4] text-[#111827] transition hover:bg-[#E5DFD2]"
+              aria-label={t('Close preview', '关闭放大预览')}
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+
+          {/* Enlarged Artwork */}
+          <div className="bg-[#FAF6EC] p-3.5 sm:p-4">
+            <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-[#E6DCC6] shadow-md">
+              {artNode}
+            </div>
+          </div>
+
+          {/* Large Readable Caption */}
+          <div className="border-t border-[#EFECE4] bg-white px-5 py-4 text-center">
+            <div className="text-xl leading-relaxed font-bold tracking-wide text-[#111827] break-words sm:text-2xl">
+              {caption}
+            </div>
+            <p className="mt-1.5 text-xs font-medium text-[#6B7280]">
+              {t('Tap outside or × to close', '点击空白处或右上角 × 关闭')}
+            </p>
+          </div>
+        </div>
+      </div>,
+      document.body
+    );
+  };
+
   const exactOverrideKey = `${String(zh || '').trim()}|${String(en || '').trim().toLowerCase()}`;
   const overrideUrl = EXACT_OVERRIDES[exactOverrideKey];
   if (overrideUrl) {
     const sizeCls = compact ? 'h-24 w-24' : 'w-full aspect-square';
     return (
-      <div
-        className={`relative overflow-hidden rounded-xl border border-[#E6DCC6] bg-[#FAF6EC] shadow-sm ring-1 ring-[#C89B3C]/20 ${sizeCls}`}
-        role="img"
-        aria-label={`${num} ${en} ${zh}`.trim()}
-      >
-        <img
-          src={overrideUrl}
-          alt={`${num} ${en} ${zh}`.trim()}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
-        />
-      </div>
+      <>
+        <button
+          type="button"
+          onClick={openZoom}
+          className={`group btn-tactile relative block cursor-zoom-in overflow-hidden rounded-xl border border-[#E6DCC6] bg-[#FAF6EC] shadow-sm ring-1 ring-[#C89B3C]/20 focus:ring-2 focus:ring-[#C89B3C] focus:outline-none ${sizeCls}`}
+          aria-label={t(`Enlarge ${num} ${caption}`, `点击放大 ${num} ${caption}`)}
+        >
+          <img
+            src={overrideUrl}
+            alt={`${num} ${en} ${zh}`.trim()}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+          <span className="pointer-events-none absolute right-1.5 bottom-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/45 text-white opacity-75 backdrop-blur-2xs transition group-hover:opacity-100">
+            <ZoomIn className="h-3.5 w-3.5" />
+          </span>
+        </button>
+        {renderLightbox(
+          <img src={overrideUrl} alt={`${num} ${en} ${zh}`.trim()} className="h-full w-full object-cover" />
+        )}
+      </>
     );
   }
 
@@ -241,18 +349,23 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
   if (artHit) {
     const [sheetId, slot, grid = 2] = artHit;
     const crop = manifest?.crops?.[`${sheetId}:${slot}`];
+    const bgStyle = getBgStyleForSheet(sheetId, slot, grid, crop);
     const sizeCls = compact ? 'h-24 w-24' : 'w-full aspect-square';
     return (
-      <div
-        className={`relative overflow-hidden rounded-xl border border-[#E6DCC6] bg-[#FAF6EC] shadow-sm ring-1 ring-[#C89B3C]/20 ${sizeCls}`}
-        role="img"
-        aria-label={`${num} ${en} ${zh}`.trim()}
-      >
-        <div
-          className="h-full w-full transition-transform duration-300 hover:scale-105"
-          style={getBgStyleForSheet(sheetId, slot, grid, crop)}
-        />
-      </div>
+      <>
+        <button
+          type="button"
+          onClick={openZoom}
+          className={`group btn-tactile relative block cursor-zoom-in overflow-hidden rounded-xl border border-[#E6DCC6] bg-[#FAF6EC] shadow-sm ring-1 ring-[#C89B3C]/20 focus:ring-2 focus:ring-[#C89B3C] focus:outline-none ${sizeCls}`}
+          aria-label={t(`Enlarge ${num} ${caption}`, `点击放大 ${num} ${caption}`)}
+        >
+          <div className="h-full w-full transition-transform duration-300 group-hover:scale-105" style={bgStyle} />
+          <span className="pointer-events-none absolute right-1.5 bottom-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/45 text-white opacity-75 backdrop-blur-2xs transition group-hover:opacity-100">
+            <ZoomIn className="h-3.5 w-3.5" />
+          </span>
+        </button>
+        {renderLightbox(<div className="h-full w-full" style={bgStyle} />)}
+      </>
     );
   }
 
