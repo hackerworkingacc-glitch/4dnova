@@ -182,7 +182,10 @@ async function generate4x4Sheet(prompt) {
 }
 
 function writeUnifiedManifest(existing2x2Map, q4) {
-  const map = { ...existing2x2Map };
+  const prevManifest = fs.existsSync(MANIFEST_PATH)
+    ? JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'))
+    : {};
+  const map = { ...existing2x2Map, ...(q4.enAliasMap || {}) };
   const existingG = new Set(
     fs.existsSync(SHEETS_DIR)
       ? fs.readdirSync(SHEETS_DIR).filter((f) => /^g\d+\.webp$/.test(f)).map((f) => f.replace(/\.webp$/, ''))
@@ -193,6 +196,11 @@ function writeUnifiedManifest(existing2x2Map, q4) {
     if (!existingG.has(s.id)) continue;
     for (const it of s.items) {
       map[it.key] = [s.id, it.slot, 4];
+      if (Array.isArray(it.aliases)) {
+        for (const ak of it.aliases) {
+          map[ak] = [s.id, it.slot, 4];
+        }
+      }
     }
   }
 
@@ -201,7 +209,14 @@ function writeUnifiedManifest(existing2x2Map, q4) {
     : 0;
   const covered = Object.keys(map).length;
   fs.mkdirSync(path.dirname(MANIFEST_PATH), { recursive: true });
-  const payload = JSON.stringify({ version: 2, sheetsCount: allSheetFiles, covered, map });
+  const payloadObj = {
+    version: 5,
+    sheetsCount: allSheetFiles,
+    covered,
+    map,
+    ...(prevManifest.crops ? { crops: prevManifest.crops } : {})
+  };
+  const payload = JSON.stringify(payloadObj);
   const tmpPath = `${MANIFEST_PATH}.tmp`;
   try {
     fs.writeFileSync(tmpPath, payload);
@@ -222,10 +237,12 @@ async function main() {
   const limitArg = args.find((a) => a.startsWith('--limit='));
   const tierArg = args.find((a) => a.startsWith('--tier='));
   const delayArg = args.find((a) => a.startsWith('--delay='));
+  const concArg = args.find((a) => a.startsWith('--concurrency='));
 
   const limit = limitArg ? Number(limitArg.slice(8)) : Infinity;
   const maxTier = tierArg ? Number(tierArg.slice(7)) : 3;
-  const delayMs = delayArg ? Number(delayArg.slice(8)) : 16000;
+  const delayMs = delayArg ? Number(delayArg.slice(8)) : 2500;
+  const concurrency = Math.max(1, concArg ? Number(concArg.slice(14)) : 3);
 
   const pending = q4.sheets.filter((s) => {
     if (s.tier > maxTier) return false;
@@ -234,34 +251,42 @@ async function main() {
 
   const targets = pending.slice(0, limit);
   console.log(
-    `4x4 2K Generator (${MODEL_ID}) | Existing 2x2 concepts: ${Object.keys(existing2x2Map).length} | Pending 4x4 (tier <= ${maxTier}): ${pending.length} sheets | Running: ${targets.length} sheets (delay=${delayMs}ms)`
+    `4x4 4K Generator (${MODEL_ID}) | Existing 2x2 concepts: ${Object.keys(existing2x2Map).length} | Pending 4x4 (tier <= ${maxTier}): ${pending.length} sheets | Running: ${targets.length} sheets (concurrency=${concurrency}, delay=${delayMs}ms)`
   );
 
   let done = 0;
   let failed = 0;
+  let nextIdx = 0;
   const tStart = Date.now();
 
-  for (const s of targets) {
-    const outPath = path.join(SHEETS_DIR, `${s.id}.webp`);
-    const sampleLabel = s.items.slice(0, 4).map((i) => i.zh || i.en).join(' | ') + ` (+${s.items.length - 4})`;
-    try {
-      const rawBuf = await generate4x4Sheet(build4x4Prompt(s));
-      await sharp(rawBuf)
-        .resize(1600, 1600, { fit: 'cover' })
-        .webp({ quality: 82, effort: 4 })
-        .toFile(outPath);
-      done++;
-      const mins = ((Date.now() - tStart) / 60000).toFixed(1);
-      console.log(`OK ${s.id} (${done}/${targets.length}, ${mins}m, +${s.items.length} concepts): ${sampleLabel}`);
-      if (done % 3 === 0) writeUnifiedManifest(existing2x2Map, q4);
-    } catch (err) {
-      failed++;
-      console.error(`FAIL ${s.id} (${sampleLabel}): ${err.message}`);
-    }
-    if (done + failed < targets.length && delayMs > 0) {
-      await new Promise((r) => setTimeout(r, delayMs));
+  async function worker() {
+    while (true) {
+      const i = nextIdx++;
+      if (i >= targets.length) break;
+      const s = targets[i];
+      const outPath = path.join(SHEETS_DIR, `${s.id}.webp`);
+      const sampleLabel = s.items.slice(0, 4).map((x) => x.zh || x.en).join(' | ') + ` (+${Math.max(0, s.items.length - 4)})`;
+      try {
+        const rawBuf = await generate4x4Sheet(build4x4Prompt(s));
+        await sharp(rawBuf)
+          .resize(1600, 1600, { fit: 'cover' })
+          .webp({ quality: 82, effort: 4 })
+          .toFile(outPath);
+        done++;
+        const mins = ((Date.now() - tStart) / 60000).toFixed(1);
+        console.log(`OK ${s.id} (${done}/${targets.length}, ${mins}m, +${s.items.length} concepts): ${sampleLabel}`);
+        if (done % 5 === 0) writeUnifiedManifest(existing2x2Map, q4);
+      } catch (err) {
+        failed++;
+        console.error(`FAIL ${s.id} (${sampleLabel}): ${err.message}`);
+      }
+      if (delayMs > 0) {
+        await new Promise((r) => setTimeout(r, delayMs));
+      }
     }
   }
+
+  await Promise.all(Array.from({ length: concurrency }, () => worker()));
 
   const stats = writeUnifiedManifest(existing2x2Map, q4);
   console.log(

@@ -252,9 +252,15 @@ function md5Hex(str) {
   return out.join('');
 }
 
-function detectRegionLive(parsed) {
+function detectRegionLive(parsed, region) {
   if (!parsed || typeof parsed !== 'object') return false;
-  var keys = Object.keys(parsed);
+  var regionKeys = {
+    west: ['M', 'D', 'T'],
+    east: ['K', 'B', 'W'],
+    sg: ['S'],
+    cambodia: ['G', 'N', 'P', 'H']
+  };
+  var keys = region && regionKeys[region] ? regionKeys[region] : Object.keys(parsed);
   for (var i = 0; i < keys.length; i++) {
     var item = parsed[keys[i]];
     if (item && item.LS === '1') return true;
@@ -366,7 +372,7 @@ function syncRegionIfChanged(region, force, preloadedWestEn) {
   if (!zhBody) {
     zhBody = fetchFeedText(FEED_MAP[region + '_zh']) || enBody;
   }
-  var isLive = detectRegionLive(JSON.parse(enBody));
+  var isLive = detectRegionLive(JSON.parse(enBody), region);
   var ok = writeLiveDocToFirestore(region, enBody, zhBody, isLive, hash);
   if (ok) {
     cache.put(cacheKey, hash, 21600); // remember hash for 6 hours
@@ -413,7 +419,7 @@ function syncLiveToFirestore() {
         var cache = CacheService.getScriptCache();
         if (cache.get('fs_hash_v4_west') !== wHash) {
           var westZh = fetchFeedText(FEED_MAP.west_zh) || westRaw;
-          var wLive = detectRegionLive(westObj);
+          var wLive = detectRegionLive(westObj, 'west');
           if (writeLiveDocToFirestore('west', westRaw, westZh, wLive, wHash)) {
             cache.put('fs_hash_v4_west', wHash, 21600);
           }

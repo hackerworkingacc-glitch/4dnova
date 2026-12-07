@@ -115,12 +115,28 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
   // Subscribe to `isLive` status of all 4 regions so if Cambodia (or any tab) is drawing live tonight,
   // users on West Malaysia immediately see an eye-catching pulsing LIVE badge & banner on the Cambodia tab!
   useEffect(() => {
+    const regionOps: Record<Region, string[]> = {
+      west: ['M', 'D', 'T'],
+      east: ['K', 'B', 'W'],
+      sg: ['S'],
+      cambodia: ['G', 'N', 'P', 'H']
+    };
     const regions: Region[] = ['west', 'east', 'sg', 'cambodia'];
     const unsubs = regions.map((r) =>
       subscribeLiveDraw(
         r,
         (docData) => {
-          const active = Boolean(docData?.isLive);
+          let active = false;
+          if (docData?.payloadEn) {
+            try {
+              const parsed = JSON.parse(docData.payloadEn) as Record<string, { LS?: string }>;
+              active = regionOps[r].some((code) => parsed?.[code]?.LS === '1');
+            } catch {
+              active = Boolean(docData?.isLive);
+            }
+          } else {
+            active = Boolean(docData?.isLive);
+          }
           setLiveRegions((prev) => (prev[r] === active ? prev : { ...prev, [r]: active }));
         },
         () => {}
