@@ -262,18 +262,18 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
 
   return (
     <div
-      className={`relative flex items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br ${theme.bg} ring-1 ${theme.ring} ${
-        compact ? 'h-20 w-20' : 'h-28 w-28'
+      className={`relative flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br ${theme.bg} ring-1 ${theme.ring} ${
+        compact ? 'h-24 w-24' : 'w-full aspect-square'
       }`}
       aria-label={`${num} ${en} ${zh}`.trim()}
     >
       <div className="pointer-events-none absolute -top-3 -right-3 h-12 w-12 rounded-full bg-white/50 blur-md" />
       <div className="pointer-events-none absolute -bottom-3 -left-3 h-10 w-10 rounded-full bg-[#C89B3C]/10 blur-md" />
 
-      <Icon className={`${compact ? 'h-8 w-8' : 'h-11 w-11'} ${theme.icon} drop-shadow-2xs`} strokeWidth={1.75} />
+      <Icon className={`${compact ? 'h-9 w-9' : 'h-14 w-14'} ${theme.icon} drop-shadow-2xs`} strokeWidth={1.65} />
 
       <span
-        className={`absolute right-1.5 bottom-1.5 rounded-md px-1.5 py-0.5 text-[10px] leading-none font-bold shadow-2xs ${theme.stamp}`}
+        className={`absolute right-2 bottom-2 rounded-md px-2 py-0.5 text-xs leading-none font-bold shadow-2xs ${theme.stamp}`}
       >
         {sealChar}
       </span>

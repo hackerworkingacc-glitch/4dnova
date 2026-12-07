@@ -548,7 +548,7 @@ export const AiPicksPage: React.FC = () => {
     let cancelled = false;
     Promise.all([
       fetch('/data/ai-analytics.json?v=1', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)),
-      fetch('/data/dictionary.json?v=4', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null))
+      fetch('/data/dictionary.json?v=5', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null))
     ])
       .then(([aiData, dictData]) => {
         if (cancelled) return;
@@ -1079,8 +1079,8 @@ export const AiPicksPage: React.FC = () => {
                 </h2>
                 <p className="mt-1 text-xs text-gray-600 sm:text-sm">
                   {t(
-                    'Type your dream, scene, or lucky date — instantly matches all 19,149 Malaysian 4D & Tua Pek Kong dictionary entries with hand-painted illustrations.',
-                    '输入您的梦境、生活灵感或幸运生日，即时智能匹配 19,149 条万能/多多/大马彩与大伯公万字图及南洋手绘插画。'
+                    'Type your dream, scene, or lucky date — instantly matches all 31,000 Malaysian 4D & Tua Pek Kong dictionary entries with hand-painted illustrations.',
+                    '输入您的梦境、生活灵感或幸运生日，即时智能匹配 31,000 条万能/多多/大马彩与大伯公万字图及南洋手绘插画。'
                   )}
                 </p>
               </div>

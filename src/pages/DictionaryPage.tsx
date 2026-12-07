@@ -48,7 +48,7 @@ export const DictionaryPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/data/dictionary.json?v=4', { cache: 'no-cache' })
+    fetch('/data/dictionary.json?v=5', { cache: 'no-cache' })
       .then((r) => r.json())
       .then((d: DictionaryDatabase) => setDictData(d))
       .catch(() => {})
@@ -130,7 +130,7 @@ export const DictionaryPage: React.FC = () => {
           <div className="flex items-center gap-2.5">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B7280]">
               <Sparkles className="h-4 w-4 text-[#C89B3C]" />
-              <span>{t('19,149 bilingual entries', '收录 19,149 条中英词条')}</span>
+              <span>{t('31,000 bilingual entries', '收录 31,000 条中英词条')}</span>
             </span>
             <ShareMenuButton
               variant="pill"
@@ -145,8 +145,8 @@ export const DictionaryPage: React.FC = () => {
                     ? `4D星耀 万字图梦境解析：「${query}」对应的万能、多多、大马彩与大伯公万字号码：`
                     : `4DNova 4D Dream Dictionary for "${query}" — Magnum, SportsToto, Damacai & Tua Pek Kong numbers:`
                   : isZh
-                    ? '4D星耀 南洋手绘万字图 — 收录 19,149 条马新万字图与大伯公梦境词条：'
-                    : '4DNova Illustrated 4D Dream Dictionary — 19,149 bilingual Malaysian 4D & Tua Pek Kong entries:'
+                    ? '4D星耀 南洋手绘万字图 — 收录 31,000 条马新万字图与大伯公梦境词条：'
+                    : '4DNova Illustrated 4D Dream Dictionary — 31,000 bilingual Malaysian 4D & Tua Pek Kong entries:'
               }
             />
           </div>
