@@ -3,7 +3,7 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { Search, Check, Image as ImageIcon, Sparkles } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { DreamIllustration } from '../components/DreamIllustration';
-import { ShareBar } from '../components/ShareBar';
+import { ShareMenuButton } from '../components/ShareBar';
 import type { DictionaryDatabase, DictSourceKey } from '../types/lottery';
 
 interface SourceMeta {
@@ -127,10 +127,29 @@ export const DictionaryPage: React.FC = () => {
               {t('4D Dictionary — Translate Your Dream Into 4D Numbers', '万字图 — 将您的梦境、事件或灵感转换为万字号码')}
             </h1>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B7280]">
-            <Sparkles className="h-4 w-4 text-[#C89B3C]" />
-            <span>{t('19,149 bilingual entries', '收录 19,149 条中英词条')}</span>
-          </span>
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B7280]">
+              <Sparkles className="h-4 w-4 text-[#C89B3C]" />
+              <span>{t('19,149 bilingual entries', '收录 19,149 条中英词条')}</span>
+            </span>
+            <ShareMenuButton
+              variant="pill"
+              title={
+                query
+                  ? t(`4DNova 4D Dictionary: ${query}`, `4D星耀 万字图解：「${query}」`)
+                  : t('4DNova — Illustrated 4D Dream Dictionary', '4D星耀 — 南洋手绘万字图与大伯公解梦')
+              }
+              text={
+                query
+                  ? isZh
+                    ? `4D星耀 万字图梦境解析：「${query}」对应的万能、多多、大马彩与大伯公万字号码：`
+                    : `4DNova 4D Dream Dictionary for "${query}" — Magnum, SportsToto, Damacai & Tua Pek Kong numbers:`
+                  : isZh
+                    ? '4D星耀 南洋手绘万字图 — 收录 19,149 条马新万字图与大伯公梦境词条：'
+                    : '4DNova Illustrated 4D Dream Dictionary — 19,149 bilingual Malaysian 4D & Tua Pek Kong entries:'
+              }
+            />
+          </div>
         </div>
 
         {/* Search Input + Button */}
@@ -224,24 +243,6 @@ export const DictionaryPage: React.FC = () => {
           </button>
         </div>
       </form>
-
-      {/* Multi-Platform Share Bar */}
-      <ShareBar
-        title={
-          query
-            ? t(`4DNova 4D Dictionary: ${query}`, `4D星耀 万字图解：「${query}」`)
-            : t('4DNova — Illustrated 4D Dream Dictionary', '4D星耀 — 南洋手绘万字图与大伯公解梦')
-        }
-        text={
-          query
-            ? isZh
-              ? `4D星耀 万字图梦境解析：「${query}」对应的万能、多多、大马彩与大伯公万字号码：`
-              : `4DNova 4D Dream Dictionary for "${query}" — Magnum, SportsToto, Damacai & Tua Pek Kong numbers:`
-            : isZh
-              ? '4D星耀 南洋手绘万字图 — 收录 19,149 条马新万字图与大伯公梦境词条：'
-              : '4DNova Illustrated 4D Dream Dictionary — 19,149 bilingual Malaysian 4D & Tua Pek Kong entries:'
-        }
-      />
 
       {/* Results Area */}
       {loading ? (

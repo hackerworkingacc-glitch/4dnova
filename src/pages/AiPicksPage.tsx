@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { DreamIllustration } from '../components/DreamIllustration';
-import { ShareBar } from '../components/ShareBar';
+import { ShareMenuButton } from '../components/ShareBar';
 import { loadHistoryMeta, loadHistoryShardForNumber } from '../utils/historyShard';
 import type { DictionaryDatabase, DictSourceKey, OperatorCode } from '../types/lottery';
 
@@ -907,21 +907,6 @@ export const AiPicksPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Multi-Platform Share Bar */}
-      <ShareBar
-        className="mt-5"
-        title={t('4DNova AI Picks & 42-Year Trend Radar', '4D星耀 AI 推荐与热冷数据雷达')}
-        text={(() => {
-          const picksStr =
-            strategy === 'jackpot'
-              ? activeNumbers.pairs.map((p) => `${p[0]}+${p[1]}`).join(' | ')
-              : activeNumbers.picks.join(' · ');
-          return isZh
-            ? `4D星耀 AI 推荐 (${activeScopeObj.zh} · ${activeStrategyObj.zh})${picksStr ? `：${picksStr}` : ''}`
-            : `4DNova AI Picks (${activeScopeObj.en} · ${activeStrategyObj.en})${picksStr ? `: ${picksStr}` : ''}`;
-        })()}
-      />
-
       {loading || !opData ? (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
@@ -967,6 +952,19 @@ export const AiPicksPage: React.FC = () => {
                   {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
                   <span>{copied ? t('Copied!', '已复制') : t('Copy Picks', '复制号码')}</span>
                 </button>
+                <ShareMenuButton
+                  variant="pill"
+                  title={t('4DNova AI Picks & 42-Year Trend Radar', '4D星耀 AI 推荐与热冷数据雷达')}
+                  text={(() => {
+                    const picksStr =
+                      strategy === 'jackpot'
+                        ? activeNumbers.pairs.map((p) => `${p[0]}+${p[1]}`).join(' | ')
+                        : activeNumbers.picks.join(' · ');
+                    return isZh
+                      ? `4D星耀 AI 推荐 (${activeScopeObj.zh} · ${activeStrategyObj.zh})${picksStr ? `：${picksStr}` : ''}`
+                      : `4DNova AI Picks (${activeScopeObj.en} · ${activeStrategyObj.en})${picksStr ? `: ${picksStr}` : ''}`;
+                  })()}
+                />
                 <button
                   type="button"
                   onClick={handleReroll}
