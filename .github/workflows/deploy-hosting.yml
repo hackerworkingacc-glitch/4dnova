@@ -5,6 +5,8 @@ on:
   push:
     branches: [main]
     paths:
+      - 'src/**'
+      - 'index.html'
       - 'public/data/dict-art-manifest.json'
       - '.github/workflows/deploy-hosting.yml'
 
