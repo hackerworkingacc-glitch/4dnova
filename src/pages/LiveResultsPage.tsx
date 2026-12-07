@@ -413,9 +413,9 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-6 pb-8 sm:px-6">
-      {/* Sub-header Bar: Single-Row Region Tabs + Live Draw Controls */}
+      {/* Sub-header Bar: Senior-Friendly Large Region Tabs (2x2 Grid on Mobile, Single Row on Desktop) */}
       <div className="mb-4 flex flex-col items-stretch justify-between gap-3 lg:flex-row lg:items-center">
-        <div className="flex w-full items-center rounded-full border border-[#E5DFD2] bg-white p-1 shadow-2xs lg:w-auto">
+        <div className="grid w-full grid-cols-2 gap-1.5 rounded-2xl border border-[#E5DFD2] bg-white p-1.5 shadow-2xs sm:inline-flex sm:w-auto sm:gap-1 sm:rounded-full sm:p-1.5">
           {tabs.map((tab) => {
             const active = region === tab.key;
             const isTabLive = liveRegions[tab.key];
@@ -423,19 +423,18 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
               <Link
                 key={tab.key}
                 to={toPath(tab.path)}
-                className={`relative flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-2 text-center text-[11px] font-bold whitespace-nowrap transition sm:px-4 sm:text-sm lg:flex-none ${
+                className={`relative flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-center text-[15px] font-extrabold whitespace-nowrap transition sm:rounded-full sm:px-5 sm:py-2 sm:text-[15px] ${
                   active
                     ? 'bg-[#0F1218] text-[#E6B958] shadow-xs'
                     : isTabLive
                       ? 'bg-[#ECFDF5] text-[#065F46] ring-1 ring-[#10B981]/60 hover:bg-[#D1FAE5]'
-                      : 'text-[#4B5563] hover:text-[#111827]'
+                      : 'text-[#374151] hover:bg-[#F7F5F0] hover:text-[#111827]'
                 }`}
               >
-                <span className="sm:hidden">{tab.shortLabel}</span>
-                <span className="hidden sm:inline">{tab.label}</span>
+                <span>{tab.label}</span>
                 {isTabLive && (
                   <span
-                    className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] leading-none font-extrabold tracking-wider uppercase ${
+                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] leading-none font-extrabold tracking-wider uppercase ${
                       active
                         ? 'bg-[#10B981] text-white'
                         : 'bg-[#DC2626] text-white shadow-xs'
@@ -481,8 +480,8 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
             </>
           ) : (
             drawDateBanner && (
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#E5DFD2] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#374151] shadow-2xs">
-                <Calendar className="h-3.5 w-3.5 text-[#9A7020]" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#E5DFD2] bg-white px-4 py-2 text-sm font-bold text-[#1F2937] shadow-2xs">
+                <Calendar className="h-4 w-4 text-[#9A7020]" />
                 <span>{drawDateBanner}</span>
               </div>
             )
@@ -491,9 +490,9 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
           {/* Manual Refresh */}
           <button
             onClick={() => void fetchFeed(true)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#E5DFD2] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111827] shadow-2xs transition hover:border-[#C89B3C] hover:bg-[#FBF5E6]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#E5DFD2] bg-white px-4 py-2 text-sm font-bold text-[#111827] shadow-2xs transition hover:border-[#C89B3C] hover:bg-[#FBF5E6]"
           >
-            <RefreshCw className={`h-3.5 w-3.5 text-[#9A7020] ${refreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 text-[#9A7020] ${refreshing ? 'animate-spin' : ''}`} />
             <span>{t('Refresh', '刷新')}</span>
           </button>
         </div>
@@ -583,7 +582,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
       )}
 
       {/* Hint bar */}
-      <p className="mb-4 text-xs text-[#6B7280]">
+      <p className="mb-4 text-sm font-medium text-[#4B5563]">
         {t(
           'Tip: Click any 4D winning number to inspect its 1985–2026 winning history & dream dictionary.',
           '提示：点击任意 4 位中奖号码可直达 1985–2026 历年中奖记录与万字图解。'
@@ -751,7 +750,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
       {/* Mobile Floating Refresh Action Button */}
       <button
         onClick={() => void fetchFeed(true)}
-        className="fixed right-4 bottom-5 z-30 flex items-center gap-2 rounded-full bg-[#0F1218] px-4 py-2.5 text-xs font-bold text-[#E6B958] shadow-xl ring-1 ring-[#C89B3C]/40 lg:hidden"
+        className="fixed right-4 bottom-5 z-30 flex items-center gap-2 rounded-full bg-[#0F1218] px-5 py-3 text-sm font-extrabold text-[#E6B958] shadow-xl ring-1 ring-[#C89B3C]/40 lg:hidden"
         aria-label="Refresh results"
       >
         <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />

@@ -77,7 +77,8 @@
 /* Clean styling for parsed historical HTML cards & editorial prize structure tables */
 .prose-4dnova {
   color: #1F2937;
-  line-height: 1.75;
+  font-size: 1rem;
+  line-height: 1.8;
 }
 .prose-4dnova h1,
 .prose-4dnova h2,
@@ -111,7 +112,7 @@
   width: 100%;
   border-collapse: collapse;
   margin: 1rem 0 1.5rem;
-  font-size: 0.875rem;
+  font-size: 0.95rem;
   border: 1px solid #E5DFD2;
   border-radius: 12px;
   overflow: hidden;
@@ -187,56 +188,56 @@
   margin: 0 auto;
   display: block;
 }
-.past-card-grid .m4dl { background: #FACC15; color: #111827; font-weight: 700; font-size: 15px; padding: 10px 12px; text-align: left; }
-.past-card-grid .dmcl { background: #14247B; color: #FFFFFF; font-weight: 700; font-size: 15px; padding: 10px 12px; text-align: left; }
-.past-card-grid .sttl { background: #B91C1C; color: #FFFFFF; font-weight: 700; font-size: 15px; padding: 10px 12px; text-align: left; }
-.past-card-grid .g4dl { background: #DC2626; color: #FFFFFF; font-weight: 700; font-size: 15px; padding: 10px 12px; text-align: left; }
-.past-card-grid .n4dl { background: #B43B0F; color: #FFFFFF; font-weight: 700; font-size: 15px; padding: 10px 12px; text-align: left; }
-.past-card-grid .stcl { background: #F59E0B; color: #064E3B; font-weight: 700; font-size: 15px; padding: 10px 12px; text-align: left; }
-.past-card-grid .s88l { background: #2563EB; color: #FFFFFF; font-weight: 700; font-size: 15px; padding: 10px 12px; text-align: left; }
-.past-card-grid .stecl { background: #15803D; color: #FFFFFF; font-weight: 700; font-size: 15px; padding: 10px 12px; text-align: left; }
-.past-card-grid .sgpl { background: #0284C7; color: #FFFFFF; font-weight: 700; font-size: 15px; padding: 10px 12px; text-align: left; }
-.past-card-grid .rdd { font-size: 11px; font-weight: 500; opacity: 0.9; }
+.past-card-grid .m4dl { background: #FACC15; color: #111827; font-weight: 800; font-size: 17px; padding: 11px 12px; text-align: left; }
+.past-card-grid .dmcl { background: #14247B; color: #FFFFFF; font-weight: 800; font-size: 17px; padding: 11px 12px; text-align: left; }
+.past-card-grid .sttl { background: #B91C1C; color: #FFFFFF; font-weight: 800; font-size: 17px; padding: 11px 12px; text-align: left; }
+.past-card-grid .g4dl { background: #DC2626; color: #FFFFFF; font-weight: 800; font-size: 17px; padding: 11px 12px; text-align: left; }
+.past-card-grid .n4dl { background: #B43B0F; color: #FFFFFF; font-weight: 800; font-size: 17px; padding: 11px 12px; text-align: left; }
+.past-card-grid .stcl { background: #F59E0B; color: #064E3B; font-weight: 800; font-size: 17px; padding: 11px 12px; text-align: left; }
+.past-card-grid .s88l { background: #2563EB; color: #FFFFFF; font-weight: 800; font-size: 17px; padding: 11px 12px; text-align: left; }
+.past-card-grid .stecl { background: #15803D; color: #FFFFFF; font-weight: 800; font-size: 17px; padding: 11px 12px; text-align: left; }
+.past-card-grid .sgpl { background: #0284C7; color: #FFFFFF; font-weight: 800; font-size: 17px; padding: 11px 12px; text-align: left; }
+.past-card-grid .rdd { font-size: 13px; font-weight: 600; opacity: 0.92; }
 .past-card-grid .rpl {
   background: #F1EDE4;
   color: #4A3C22;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   text-align: center;
-  padding: 6px 4px;
+  padding: 7px 4px;
   border-top: 1px solid #E5DFD2;
   border-bottom: 1px solid #E5DFD2;
 }
 .past-card-grid .r5l {
   background: #F1EDE4;
   color: #4A3C22;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   text-align: center;
-  padding: 6px;
+  padding: 7px;
   border: 1px solid #E5DFD2;
   width: 14%;
 }
 .past-card-grid .rtn {
   font-family: "JetBrains Mono", monospace;
   font-variant-numeric: tabular-nums;
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 800;
   color: #111827;
   text-align: center;
-  padding: 12px 4px;
+  padding: 13px 4px;
   border-right: 1px solid #EFECE4;
 }
 .past-card-grid .rbn {
   font-family: "JetBrains Mono", monospace;
   font-variant-numeric: tabular-nums;
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 19px;
+  font-weight: 700;
   color: #1F2937;
   text-align: center;
-  padding: 7px 2px;
+  padding: 8px 2px;
   border: 1px solid #F3F0E8;
   width: 20%;
 }
@@ -245,44 +246,44 @@
 .past-card-grid .rto2 {
   font-family: "JetBrains Mono", monospace;
   font-variant-numeric: tabular-nums;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
   color: #111827;
   text-align: center;
-  padding: 7px 3px;
+  padding: 8px 3px;
   border: 1px solid #E5DFD2;
 }
 .past-card-grid .rmgo {
   background: #FBF5E6;
   color: #4A3C22;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
   text-align: center;
-  padding: 6px;
+  padding: 7px;
   border: 1px solid #E5DFD2;
 }
 .past-card-grid .rjpl {
   background: #F7F5F0;
   color: #4B5563;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   text-align: center;
-  padding: 7px 8px;
+  padding: 8px;
   border: 1px solid #E5DFD2;
 }
 .past-card-grid .rjpv {
   font-family: "JetBrains Mono", monospace;
   color: #C81E1E;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 800;
   text-align: center;
-  padding: 7px 8px;
+  padding: 8px;
   border: 1px solid #E5DFD2;
 }
 .past-card-grid .ror {
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: #6B7280;
-  padding: 3px;
+  padding: 4px;
 }

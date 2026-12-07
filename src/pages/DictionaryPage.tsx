@@ -165,7 +165,7 @@ export const DictionaryPage: React.FC = () => {
                 'Enter dream keyword (e.g. dragon, money, 龙) or 4D number (e.g. 1234)...',
                 '输入中英文关键字（例如：龙、虎、车、dragon）或万字号码（如 1234）...'
               )}
-              className="w-full rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] py-3 pr-4 pl-11 text-sm font-medium text-[#111827] placeholder:text-gray-400 focus:border-[#C89B3C] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] py-3.5 pr-4 pl-11 text-base font-medium text-[#111827] placeholder:text-gray-400 focus:border-[#C89B3C] focus:bg-white focus:outline-none"
             />
           </div>
           <button
@@ -203,10 +203,10 @@ export const DictionaryPage: React.FC = () => {
                   key={src.key}
                   type="button"
                   onClick={() => toggleSource(src.key)}
-                  className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-bold transition ${
                     active
                       ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
-                      : 'border-[#E5DFD2] bg-[#FAF8F4] text-gray-500 hover:text-gray-800'
+                      : 'border-[#E5DFD2] bg-[#FAF8F4] text-gray-600 hover:text-gray-900'
                   }`}
                 >
                   <span className={`h-2 w-2 rounded-full ${src.dot}`} />
@@ -296,7 +296,7 @@ export const DictionaryPage: React.FC = () => {
                     </div>
                   )}
                   <div className="border-t border-[#EFECE4] pt-2.5 text-center">
-                    <div className="text-xs leading-snug font-bold text-[#111827] break-words">
+                    <div className="text-[15px] leading-snug font-bold text-[#111827] break-words">
                       {isZh ? entry?.[1] || entry?.[0] || '—' : entry?.[0] || entry?.[1] || '—'}
                     </div>
                   </div>
@@ -340,13 +340,13 @@ export const DictionaryPage: React.FC = () => {
                     <div className="flex items-center justify-between">
                       <span className={`h-2 w-2 rounded-full ${src.dot}`} />
                       {src.key === 'tpk' ? (
-                        <span className="font-mono-num rounded-md bg-[#F1EDE4] px-2.5 py-0.5 text-xs font-extrabold text-[#4A3C22]">
+                        <span className="font-mono-num rounded-md bg-[#F1EDE4] px-2.5 py-1 text-sm font-extrabold text-[#4A3C22]">
                           {item.num}
                         </span>
                       ) : (
                         <Link
                           to={toPath(`/4d-history/${item.num}`)}
-                          className="font-mono-num rounded-md bg-[#0F1218] px-2.5 py-0.5 text-xs font-extrabold text-[#E6B958] transition hover:bg-[#C89B3C] hover:text-[#0F1218]"
+                          className="font-mono-num rounded-md bg-[#0F1218] px-2.5 py-1 text-sm font-extrabold text-[#E6B958] transition hover:bg-[#C89B3C] hover:text-[#0F1218]"
                         >
                           {item.num}
                         </Link>
@@ -359,8 +359,8 @@ export const DictionaryPage: React.FC = () => {
                       </div>
                     )}
 
-                    <div className="border-t border-[#F3F0E8] pt-2 text-center">
-                      <div className="text-xs leading-snug font-bold text-[#111827] break-words">
+                    <div className="border-t border-[#F3F0E8] pt-2.5 text-center">
+                      <div className="text-[15px] leading-snug font-bold text-[#111827] break-words">
                         {isZh ? item.zh || item.en || '—' : item.en || item.zh || '—'}
                       </div>
                     </div>

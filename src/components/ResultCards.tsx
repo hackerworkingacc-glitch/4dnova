@@ -28,8 +28,8 @@ const NumberCell: React.FC<NumberCellProps> = ({
 
   const cls =
     size === 'hero'
-      ? 'font-mono-num text-[28px] sm:text-[31px] font-extrabold tracking-tight text-[#111827] leading-none py-1'
-      : 'font-mono-num text-[17px] sm:text-[18px] font-semibold text-[#1F2937]';
+      ? 'font-mono-num text-[31px] sm:text-[34px] font-extrabold tracking-tight text-[#111827] leading-none py-1'
+      : 'font-mono-num text-[19px] sm:text-[20px] font-bold text-[#1F2937]';
 
   const revealAnim = isNew
     ? size === 'hero'
@@ -155,8 +155,8 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
             <img src={logo} alt={title} className="h-full w-full object-contain" />
           </div>
           <div className="min-w-0">
-            <h2 className="truncate text-[16px] font-bold leading-tight">{title}</h2>
-            <p className="mt-0.5 truncate text-[12px] font-medium opacity-90">
+            <h2 className="truncate text-[18px] font-extrabold leading-tight">{title}</h2>
+            <p className="mt-0.5 truncate text-[13px] font-semibold opacity-95">
               {data?.DD || '—'} {data?.DN ? `· ${data.DN}` : ''}
             </p>
           </div>
@@ -203,7 +203,7 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
           { key: 'P3', label: t('3rd Prize', '三奖'), val: data?.P3, prev: prevData?.P3 }
         ].map((prize) => (
           <div key={prize.key} className="flex flex-col items-center px-1.5 py-3.5 text-center">
-            <span className="mb-1.5 text-[11px] font-bold tracking-wider text-[#6B5B3E] uppercase">
+            <span className="mb-1.5 text-[13px] font-extrabold tracking-wide text-[#5C4B2C] uppercase">
               {prize.label}
             </span>
             <NumberCell
@@ -219,15 +219,15 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
 
       {/* Optional SportsToto Zodiac Row */}
       {showZodiac && (
-        <div className="flex items-center justify-center gap-2 border-b border-[#E5DFD2] bg-[#FBF5E6] px-4 py-2 text-xs font-bold text-[#4A3C22]">
-          <span className="tracking-wider uppercase opacity-75">{t('Zodiac', '生肖')}:</span>
-          <span className="font-mono-num text-sm tracking-wide">{data?.ZODIAC || '----'}</span>
+        <div className="flex items-center justify-center gap-2 border-b border-[#E5DFD2] bg-[#FBF5E6] px-4 py-2 text-sm font-bold text-[#4A3C22]">
+          <span className="tracking-wider uppercase opacity-80">{t('Zodiac', '生肖')}:</span>
+          <span className="font-mono-num text-[15px] tracking-wide">{data?.ZODIAC || '----'}</span>
         </div>
       )}
 
       {/* Special Section */}
       <div className="border-b border-[#E5DFD2]">
-        <div className="bg-[#F1EDE4]/70 py-1.5 text-center text-[11px] font-bold tracking-[0.08em] text-[#4A3C22] uppercase">
+        <div className="bg-[#F1EDE4]/80 py-2 text-center text-[13px] font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase">
           {t('Special', '特别奖')}
         </div>
         <div className="grid grid-cols-5 divide-x divide-y divide-[#F3F0E8] px-1 py-1 text-center">
@@ -262,7 +262,7 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
 
       {/* Consolation Section */}
       <div className={showJackpot ? 'border-b border-[#E5DFD2]' : ''}>
-        <div className="bg-[#F1EDE4]/70 py-1.5 text-center text-[11px] font-bold tracking-[0.08em] text-[#4A3C22] uppercase">
+        <div className="bg-[#F1EDE4]/80 py-2 text-center text-[13px] font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase">
           {t('Consolation', '安慰奖')}
         </div>
         <div className="grid grid-cols-5 divide-x divide-y divide-[#F3F0E8] px-1 py-1 text-center">
@@ -281,27 +281,27 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
 
       {/* Optional Estimated Jackpot Footer */}
       {showJackpot && (
-        <div className="mt-auto bg-[#FAF8F4] px-4 py-3">
+        <div className="mt-auto bg-[#FAF8F4] px-4 py-3.5">
           {jackpotTitle && (
-            <div className="mb-2 text-center text-[10px] font-bold tracking-wider text-[#6B5B3E] uppercase">
+            <div className="mb-2 text-center text-[12px] font-extrabold tracking-wide text-[#5C4B2C] uppercase">
               {jackpotTitle}
             </div>
           )}
-          <div className="space-y-1.5 text-xs">
+          <div className="space-y-1.5 text-sm">
             <div className="flex items-center justify-between gap-2">
-              <span className="whitespace-nowrap font-semibold text-gray-600">{jp1Label || t('Jackpot 1', '积宝 1')}</span>
-              <span className="font-mono-num whitespace-nowrap text-[14px] font-bold text-[#C81E1E]">
+              <span className="whitespace-nowrap font-bold text-gray-700">{jp1Label || t('Jackpot 1', '积宝 1')}</span>
+              <span className="font-mono-num whitespace-nowrap text-[16px] font-extrabold text-[#C81E1E]">
                 {data?.JP1 || '—'}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="whitespace-nowrap font-semibold text-gray-600">{jp2Label || t('Jackpot 2', '积宝 2')}</span>
-              <span className="font-mono-num whitespace-nowrap text-[14px] font-bold text-[#C81E1E]">
+              <span className="whitespace-nowrap font-bold text-gray-700">{jp2Label || t('Jackpot 2', '积宝 2')}</span>
+              <span className="font-mono-num whitespace-nowrap text-[16px] font-extrabold text-[#C81E1E]">
                 {data?.JP2 || '—'}
               </span>
             </div>
           </div>
-          <p className="mt-2 text-center text-[10px] text-gray-400">
+          <p className="mt-2 text-center text-[11px] text-gray-500">
             {t('* Estimated pool synced live; verify with official operator.', '* 实时同步官方预计奖池，最终金额以官方公布为准。')}
           </p>
         </div>
@@ -652,7 +652,7 @@ export const SportsTotoLottoCard: React.FC<{ data?: Standard4DFeed }> = ({ data 
   const cardRef = useRef<HTMLElement>(null);
   const Ball: React.FC<{ n?: string; extra?: boolean }> = ({ n, extra }) => (
     <span
-      className={`font-mono-num inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
+      className={`font-mono-num inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold ${
         extra
           ? 'bg-[#C81E1E] text-white'
           : 'border border-[#E5DFD2] bg-[#FAF8F4] text-[#111827]'

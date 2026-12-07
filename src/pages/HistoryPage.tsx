@@ -114,13 +114,13 @@ const LazyHistoryTableCard: React.FC<LazyHistoryTableCardProps> = ({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full text-[15px]">
           <thead>
-            <tr className="border-b border-[#EFECE4] bg-[#FAF8F4] text-left text-xs font-bold text-[#6B7280] uppercase">
-              <th className="px-5 py-2.5">{t('Operator', '博彩公司')}</th>
-              <th className="px-4 py-2.5">4D</th>
-              <th className="px-4 py-2.5">{t('Draw Date', '开彩日期')}</th>
-              <th className="px-5 py-2.5 text-right">{t('Prize', '奖项')}</th>
+            <tr className="border-b border-[#EFECE4] bg-[#FAF8F4] text-left text-xs font-extrabold text-[#4B5563] uppercase">
+              <th className="px-5 py-3">{t('Operator', '博彩公司')}</th>
+              <th className="px-4 py-3">4D</th>
+              <th className="px-4 py-3">{t('Draw Date', '开彩日期')}</th>
+              <th className="px-5 py-3 text-right">{t('Prize', '奖项')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#F3F0E8]">
@@ -147,7 +147,7 @@ const LazyHistoryTableCard: React.FC<LazyHistoryTableCardProps> = ({
                         <span>{op?.label || r.op}</span>
                       </span>
                     </td>
-                    <td className="font-mono-num px-4 py-3 font-bold text-[#111827]">{r.num}</td>
+                    <td className="font-mono-num px-4 py-3 text-[17px] font-extrabold text-[#111827]">{r.num}</td>
                     <td className="font-mono-num px-4 py-3">
                       <Link
                         to={toPath(`/past-results/${r.date}`)}
@@ -483,10 +483,10 @@ export const HistoryPage: React.FC = () => {
                 key={op.code}
                 type="button"
                 onClick={() => toggleOp(op.code)}
-                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-bold transition ${
                   active
                     ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22] shadow-2xs'
-                    : 'border-[#E5DFD2] bg-[#FAF8F4] text-gray-500 hover:border-gray-300 hover:text-gray-800'
+                    : 'border-[#E5DFD2] bg-[#FAF8F4] text-gray-600 hover:border-gray-300 hover:text-gray-900'
                 }`}
               >
                 <span className={`h-2 w-2 rounded-full ${op.dotColor}`} />

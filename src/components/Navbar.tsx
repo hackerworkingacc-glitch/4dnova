@@ -109,7 +109,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
               <Link
                 key={item.path}
                 to={toPath(item.path)}
-                className={`relative flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
+                className={`relative flex items-center gap-2 rounded-lg px-3.5 py-2 text-[15px] font-bold transition-colors ${
                   item.active
                     ? 'text-[#E6B958]'
                     : 'text-gray-300 hover:bg-white/5 hover:text-white'
@@ -128,7 +128,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
           <div className="relative" ref={dropRef}>
             <button
               onClick={() => setMoreOpen((v) => !v)}
-              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
+              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[15px] font-bold transition-colors ${
                 moreOpen ? 'bg-white/10 text-[#E6B958]' : 'text-gray-300 hover:bg-white/5 hover:text-white'
               }`}
             >
@@ -171,10 +171,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
         {/* Right: Language Pill + Install App + Mobile Trigger */}
         <div className="flex items-center gap-2.5">
           {/* Bilingual Switcher */}
-          <div className="inline-flex items-center rounded-lg border border-white/15 bg-white/5 p-0.5 text-xs font-semibold">
+          <div className="inline-flex items-center rounded-lg border border-white/15 bg-white/5 p-0.5 text-sm font-bold">
             <button
               onClick={() => switchLang('en')}
-              className={`rounded-md px-2.5 py-1 transition ${
+              className={`rounded-md px-3 py-1 transition ${
                 lang === 'en' ? 'bg-[#C89B3C] text-[#0F1218]' : 'text-gray-300 hover:text-white'
               }`}
             >
@@ -182,7 +182,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
             </button>
             <button
               onClick={() => switchLang('zh')}
-              className={`rounded-md px-2.5 py-1 transition ${
+              className={`rounded-md px-3 py-1 transition ${
                 lang === 'zh' ? 'bg-[#C89B3C] text-[#0F1218]' : 'text-gray-300 hover:text-white'
               }`}
             >
@@ -220,8 +220,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
                 <Link
                   key={item.path}
                   to={toPath(item.path)}
-                  className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold ${
-                    item.active ? 'bg-[#C89B3C]/15 text-[#E6B958]' : 'text-gray-200 hover:bg-white/5'
+                  className={`flex items-center gap-3 rounded-xl px-4 py-3 text-base font-bold ${
+                    item.active ? 'bg-[#C89B3C]/15 text-[#E6B958]' : 'text-gray-100 hover:bg-white/5'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -234,7 +234,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
                 setMobileOpen(false);
                 onOpenInstall();
               }}
-              className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-[#F0CB75] hover:bg-white/5"
+              className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-base font-bold text-[#F0CB75] hover:bg-white/5"
             >
               <Download className="h-4 w-4" />
               <span>{t('Install App to Home Screen', '添加到手机主屏幕')}</span>
@@ -250,7 +250,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
                 <Link
                   key={link.path}
                   to={toPath(link.path)}
-                  className="rounded-lg px-3 py-1.5 text-xs font-medium text-gray-300 hover:bg-white/5 hover:text-white"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-gray-200 hover:bg-white/5 hover:text-white"
                 >
                   {link.label}
                 </Link>

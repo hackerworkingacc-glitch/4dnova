@@ -241,7 +241,7 @@ export const PastResultsPage: React.FC = () => {
             <button
               disabled={!prevDrawDate}
               onClick={() => prevDrawDate && chooseDate(prevDrawDate)}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3 py-2 text-xs font-semibold text-[#374151] transition hover:border-[#C89B3C] disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm font-bold text-[#374151] transition hover:border-[#C89B3C] disabled:opacity-40"
             >
               <ChevronLeft className="h-4 w-4" />
               <span>{t('Older', '上一期')}</span>
@@ -349,7 +349,7 @@ export const PastResultsPage: React.FC = () => {
             <button
               disabled={!nextDrawDate}
               onClick={() => nextDrawDate && chooseDate(nextDrawDate)}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3 py-2 text-xs font-semibold text-[#374151] transition hover:border-[#C89B3C] disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm font-bold text-[#374151] transition hover:border-[#C89B3C] disabled:opacity-40"
             >
               <span>{t('Newer', '下一期')}</span>
               <ChevronRight className="h-4 w-4" />
@@ -364,7 +364,7 @@ export const PastResultsPage: React.FC = () => {
                 const firstInYear = allDates.find((d) => d.startsWith(`${yr}-`));
                 if (firstInYear) chooseDate(firstInYear);
               }}
-              className="rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3 py-2 font-mono-num text-xs font-bold text-[#4A3C22] focus:border-[#C89B3C] focus:outline-none"
+              className="rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3.5 py-2.5 font-mono-num text-sm font-bold text-[#4A3C22] focus:border-[#C89B3C] focus:outline-none"
               aria-label="Year"
             >
               {(availableYears.length ? availableYears : [2026]).map((y) => (
@@ -376,7 +376,7 @@ export const PastResultsPage: React.FC = () => {
             <select
               value={selectedDate}
               onChange={(e) => e.target.value && chooseDate(e.target.value)}
-              className="rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3 py-2 font-mono-num text-xs font-semibold text-[#111827] focus:border-[#C89B3C] focus:outline-none"
+              className="rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3.5 py-2.5 font-mono-num text-sm font-bold text-[#111827] focus:border-[#C89B3C] focus:outline-none"
               aria-label="Draw Date"
             >
               {(datesInCalYear.length ? datesInCalYear : allDates.slice(0, 120)).map((d) => (
@@ -390,8 +390,8 @@ export const PastResultsPage: React.FC = () => {
       </div>
 
       {/* Region Tabs */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex flex-wrap rounded-full border border-[#E5DFD2] bg-white p-1 shadow-2xs">
+      <div className="mb-5 flex flex-col items-stretch justify-between gap-2.5 sm:flex-row sm:items-center">
+        <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#E5DFD2] bg-white p-1.5 shadow-2xs sm:inline-flex sm:gap-1 sm:rounded-full">
           {[
             { key: 'a' as const, label: t('West Malaysia', '西马'), hasData: hasWest },
             { key: 'b' as const, label: t('East Malaysia', '东马'), hasData: hasEast },
@@ -408,10 +408,10 @@ export const PastResultsPage: React.FC = () => {
                 preferredTabRef.current = tab.key;
                 setActiveTab(tab.key);
               }}
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition sm:text-sm ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-[15px] font-extrabold whitespace-nowrap transition sm:rounded-full sm:py-2 ${
                 activeTab === tab.key
                   ? 'bg-[#0F1218] text-[#E6B958]'
-                  : 'text-[#4B5563] hover:text-[#111827]'
+                  : 'text-[#374151] hover:bg-[#F7F5F0] hover:text-[#111827]'
               }`}
             >
               <span>{tab.label}</span>

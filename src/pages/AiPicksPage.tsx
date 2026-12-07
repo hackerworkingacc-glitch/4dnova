@@ -781,20 +781,20 @@ export const AiPicksPage: React.FC = () => {
         </div>
 
         {/* Single-language Dream Caption (NO truncate / ellipsis) */}
-        <div className="mt-3 min-h-[2.25rem] border-t border-[#F1ECE1] pt-2.5">
+        <div className="mt-3 min-h-[2.5rem] border-t border-[#F1ECE1] pt-2.5">
           {dictLabel ? (
-            <p className="text-xs leading-snug font-semibold break-words text-[#2A241A]">
+            <p className="text-[15px] leading-snug font-bold break-words text-[#2A241A]">
               {dictLabel}
             </p>
           ) : (
-            <p className="text-xs leading-snug text-gray-400">
+            <p className="text-sm leading-snug text-gray-500">
               {t('Click number to inspect 42-year draw history', '点击号码查看 42 年历年开彩纪录')}
             </p>
           )}
         </div>
 
         {/* Real 42-year DB history strip */}
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 rounded-xl bg-[#F9F6EE] px-2.5 py-1.5 text-[11px]">
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 rounded-xl bg-[#F9F6EE] px-3 py-2 text-xs">
           {stat ? (
             <>
               <span className="font-semibold text-[#5C461B]">
@@ -895,10 +895,10 @@ export const AiPicksPage: React.FC = () => {
                   key={opt.code}
                   type="button"
                   onClick={() => setScope(opt.code)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-full px-4 py-2 text-sm font-bold transition ${
                     active
                       ? 'bg-[#C89B3C] text-[#0F1218] shadow-sm'
-                      : 'border border-white/15 bg-white/5 text-gray-200 hover:border-[#C89B3C]/50 hover:bg-white/10'
+                      : 'border border-white/15 bg-white/5 text-gray-100 hover:border-[#C89B3C]/50 hover:bg-white/10'
                   }`}
                 >
                   {isZh ? opt.zh : opt.en}
@@ -1003,10 +1003,10 @@ export const AiPicksPage: React.FC = () => {
                       <Icon className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-[#0F1218] sm:text-sm">
+                      <div className="text-sm font-extrabold text-[#0F1218] sm:text-[15px]">
                         {isZh ? s.zh : s.en}
                       </div>
-                      <div className="mt-0.5 text-[11px] text-gray-500">
+                      <div className="mt-0.5 text-xs text-gray-500">
                         {active
                           ? customPicks
                             ? t('Custom roll', '自定义生成')
@@ -1094,7 +1094,7 @@ export const AiPicksPage: React.FC = () => {
                     'e.g. Dreamt of eating durian with a black cat, or birthday 1995-08-18…',
                     '例如：昨晚梦见吃榴莲看到黑猫，或输入生日 1995-08-18…'
                   )}
-                  className="w-full rounded-2xl border border-[#DDD5C5] bg-[#FAF8F4] py-3 pr-4 pl-10 text-sm text-[#0F1218] placeholder-gray-400 outline-none transition focus:border-[#C89B3C] focus:bg-white focus:ring-2 focus:ring-[#C89B3C]/20"
+                  className="w-full rounded-2xl border border-[#DDD5C5] bg-[#FAF8F4] py-3.5 pr-4 pl-10 text-base text-[#0F1218] placeholder-gray-400 outline-none transition focus:border-[#C89B3C] focus:bg-white focus:ring-2 focus:ring-[#C89B3C]/20"
                 />
               </div>
               <button
@@ -1245,11 +1245,11 @@ export const AiPicksPage: React.FC = () => {
                         >
                           {idx + 1}
                         </span>
-                        <span className="font-mono-num text-base font-black tracking-[0.12em] text-[#0F1218]">
+                        <span className="font-mono-num text-lg font-black tracking-[0.12em] text-[#0F1218]">
                           {item.num}
                         </span>
                         {dLabel && (
-                          <span className="text-xs leading-snug break-words text-gray-600">
+                          <span className="text-sm leading-snug font-medium break-words text-gray-700">
                             {dLabel}
                           </span>
                         )}
@@ -1309,11 +1309,11 @@ export const AiPicksPage: React.FC = () => {
                         >
                           {idx + 1}
                         </span>
-                        <span className="font-mono-num text-base font-black tracking-[0.12em] text-[#0F1218]">
+                        <span className="font-mono-num text-lg font-black tracking-[0.12em] text-[#0F1218]">
                           {item.num}
                         </span>
                         {dLabel && (
-                          <span className="text-xs leading-snug break-words text-gray-600">
+                          <span className="text-sm leading-snug font-medium break-words text-gray-700">
                             {dLabel}
                           </span>
                         )}
