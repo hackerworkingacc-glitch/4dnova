@@ -487,29 +487,57 @@ export const HistoryPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Operator Source Filter Pills */}
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#EFECE4] pt-4">
-          <span className="mr-1 text-xs font-bold text-[#6B7280]">{t('Operators:', '博彩来源:')}</span>
-          {OPERATORS.map((op) => {
-            const active = selectedOps.has(op.code);
-            return (
+        {/* Uniform Symmetrical Operator Selector Grid (3-col mobile / 4-col tablet / 6-col desktop) */}
+        <div className="mt-4 border-t border-[#EFECE4] pt-4">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-extrabold tracking-wider text-[#6B7280] uppercase">
+              {t(`Operators (${selectedOps.size}/${OPERATORS.length})`, `博彩来源（已选 ${selectedOps.size}/${OPERATORS.length}）`)}
+            </span>
+            <div className="flex items-center gap-1.5">
               <button
-                key={op.code}
                 type="button"
-                onClick={() => toggleOp(op.code)}
-                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-bold transition ${
-                  active
-                    ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22] shadow-2xs'
-                    : 'border-[#E5DFD2] bg-[#FAF8F4] text-gray-600 hover:border-gray-300 hover:text-gray-900'
-                }`}
+                onClick={() => setSelectedOps(new Set(['M', 'D', 'T'] as OperatorCode[]))}
+                className="btn-tactile rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-1 text-[11px] font-bold text-[#4A3C22] transition hover:border-[#C89B3C] hover:bg-[#FBF5E6]"
               >
-                <span className={`h-2 w-2 rounded-full ${op.dotColor}`} />
-                <img src={op.logo} alt={op.label} className="h-4 w-4 rounded object-contain" />
-                <span>{op.label}</span>
-                {active && <Check className="h-3.5 w-3.5 text-[#9A7020]" />}
+                {t('West MY', '仅西马')}
               </button>
-            );
-          })}
+              <button
+                type="button"
+                onClick={() => setSelectedOps(new Set(OPERATORS.map((o) => o.code)))}
+                className="btn-tactile rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-1 text-[11px] font-bold text-[#4A3C22] transition hover:border-[#C89B3C] hover:bg-[#FBF5E6]"
+              >
+                {t('Select All', '全选')}
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+            {OPERATORS.map((op) => {
+              const active = selectedOps.has(op.code);
+              return (
+                <button
+                  key={op.code}
+                  type="button"
+                  onClick={() => toggleOp(op.code)}
+                  className={`btn-tactile relative flex flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center transition ${
+                    active
+                      ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22] shadow-2xs'
+                      : 'border-[#E5DFD2] bg-[#FAF8F4] text-gray-600 hover:border-gray-300 hover:text-gray-900'
+                  }`}
+                >
+                  {active && (
+                    <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#C89B3C] text-white">
+                      <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                    </span>
+                  )}
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#EFECE4] bg-white p-0.5 shadow-2xs">
+                    <img src={op.logo} alt={op.label} className="h-full w-full rounded object-contain" />
+                  </span>
+                  <span className="w-full truncate text-xs font-bold leading-tight">{op.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {errorMsg && <p className="mt-3 text-xs font-semibold text-[#C81E1E]">{errorMsg}</p>}

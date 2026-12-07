@@ -192,10 +192,38 @@ export const DictionaryPage: React.FC = () => {
           ))}
         </div>
 
-        {/* Controls: Image Toggle + Source Filters */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#EFECE4] pt-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-xs font-bold text-[#6B7280]">{t('Sources:', '万字图来源:')}</span>
+        {/* Controls: Top Row (Label + Show Illustrations Toggle) + Symmetrical 2x2 / 4x1 Source Grid */}
+        <div className="mt-4 border-t border-[#EFECE4] pt-4">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <span className="text-xs font-extrabold tracking-wider text-[#6B7280] uppercase">
+              {t('Sources', '万字图来源')}
+            </span>
+            <button
+              type="button"
+              onClick={() => setWithImage((v) => !v)}
+              className={`btn-tactile inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
+                withImage
+                  ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
+                  : 'border-[#E5DFD2] bg-[#FAF8F4] text-gray-500'
+              }`}
+            >
+              <ImageIcon className="h-3.5 w-3.5" />
+              <span>{t('Show Illustrations', '显示图解')}</span>
+              <span
+                className={`inline-flex h-4 w-7 items-center rounded-full p-0.5 transition-colors ${
+                  withImage ? 'bg-[#C89B3C]' : 'bg-gray-300'
+                }`}
+              >
+                <span
+                  className={`h-3 w-3 rounded-full bg-white transition-transform ${
+                    withImage ? 'translate-x-3' : 'translate-x-0'
+                  }`}
+                />
+              </span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {SOURCES.map((src) => {
               const active = enabled.has(src.key);
               return (
@@ -203,44 +231,27 @@ export const DictionaryPage: React.FC = () => {
                   key={src.key}
                   type="button"
                   onClick={() => toggleSource(src.key)}
-                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-bold transition ${
+                  className={`btn-tactile flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm font-bold transition ${
                     active
-                      ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
-                      : 'border-[#E5DFD2] bg-[#FAF8F4] text-gray-600 hover:text-gray-900'
+                      ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22] shadow-2xs'
+                      : 'border-[#E5DFD2] bg-[#FAF8F4] text-gray-600 hover:border-gray-300 hover:text-gray-900'
                   }`}
                 >
-                  <span className={`h-2 w-2 rounded-full ${src.dot}`} />
-                  <img src={src.logo} alt={src.name} className="h-4 w-4 rounded object-contain" />
-                  <span>{src.name}</span>
-                  {active && <Check className="h-3.5 w-3.5 text-[#9A7020]" />}
+                  <span className="inline-flex min-w-0 items-center gap-2">
+                    <img src={src.logo} alt={src.name} className="h-5 w-5 shrink-0 rounded object-contain" />
+                    <span className="truncate">{src.name}</span>
+                  </span>
+                  <span
+                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
+                      active ? 'bg-[#C89B3C] text-white' : 'border border-[#D5CEBE] bg-white'
+                    }`}
+                  >
+                    {active && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
+                  </span>
                 </button>
               );
             })}
           </div>
-
-          <button
-            type="button"
-            onClick={() => setWithImage((v) => !v)}
-            className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
-              withImage
-                ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
-                : 'border-[#E5DFD2] bg-[#FAF8F4] text-gray-500'
-            }`}
-          >
-            <ImageIcon className="h-3.5 w-3.5" />
-            <span>{t('Show Illustrations', '显示图解')}</span>
-            <span
-              className={`inline-flex h-4 w-7 items-center rounded-full p-0.5 transition-colors ${
-                withImage ? 'bg-[#C89B3C]' : 'bg-gray-300'
-              }`}
-            >
-              <span
-                className={`h-3 w-3 rounded-full bg-white transition-transform ${
-                  withImage ? 'translate-x-3' : 'translate-x-0'
-                }`}
-              />
-            </span>
-          </button>
         </div>
       </form>
 

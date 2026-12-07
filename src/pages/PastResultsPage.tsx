@@ -94,10 +94,6 @@ export const PastResultsPage: React.FC = () => {
     for (const d of allDates) yrs.add(Number(d.slice(0, 4)));
     return [...yrs].sort((a, b) => b - a);
   }, [allDates]);
-  const datesInCalYear = useMemo(
-    () => allDates.filter((d) => d.startsWith(`${calYear}-`)),
-    [allDates, calYear]
-  );
 
   useEffect(() => {
     fetch('/data/past-index.json?v=2', { cache: 'no-cache' })
@@ -216,26 +212,72 @@ export const PastResultsPage: React.FC = () => {
   const hasSg = Boolean(dayContent?.c || dayContent?.ops?.S);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-6 pb-8 sm:px-6">
-      {/* Header Filter Card */}
-      <div className="mb-6 rounded-2xl border border-[#E5DFD2] bg-white p-5 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-          <div>
-            <div className="text-[11px] font-bold tracking-[0.12em] text-[#9A7020] uppercase">
-              {t('DRAW ARCHIVE', '历史开彩档案')}
-            </div>
-            <h1 className="mt-0.5 text-xl font-extrabold text-[#111827]">
-              {t('Past Draw Results', '过往开彩成绩')}
-            </h1>
-            <p className="mt-1 text-xs text-[#6B7280]">
-              {t(
-                `${allDates.length.toLocaleString()} official draw dates archived across Malaysia (incl. Special Tue), Singapore & Cambodia daily draws.`,
-                `已收录 ${allDates.length.toLocaleString()} 期马来西亚（含特别开彩日）、新加坡及柬埔寨每日开彩记录。`
-              )}
-            </p>
-          </div>
+    <div>
+      {/* Flush Sticky Region Sub-Navbar — locked in the EXACT same top position as HomePage */}
+      <div className="sticky top-16 z-30 border-b border-[#E5DFD2] bg-white/95 shadow-[0_2px_10px_-3px_rgba(15,18,24,0.06)] backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 sm:px-6">
+          <nav
+            aria-label={t('Past Results Regions', '过往开彩地区切换')}
+            className="no-scrollbar flex w-full flex-nowrap items-stretch overflow-x-auto lg:w-auto"
+          >
+            {[
+              { key: 'a' as const, label: t('West Malaysia', '西马'), shortLabel: t('West MY', '西马'), hasData: hasWest },
+              { key: 'b' as const, label: t('East Malaysia', '东马'), shortLabel: t('East MY', '东马'), hasData: hasEast },
+              { key: 'c' as const, label: t('Singapore', '新加坡'), shortLabel: t('Singapore', '新加坡'), hasData: hasSg },
+              {
+                key: 'kh' as const,
+                label: t('Cambodia', '柬埔寨'),
+                shortLabel: t('Cambodia', '柬埔寨'),
+                hasData: hasCambodia
+              }
+            ].map((tab) => {
+              const active = activeTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  onClick={() => {
+                    preferredTabRef.current = tab.key;
+                    setActiveTab(tab.key);
+                  }}
+                  className={`btn-tactile relative inline-flex h-12 flex-1 shrink-0 items-center justify-center gap-1.5 px-2.5 text-[15px] whitespace-nowrap transition-colors duration-200 sm:h-[52px] sm:flex-none sm:px-5 sm:text-[16px] ${
+                    active
+                      ? 'font-extrabold text-[#0F1218]'
+                      : 'font-semibold text-[#4B5563] hover:bg-[#FAF8F4] hover:text-[#111827]'
+                  }`}
+                >
+                  <span className="sm:hidden">{tab.shortLabel}</span>
+                  <span className="hidden sm:inline">{tab.label}</span>
+                  {tab.hasData && !active && <span className="h-1.5 w-1.5 rounded-full bg-[#C89B3C]" />}
+                  {active && (
+                    <span className="absolute inset-x-2 bottom-0 h-[3px] rounded-t-full bg-[#C89B3C]" />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+      <div className="mx-auto max-w-7xl px-4 pt-5 pb-8 sm:px-6">
+        {/* Clean Header Filter Card (ONLY Older | Calendar Picker | Newer — no redundant dropdowns!) */}
+        <div className="mb-5 rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+            <div>
+              <div className="text-[11px] font-bold tracking-[0.12em] text-[#9A7020] uppercase">
+                {t('DRAW ARCHIVE', '历史开彩档案')}
+              </div>
+              <h1 className="mt-0.5 text-xl font-extrabold text-[#111827]">
+                {t('Past Draw Results', '过往开彩成绩')}
+              </h1>
+              <p className="mt-1 text-xs text-[#6B7280]">
+                {t(
+                  `${allDates.length.toLocaleString()} official draw dates archived across Malaysia (incl. Special Tue), Singapore & Cambodia daily draws.`,
+                  `已收录 ${allDates.length.toLocaleString()} 期马来西亚（含特别开彩日）、新加坡及柬埔寨每日开彩记录。`
+                )}
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 sm:justify-end">
             {/* Prev Draw */}
             <button
               disabled={!prevDrawDate}
@@ -348,83 +390,12 @@ export const PastResultsPage: React.FC = () => {
             <button
               disabled={!nextDrawDate}
               onClick={() => nextDrawDate && chooseDate(nextDrawDate)}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm font-bold text-[#374151] transition hover:border-[#C89B3C] disabled:opacity-40"
+              className="btn-tactile inline-flex items-center gap-1 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm font-bold text-[#374151] transition hover:border-[#C89B3C] disabled:opacity-40"
             >
               <span>{t('Newer', '下一期')}</span>
               <ChevronRight className="h-4 w-4" />
             </button>
-
-            {/* Quick Year + Draw Date Dropdown */}
-            <select
-              value={calYear}
-              onChange={(e) => {
-                const yr = Number(e.target.value);
-                setCalYear(yr);
-                const firstInYear = allDates.find((d) => d.startsWith(`${yr}-`));
-                if (firstInYear) chooseDate(firstInYear);
-              }}
-              className="rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3.5 py-2.5 font-mono-num text-sm font-bold text-[#4A3C22] focus:border-[#C89B3C] focus:outline-none"
-              aria-label="Year"
-            >
-              {(availableYears.length ? availableYears : [2026]).map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
-            <select
-              value={selectedDate}
-              onChange={(e) => e.target.value && chooseDate(e.target.value)}
-              className="rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3.5 py-2.5 font-mono-num text-sm font-bold text-[#111827] focus:border-[#C89B3C] focus:outline-none"
-              aria-label="Draw Date"
-            >
-              {(datesInCalYear.length ? datesInCalYear : allDates.slice(0, 120)).map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
           </div>
-        </div>
-      </div>
-
-      {/* Region Tabs: Sleek Single-Row App-Style Underline Bar (100% visible, never 2x2) */}
-      <div className="mb-5 border-b border-[#E5DFD2]">
-        <div className="no-scrollbar -mb-px flex flex-nowrap items-stretch overflow-x-auto">
-          {[
-            { key: 'a' as const, label: t('West Malaysia', '西马'), shortLabel: t('West MY', '西马'), hasData: hasWest },
-            { key: 'b' as const, label: t('East Malaysia', '东马'), shortLabel: t('East MY', '东马'), hasData: hasEast },
-            { key: 'c' as const, label: t('Singapore', '新加坡'), shortLabel: t('Singapore', '新加坡'), hasData: hasSg },
-            {
-              key: 'kh' as const,
-              label: t('Cambodia', '柬埔寨'),
-              shortLabel: t('Cambodia', '柬埔寨'),
-              hasData: hasCambodia
-            }
-          ].map((tab) => {
-            const active = activeTab === tab.key;
-            return (
-              <button
-                key={tab.key}
-                onClick={() => {
-                  preferredTabRef.current = tab.key;
-                  setActiveTab(tab.key);
-                }}
-                className={`btn-tactile relative inline-flex h-12 flex-1 shrink-0 items-center justify-center gap-1.5 px-2.5 text-[15px] whitespace-nowrap transition-colors duration-200 sm:flex-none sm:px-5 sm:text-[16px] ${
-                  active
-                    ? 'font-extrabold text-[#0F1218]'
-                    : 'font-semibold text-[#4B5563] hover:text-[#111827]'
-                }`}
-              >
-                <span className="sm:hidden">{tab.shortLabel}</span>
-                <span className="hidden sm:inline">{tab.label}</span>
-                {tab.hasData && !active && <span className="h-1.5 w-1.5 rounded-full bg-[#C89B3C]" />}
-                {active && (
-                  <span className="absolute inset-x-2 bottom-0 h-[3px] rounded-t-full bg-[#C89B3C]" />
-                )}
-              </button>
-            );
-          })}
         </div>
       </div>
 
@@ -637,6 +608,7 @@ export const PastResultsPage: React.FC = () => {
       )}
         </div>
       )}
+      </div>
     </div>
   );
 };

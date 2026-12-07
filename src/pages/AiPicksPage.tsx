@@ -9,8 +9,6 @@ import {
   RefreshCw,
   Copy,
   Check,
-  Search,
-  Wand2,
   ArrowUpRight,
   BarChart3,
   Clock,
@@ -25,6 +23,7 @@ import type { DictionaryDatabase, DictSourceKey, OperatorCode } from '../types/l
 
 type ScopeCode = 'ALL' | OperatorCode;
 type StrategyId = 'hot' | 'cold' | 'balanced' | 'jackpot';
+type AiSectionTab = 'picks' | 'radar' | 'digits';
 
 interface HotNumberItem {
   num: string;
@@ -73,15 +72,6 @@ interface LiveNumStat {
   lastDate: string;
 }
 
-interface DreamMatchItem {
-  num: string;
-  source: DictSourceKey;
-  en: string;
-  zh: string;
-  matchedTerm: string;
-  score: number;
-}
-
 const SCOPE_OPTIONS: { code: ScopeCode; en: string; zh: string; logo?: string }[] = [
   { code: 'ALL', en: 'All Operators', zh: '全部博彩' },
   { code: 'M', en: 'Magnum', zh: '万能', logo: '/images/logo_magnum.gif' },
@@ -103,28 +93,6 @@ const SOURCE_LABELS: Record<DictSourceKey, { en: string; zh: string; badge: stri
   damacai: { en: 'Damacai', zh: '大马彩', badge: 'bg-[#BFDBFE] text-[#1E3A8A]' },
   tpk: { en: 'Tua Pek Kong', zh: '大伯公', badge: 'bg-[#EEDBA8] text-[#4A3C22]' }
 };
-
-const EN_STOP_WORDS = new Set([
-  'the', 'and', 'for', 'with', 'that', 'this', 'from', 'into', 'over', 'under', 'about',
-  'last', 'night', 'dream', 'dreamt', 'dreamed', 'dreaming', 'saw', 'see', 'seen', 'was',
-  'were', 'had', 'have', 'has', 'are', 'but', 'not', 'you', 'your', 'our', 'their', 'his',
-  'her', 'she', 'him', 'they', 'them', 'very', 'some', 'many', 'one', 'two', 'big', 'small',
-  'eating', 'ate', 'going', 'went', 'got', 'get', 'near', 'next', 'around', 'then', 'when',
-  'while', 'today', 'yesterday', 'morning', 'evening', 'lucky', 'number', 'numbers', 'birthday'
-]);
-
-const ZH_STOP_PHRASES = [
-  '昨天晚上', '昨晚', '今天', '刚才', '梦到了', '梦见了', '梦到', '梦见', '做梦',
-  '看到', '看见', '遇到', '碰到', '出现', '一起', '一只', '一条', '一个', '一群',
-  '很多', '非常', '突然', '然后', '接着', '正在', '里面', '外面', '旁边', '生日',
-  '车牌', '号码', '幸运', '想要', '买字', '给我', '推荐', '一下', '什么', '时候'
-];
-
-const ZH_STOP_CHARS = new Set([
-  '我', '你', '他', '她', '它', '们', '的', '了', '在', '是', '有', '和', '跟', '与',
-  '去', '来', '到', '上', '下', '中', '里', '外', '把', '被', '很', '太', '也', '都',
-  '就', '又', '还', '一', '个', '只', '条', '张', '件', '位', '梦', '见', '看', '吃'
-]);
 
 function pickWeightedDigit(weights: number[]): number {
   const total = weights.reduce((a, b) => a + b, 0);
@@ -278,247 +246,6 @@ function generateLivePicks(opData: OperatorAnalytics, strategy: StrategyId): { p
   return { picks: pairs.flat(), pairs };
 }
 
-function decodeDreamPrompt(
-  query: string,
-  dict: DictionaryDatabase | null
-): { matches: DreamMatchItem[]; extractedNums: string[]; synthesized: string[] } {
-  const raw = query.trim();
-  if (!raw) return { matches: [], extractedNums: [], synthesized: [] };
-
-  // 1. Extract explicit 4D numbers or dates (e.g. 1995-08-18 -> 1995, 0818, 9508)
-  const extractedSet = new Set<string>();
-  const explicit4 = raw.match(/\b\d{4}\b/g) || [];
-  for (const m of explicit4) extractedSet.add(m);
-
-  const dateMatch = raw.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
-  if (dateMatch) {
-    const [, yyyy, mm, dd] = dateMatch;
-    const m2 = mm.padStart(2, '0');
-    const d2 = dd.padStart(2, '0');
-    extractedSet.add(`${m2}${d2}`);
-    extractedSet.add(`${yyyy.slice(2)}${m2}`);
-    extractedSet.add(`${d2}${m2}`);
-  } else {
-    const allDigits = raw.replace(/\D/g, '');
-    if (allDigits.length >= 4 && extractedSet.size === 0) {
-      extractedSet.add(allDigits.slice(0, 4));
-      if (allDigits.length >= 8) extractedSet.add(allDigits.slice(-4));
-    }
-  }
-
-  const matches: DreamMatchItem[] = [];
-  if (dict) {
-    // Prepare English single tokens + 2-word bigrams (e.g. "black cat", "gold coin", "new car")
-    const rawEnWords = raw.toLowerCase().match(/[a-z]{2,}/g) || [];
-    const enBigrams = new Set<string>();
-    for (let i = 0; i < rawEnWords.length - 1; i++) {
-      const w1 = rawEnWords[i];
-      const w2 = rawEnWords[i + 1];
-      if (EN_STOP_WORDS.has(w1) && EN_STOP_WORDS.has(w2)) continue;
-      if (w1.length >= 3 && w2.length >= 3) {
-        const s1 = w1.endsWith('s') && w1.length > 4 ? w1.slice(0, -1) : w1;
-        const s2 = w2.endsWith('s') && w2.length > 4 ? w2.slice(0, -1) : w2;
-        enBigrams.add(`${w1} ${w2}`);
-        enBigrams.add(`${s1} ${s2}`);
-        if (w1 === 'eating' || w1 === 'ate') enBigrams.add(`eat ${s2}`);
-      }
-    }
-
-    const enTokens = rawEnWords.filter((w) => w.length >= 3 && !EN_STOP_WORDS.has(w));
-    const enSet = new Set<string>();
-    for (const w of enTokens) {
-      enSet.add(w);
-      if (w.endsWith('s') && w.length > 4) enSet.add(w.slice(0, -1));
-      if (w.endsWith('ing') && w.length > 5) enSet.add(w.slice(0, -3));
-    }
-
-    // Prepare Chinese phrases (remove common dream filler words)
-    let zhCleaned = raw;
-    for (const phrase of ZH_STOP_PHRASES) {
-      zhCleaned = zhCleaned.split(phrase).join(' ');
-    }
-    const zhChunks = zhCleaned.match(/[\u4e00-\u9fff]+/g) || [];
-    const zhNgrams = new Set<string>();
-    for (const chunk of zhChunks) {
-      const len = chunk.length;
-      for (let size = Math.min(4, len); size >= 2; size--) {
-        for (let i = 0; i <= len - size; i++) {
-          const gram = chunk.slice(i, i + size);
-          if (![...gram].every((ch) => ZH_STOP_CHARS.has(ch))) {
-            zhNgrams.add(gram);
-          }
-        }
-      }
-      if (len === 1 && !ZH_STOP_CHARS.has(chunk)) {
-        zhNgrams.add(chunk);
-      }
-    }
-    // Also keep single meaningful nouns if no 2-char hits later
-    const zhSingleNouns = new Set<string>();
-    for (const chunk of zhChunks) {
-      for (const ch of chunk) {
-        if (!ZH_STOP_CHARS.has(ch)) zhSingleNouns.add(ch);
-      }
-    }
-
-    const sources: DictSourceKey[] = ['magnum', 'sportstoto', 'damacai', 'tpk'];
-    const bestByConcept = new Map<string, DreamMatchItem>();
-
-    const scoreEntry = (src: DictSourceKey, num: string, en: string, zh: string) => {
-      const enLow = (en || '').toLowerCase().trim();
-      const zhClean = (zh || '').trim();
-      let bestScore = 0;
-      let matchedTerm = '';
-
-      // Chinese phrase matching (exact > substring)
-      for (const gram of zhNgrams) {
-        if (!zhClean) continue;
-        if (zhClean === gram) {
-          const sc = 135 + gram.length * 18 + (src === 'magnum' ? 4 : 0);
-          if (sc > bestScore) {
-            bestScore = sc;
-            matchedTerm = gram;
-          }
-        } else if (zhClean.includes(gram)) {
-          const sc = 78 + gram.length * 14 - Math.min(20, zhClean.length * 2);
-          if (sc > bestScore) {
-            bestScore = sc;
-            matchedTerm = gram;
-          }
-        }
-      }
-
-      // English 2-word phrase matching (highest EN priority: e.g. "black cat", "eat durian", "gold coin")
-      for (const bi of enBigrams) {
-        if (!enLow) continue;
-        if (enLow === bi) {
-          const sc = 210 + bi.length * 4;
-          if (sc > bestScore) {
-            bestScore = sc;
-            matchedTerm = bi;
-          }
-        } else if (enLow.includes(bi)) {
-          const sc = 155 + bi.length * 3 - Math.min(20, enLow.length);
-          if (sc > bestScore) {
-            bestScore = sc;
-            matchedTerm = bi;
-          }
-        }
-      }
-
-      // English whole-word matching
-      for (const tok of enSet) {
-        if (!enLow) continue;
-        if (enLow === tok) {
-          const sc = 120 + tok.length * 4;
-          if (sc > bestScore) {
-            bestScore = sc;
-            matchedTerm = tok;
-          }
-        } else if (new RegExp(`\\b${tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(enLow)) {
-          const sc = 78 + tok.length * 3 - Math.min(18, enLow.length);
-          if (sc > bestScore) {
-            bestScore = sc;
-            matchedTerm = tok;
-          }
-        }
-      }
-
-      // Single Chinese char fallback (only if entry itself is 1-2 chars and closely related)
-      if (bestScore === 0 && zhClean && zhClean.length <= 2) {
-        for (const ch of zhSingleNouns) {
-          if (zhClean === ch) {
-            bestScore = 55;
-            matchedTerm = ch;
-            break;
-          } else if (zhClean.includes(ch)) {
-            bestScore = 36;
-            matchedTerm = ch;
-            break;
-          }
-        }
-      }
-
-      if (bestScore > 0) {
-        // Deduplicate by normalized concept label so identical concepts (e.g. "Cat" across 3 operators) don't repeat
-        const conceptKey = zhClean || enLow;
-        const prev = bestByConcept.get(conceptKey);
-        if (!prev || bestScore > prev.score) {
-          bestByConcept.set(conceptKey, {
-            num,
-            source: src,
-            en: en || '',
-            zh: zh || '',
-            matchedTerm,
-            score: bestScore
-          });
-        }
-      }
-    };
-
-    for (const src of sources) {
-      const table = dict[src];
-      if (!table) continue;
-      for (const [num, pair] of Object.entries(table)) {
-        scoreEntry(src, num, pair[0] || '', pair[1] || '');
-      }
-    }
-
-    // Diversify matched terms & unique EN/ZH labels so all 8 cards are distinct and high-signal
-    const sorted = [...bestByConcept.values()].sort((a, b) => b.score - a.score);
-    const termCounts = new Map<string, number>();
-    const numSeen = new Set<string>();
-    const enSeen = new Set<string>();
-    for (const item of sorted) {
-      if (matches.length >= 8) break;
-      if (numSeen.has(item.num)) continue;
-      const enKey = item.en.trim().toLowerCase();
-      if (enKey && enSeen.has(enKey)) continue;
-      const tc = termCounts.get(item.matchedTerm) || 0;
-      if (tc >= 3 && sorted.length > 6) continue;
-      numSeen.add(item.num);
-      if (enKey) enSeen.add(enKey);
-      termCounts.set(item.matchedTerm, tc + 1);
-      matches.push(item);
-    }
-  }
-
-  // Synthesize 3 combined 4D lucky numbers from matches + extracted numbers
-  const synthSet = new Set<string>();
-  for (const n of extractedSet) {
-    if (/^\d{4}$/.test(n)) synthSet.add(n);
-  }
-  for (const m of matches) {
-    if (synthSet.size >= 4) break;
-    if (m.num.length === 4) {
-      synthSet.add(m.num);
-    } else if (m.num.length === 3) {
-      // Pad 3D TPK number with lucky lead digit derived deterministically from prompt
-      let hash = 0;
-      for (let i = 0; i < raw.length; i++) hash = (hash * 31 + raw.charCodeAt(i)) % 1000;
-      synthSet.add(`${hash % 10}${m.num}`);
-    }
-  }
-  // If user typed something abstract with 0 dictionary hits, deterministically hash into 2 inspiration 4D numbers
-  if (synthSet.size === 0) {
-    let h = 2166136261;
-    for (let i = 0; i < raw.length; i++) {
-      h ^= raw.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    const n1 = String(Math.abs(h) % 10000).padStart(4, '0');
-    const n2 = String(Math.abs(Math.imul(h, 2654435761)) % 10000).padStart(4, '0');
-    synthSet.add(n1);
-    synthSet.add(n2 === n1 ? '1688' : n2);
-  }
-
-  return {
-    matches,
-    extractedNums: [...extractedSet],
-    synthesized: [...synthSet].slice(0, 4)
-  };
-}
-
 export const AiPicksPage: React.FC = () => {
   const { isZh, t, toPath } = useLanguage();
 
@@ -526,6 +253,7 @@ export const AiPicksPage: React.FC = () => {
   const [dict, setDict] = useState<DictionaryDatabase | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const [activeSection, setActiveSection] = useState<AiSectionTab>('picks');
   const [scope, setScope] = useState<ScopeCode>('ALL');
   const [strategy, setStrategy] = useState<StrategyId>('hot');
 
@@ -537,10 +265,6 @@ export const AiPicksPage: React.FC = () => {
 
   // Real 42-year history stats cache for currently shown generated picks
   const [numStats, setNumStats] = useState<Record<string, LiveNumStat>>({});
-
-  // Dream / Inspiration decoder state
-  const [dreamInput, setDreamInput] = useState('');
-  const [decodedPrompt, setDecodedPrompt] = useState('');
 
   const rollTimerRef = useRef<number | null>(null);
 
@@ -668,22 +392,6 @@ export const AiPicksPage: React.FC = () => {
       setTimeout(() => setCopied(false), 1800);
     });
   };
-
-  const dreamResult = useMemo(() => decodeDreamPrompt(decodedPrompt, dict), [decodedPrompt, dict]);
-
-  const dreamExamples = isZh
-    ? [
-        '昨晚梦见吃榴莲看到黑猫',
-        '梦见大伯公发财和金鱼',
-        '坐飞机去海边捡到金条',
-        '生日 1995-08-18 买新车'
-      ]
-    : [
-        'Dreamt of eating durian with a black cat',
-        'Golden dragon flying over the sea',
-        'Found gold coins inside an old house',
-        'Birthday 1995-08-18 new car'
-      ];
 
   const strategyMeta: {
     id: StrategyId;
@@ -828,104 +536,154 @@ export const AiPicksPage: React.FC = () => {
     );
   };
 
+  const sectionTabs: { id: AiSectionTab; en: string; zh: string; icon: React.FC<{ className?: string }> }[] = [
+    { id: 'picks', en: 'AI Picks', zh: 'AI 选号', icon: Sparkles },
+    { id: 'radar', en: 'Hot & Cold', zh: '冷热雷达', icon: Flame },
+    { id: 'digits', en: 'Digit Trend', zh: '位次走势', icon: BarChart3 }
+  ];
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
-      {/* Hero Banner */}
-      <section className="relative overflow-hidden rounded-3xl border border-[#C89B3C]/30 bg-gradient-to-br from-[#0F1218] via-[#161B26] to-[#1D1A14] p-6 text-white shadow-xl sm:p-8">
-        <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-[#C89B3C]/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -left-24 h-56 w-56 rounded-full bg-[#E6B958]/10 blur-3xl" />
-
-        <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div className="max-w-2xl">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#C89B3C]/40 bg-[#C89B3C]/15 px-3 py-1 text-xs font-semibold text-[#F0CB75]">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>{t('42-Year Statistical AI Engine', '42 年大数据智能灵感引擎')}</span>
-            </div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
-              {t('4DNova AI Picks & Trend Radar', '4D星耀 AI 推荐与热冷数据雷达')}
-            </h1>
-            <p className="mt-2.5 text-sm leading-relaxed text-gray-300 sm:text-base">
-              {t(
-                'Explore 42 years of real Malaysia, Singapore & Cambodia 4D winning records with hot/overdue analytics, balanced number strategies, and our instant dream-sentence decoder.',
-                '基于 1985–2026 年马新柬 9 大博彩真实开彩数据，结合冷热号遗漏分析、千百十个位热度模型与一句话梦境解字，为您提供数据化选号灵感。'
-              )}
-            </p>
-          </div>
-
-          {analytics && (
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-              <div className="rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 backdrop-blur-xs">
-                <div className="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">
-                  {t('Archive Span', '数据跨度')}
-                </div>
-                <div className="font-mono-num mt-0.5 text-sm font-bold text-[#F0CB75] sm:text-base">
-                  {analytics.earliestDate.slice(0, 4)}–{analytics.latestDate.slice(0, 4)}
-                </div>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 backdrop-blur-xs">
-                <div className="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">
-                  {t('Total Draws', '开彩总期数')}
-                </div>
-                <div className="font-mono-num mt-0.5 text-sm font-bold text-white sm:text-base">
-                  {analytics.totalDraws.toLocaleString()}
-                </div>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 backdrop-blur-xs">
-                <div className="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">
-                  {t('Winning Records', '中奖记录数')}
-                </div>
-                <div className="font-mono-num mt-0.5 text-sm font-bold text-white sm:text-base">
-                  {analytics.totalRecords.toLocaleString()}
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Operator Scope Selector Pills */}
-        <div className="relative mt-6 border-t border-white/10 pt-5">
-          <div className="mb-2 text-[11px] font-bold tracking-wider text-gray-400 uppercase">
-            {t('Select Operator Scope', '选择分析博彩公司')}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {SCOPE_OPTIONS.map((opt) => {
-              const active = scope === opt.code;
+    <div>
+      {/* Flush Sticky 3-Tab Sub-Navbar (matching LiveResults & PastResults app-grade UX) */}
+      <div className="sticky top-16 z-30 border-b border-[#E5DFD2] bg-white/95 shadow-[0_2px_10px_-3px_rgba(15,18,24,0.06)] backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center sm:px-6">
+          <nav
+            aria-label={t('AI Analytics Sections', 'AI 数据模块切换')}
+            className="no-scrollbar flex w-full flex-nowrap items-stretch overflow-x-auto lg:w-auto"
+          >
+            {sectionTabs.map((tab) => {
+              const TabIcon = tab.icon;
+              const active = activeSection === tab.id;
               return (
                 <button
-                  key={opt.code}
+                  key={tab.id}
                   type="button"
-                  onClick={() => setScope(opt.code)}
-                  className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-bold transition ${
+                  onClick={() => setActiveSection(tab.id)}
+                  className={`btn-tactile relative flex h-12 flex-1 shrink-0 items-center justify-center gap-1.5 px-3 text-[15px] whitespace-nowrap transition-colors duration-200 sm:h-[52px] sm:flex-none sm:px-6 sm:text-[16px] ${
                     active
-                      ? 'bg-[#C89B3C] text-[#0F1218] shadow-sm'
-                      : 'border border-white/15 bg-white/8 text-gray-100 hover:border-[#C89B3C]/60 hover:bg-white/15'
+                      ? 'font-extrabold text-[#0F1218]'
+                      : 'font-semibold text-[#4B5563] hover:bg-[#FAF8F4] hover:text-[#111827]'
                   }`}
                 >
-                  {opt.logo ? (
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-0.5 shadow-2xs">
-                      <img src={opt.logo} alt={opt.en} className="h-full w-full object-contain" />
-                    </span>
-                  ) : (
-                    <Sparkles className="h-4 w-4 shrink-0" />
+                  <TabIcon className={`h-4 w-4 ${active ? 'text-[#C89B3C]' : 'text-gray-400'}`} />
+                  <span>{isZh ? tab.zh : tab.en}</span>
+                  {active && (
+                    <span className="absolute inset-x-3 bottom-0 h-[3px] rounded-t-full bg-[#C89B3C]" />
                   )}
-                  <span>{isZh ? opt.zh : opt.en}</span>
                 </button>
               );
             })}
-          </div>
+          </nav>
         </div>
-      </section>
+      </div>
+
+      <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:py-6">
+        {/* Compact Hero + Perfectly Aligned 3-Column Stats + Uniform 12-Tile Operator Scope Grid */}
+        <section className="relative overflow-hidden rounded-3xl border border-[#C89B3C]/30 bg-gradient-to-br from-[#0F1218] via-[#161B26] to-[#1D1A14] p-5 text-white shadow-xl sm:p-7">
+          <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-[#C89B3C]/15 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-24 h-56 w-56 rounded-full bg-[#E6B958]/10 blur-3xl" />
+
+          <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+            <div className="max-w-2xl">
+              <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-[#C89B3C]/40 bg-[#C89B3C]/15 px-3 py-1 text-xs font-semibold text-[#F0CB75]">
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>{t('42-Year Statistical AI Engine', '42 年大数据智能选号引擎')}</span>
+              </div>
+              <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                {t('4DNova AI Picks & Trend Radar', '4D星耀 AI 推荐与冷热数据雷达')}
+              </h1>
+              <p className="mt-2 text-sm leading-relaxed text-gray-300">
+                {t(
+                  '42 years of real Malaysia, Singapore & Cambodia 4D winning archives powering hot/overdue radar, balanced matrix strategies, and positional digit momentum.',
+                  '基于 1985–2026 年马新柬 11 家博彩公司真实历史数据，提供冷热遗漏雷达、奇偶大小均衡选号与千百十个位热度模型。'
+                )}
+              </p>
+            </div>
+
+            {/* Unified, Pixel-Aligned Single-Line 3-Column Metric Bar */}
+            {analytics && (
+              <div className="grid shrink-0 grid-cols-3 divide-x divide-white/10 overflow-hidden rounded-2xl border border-white/12 bg-white/[0.05] backdrop-blur-xs">
+                <div className="px-3 py-3 text-center sm:px-5">
+                  <div className="text-[11px] font-semibold tracking-wider whitespace-nowrap text-gray-400 uppercase">
+                    {t('Span', '数据年份')}
+                  </div>
+                  <div className="font-mono-num mt-1 text-[14px] font-extrabold whitespace-nowrap text-[#F0CB75] sm:text-lg">
+                    {analytics.earliestDate.slice(0, 4)}–{analytics.latestDate.slice(0, 4)}
+                  </div>
+                </div>
+                <div className="px-3 py-3 text-center sm:px-5">
+                  <div className="text-[11px] font-semibold tracking-wider whitespace-nowrap text-gray-400 uppercase">
+                    {t('Draws', '总期数')}
+                  </div>
+                  <div className="font-mono-num mt-1 text-[14px] font-extrabold whitespace-nowrap text-white sm:text-lg">
+                    {analytics.totalDraws.toLocaleString()}
+                  </div>
+                </div>
+                <div className="px-3 py-3 text-center sm:px-5">
+                  <div className="text-[11px] font-semibold tracking-wider whitespace-nowrap text-gray-400 uppercase">
+                    {t('Records', '中奖记录')}
+                  </div>
+                  <div className="font-mono-num mt-1 text-[14px] font-extrabold whitespace-nowrap text-white sm:text-lg">
+                    {analytics.totalRecords.toLocaleString()}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Symmetrical 12-Tile Operator Scope Grid (3x4 Mobile / 4x3 Tablet / 6x2 Desktop) */}
+          <div className="relative mt-5 border-t border-white/10 pt-4">
+            <div className="mb-2.5 text-[11px] font-bold tracking-wider text-gray-400 uppercase">
+              {t('Select Operator Scope', '选择分析博彩公司')}
+            </div>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+              {SCOPE_OPTIONS.map((opt) => {
+                const active = scope === opt.code;
+                return (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    onClick={() => setScope(opt.code)}
+                    className={`btn-tactile flex flex-col items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-center transition ${
+                      active
+                        ? 'bg-[#C89B3C] text-[#0F1218] shadow-md ring-2 ring-[#F0CB75]/70'
+                        : 'border border-white/12 bg-white/[0.06] text-gray-100 hover:border-[#C89B3C]/60 hover:bg-white/[0.12]'
+                    }`}
+                  >
+                    {opt.logo ? (
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-2xs">
+                        <img src={opt.logo} alt={opt.en} className="h-full w-full object-contain" />
+                      </span>
+                    ) : (
+                      <span
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                          active ? 'bg-[#0F1218]/15 text-[#0F1218]' : 'bg-[#C89B3C]/20 text-[#F0CB75]'
+                        }`}
+                      >
+                        <Sparkles className="h-4 w-4" />
+                      </span>
+                    )}
+                    <span className="w-full truncate text-xs font-bold leading-tight">
+                      {isZh ? opt.zh : opt.en}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
 
       {loading || !opData ? (
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="h-48 animate-pulse rounded-2xl border border-[#E5DFD2] bg-white/80" />
           ))}
         </div>
       ) : (
-        <>
-          {/* SECTION 1: AI Strategy Lucky Pick Generator */}
-          <section className="mt-8">
+        <div key={activeSection} className="animate-tab-enter">
+          {/* TAB 1: AI Strategy Lucky Pick Generator */}
+          {activeSection === 'picks' && (
+          <section className="mt-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
                 <h2 className="flex items-center gap-2 text-xl font-extrabold text-[#0F1218] sm:text-2xl">
@@ -1068,154 +826,11 @@ export const AiPicksPage: React.FC = () => {
               )}
             </div>
           </section>
+          )}
 
-          {/* SECTION 2: One-Sentence Dream & Inspiration Decoder */}
-          <section className="mt-10 rounded-3xl border border-[#E5DFD2] bg-white p-5 shadow-xs sm:p-7">
-            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-              <div>
-                <h2 className="flex items-center gap-2 text-xl font-extrabold text-[#0F1218]">
-                  <Wand2 className="h-5 w-5 text-[#C89B3C]" />
-                  <span>{t('One-Sentence Dream & Inspiration Decoder', '一句话梦境 / 灵感解字')}</span>
-                </h2>
-                <p className="mt-1 text-xs text-gray-600 sm:text-sm">
-                  {t(
-                    'Type your dream, scene, or lucky date — instantly matches all 31,000 Malaysian 4D & Tua Pek Kong dictionary entries with hand-painted illustrations.',
-                    '输入您的梦境、生活灵感或幸运生日，即时智能匹配 31,000 条万能/多多/大马彩与大伯公万字图及南洋手绘插画。'
-                  )}
-                </p>
-              </div>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setDecodedPrompt(dreamInput.trim());
-              }}
-              className="mt-4 flex flex-col gap-2.5 sm:flex-row"
-            >
-              <div className="relative flex-1">
-                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                <input
-                  type="text"
-                  value={dreamInput}
-                  onChange={(e) => setDreamInput(e.target.value)}
-                  placeholder={t(
-                    'e.g. Dreamt of eating durian with a black cat, or birthday 1995-08-18…',
-                    '例如：昨晚梦见吃榴莲看到黑猫，或输入生日 1995-08-18…'
-                  )}
-                  className="w-full rounded-2xl border border-[#DDD5C5] bg-[#FAF8F4] py-3.5 pr-4 pl-10 text-base text-[#0F1218] placeholder-gray-400 outline-none transition focus:border-[#C89B3C] focus:bg-white focus:ring-2 focus:ring-[#C89B3C]/20"
-                />
-              </div>
-              <button
-                type="submit"
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#C89B3C] px-6 py-3 text-sm font-bold text-[#0F1218] shadow-xs transition hover:bg-[#D9AB4B]"
-              >
-                <Sparkles className="h-4 w-4" />
-                <span>{t('Decode Inspiration', '立即解字选号')}</span>
-              </button>
-            </form>
-
-            {/* Quick Example Chips */}
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-semibold text-gray-500">
-                {t('Try:', '试试看：')}
-              </span>
-              {dreamExamples.map((ex) => (
-                <button
-                  key={ex}
-                  type="button"
-                  onClick={() => {
-                    setDreamInput(ex);
-                    setDecodedPrompt(ex);
-                  }}
-                  className="rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-3 py-1 text-xs font-medium text-[#4A3C22] transition hover:border-[#C89B3C] hover:bg-[#FBF5E6]"
-                >
-                  {ex}
-                </button>
-              ))}
-            </div>
-
-            {/* Decoded Output */}
-            {decodedPrompt && (
-              <div className="mt-6 border-t border-[#EFEAE0] pt-5">
-                {/* Synthesized Combined Lucky Numbers */}
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C89B3C]/35 bg-[#FBF6E9] px-4 py-3">
-                  <div>
-                    <div className="text-[11px] font-bold tracking-wider text-[#9A7020] uppercase">
-                      {t('Combined Inspiration Numbers', '梦境融合灵感号')}
-                    </div>
-                    <div className="mt-0.5 text-xs text-gray-600">
-                      {dreamResult.matches.length > 0
-                        ? t(
-                            `Matched ${dreamResult.matches.length} dictionary symbol(s) from "${decodedPrompt}"`,
-                            `从「${decodedPrompt}」解析出 ${dreamResult.matches.length} 个万字图意象`
-                          )
-                        : t(
-                            `No direct symbol match — generated lucky inspiration hash for "${decodedPrompt}"`,
-                            `未直接命中词条，已根据「${decodedPrompt}」生成专属灵感号`
-                          )}
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {dreamResult.synthesized.map((n) => (
-                      <Link
-                        key={n}
-                        to={toPath(`/4d-history/${n}`)}
-                        className="font-mono-num inline-flex items-center gap-1 rounded-xl bg-[#0F1218] px-3.5 py-1.5 text-base font-extrabold tracking-[0.12em] text-[#F0CB75] transition hover:bg-[#232A3B]"
-                      >
-                        <span>{n}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 opacity-80" />
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Matched Dream Illustration Cards */}
-                {dreamResult.matches.length > 0 && (
-                  <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {dreamResult.matches.map((m) => {
-                      const label = formatSingleLangLabel(m.en, m.zh, isZh);
-                      const target4d = m.num.length === 4 ? m.num : `0${m.num}`;
-                      return (
-                        <Link
-                          key={`${m.source}-${m.num}-${m.zh}`}
-                          to={toPath(`/4d-history/${target4d}`)}
-                          className="group flex flex-col items-center rounded-2xl border border-[#E5DFD2] bg-[#FCFBF8] p-3 text-center transition hover:border-[#C89B3C] hover:bg-white hover:shadow-sm"
-                        >
-                          <div className="mb-2 flex w-full items-center justify-between gap-1">
-                            <span
-                              className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${SOURCE_LABELS[m.source].badge}`}
-                            >
-                              {isZh ? SOURCE_LABELS[m.source].zh : SOURCE_LABELS[m.source].en}
-                            </span>
-                            <span className="font-mono-num rounded-md bg-[#0F1218] px-2 py-0.5 text-xs font-extrabold tracking-wider text-white">
-                              {m.num}
-                            </span>
-                          </div>
-                          <DreamIllustration
-                            en={m.en}
-                            zh={m.zh}
-                            num={m.num}
-                            source={m.source}
-                            compact
-                          />
-                          <div className="mt-2.5 text-xs leading-snug font-bold break-words text-[#0F1218] group-hover:text-[#9A7020]">
-                            {label}
-                          </div>
-                          <div className="mt-1 rounded-full bg-[#F3EAD3] px-2 py-0.5 text-[10px] font-semibold text-[#6F4E12]">
-                            {t(`Key: ${m.matchedTerm}`, `关键词：${m.matchedTerm}`)}
-                          </div>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            )}
-          </section>
-
-          {/* SECTION 3: 42-Year Data Analytics Radar (Hot & Overdue + Digit Position Heatmap) */}
-          <section className="mt-10 grid gap-6 lg:grid-cols-2">
+          {/* TAB 2: 42-Year Hot & Overdue Cold 4D Radar */}
+          {activeSection === 'radar' && (
+          <section className="mt-6 grid gap-6 lg:grid-cols-2">
             {/* Hot Numbers Leaderboard */}
             <div className="rounded-3xl border border-[#E5DFD2] bg-white p-5 shadow-xs sm:p-6">
               <div className="mb-4 flex items-center justify-between">
@@ -1344,9 +959,11 @@ export const AiPicksPage: React.FC = () => {
               </div>
             </div>
           </section>
+          )}
 
-          {/* SECTION 4: 0-9 Positional Digit Heatbars */}
-          <section className="mt-8 rounded-3xl border border-[#E5DFD2] bg-white p-5 shadow-xs sm:p-6">
+          {/* TAB 3: 0-9 Positional Digit Heatbars */}
+          {activeSection === 'digits' && (
+          <section className="mt-6 rounded-3xl border border-[#E5DFD2] bg-white p-5 shadow-xs sm:p-6">
             <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
               <div>
                 <h3 className="flex items-center gap-2 text-lg font-extrabold text-[#0F1218]">
@@ -1415,8 +1032,9 @@ export const AiPicksPage: React.FC = () => {
               })}
             </div>
           </section>
+          )}
 
-          {/* SECTION 5: Honest Statistical & Responsible-Play Disclaimer */}
+          {/* Honest Statistical & Responsible-Play Disclaimer */}
           <section className="mt-8 rounded-2xl border border-[#E5DFD2] bg-[#FBF7EE] p-4 sm:p-5">
             <div className="flex items-start gap-3">
               <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#9A7020]" />
@@ -1425,14 +1043,15 @@ export const AiPicksPage: React.FC = () => {
                   {t('Statistical Entertainment Notice: ', '理性参考声明：')}
                 </span>
                 {t(
-                  'Every official 4D draw is an independent random event — no AI or mathematical model can predict or guarantee future winning numbers. All hot/overdue statistics, positional digit charts, and dream-dictionary picks on this page are compiled from 1985–2026 historical archives for data exploration and entertainment inspiration only. Please play responsibly.',
-                  '每一期官方 4D 万字开彩均为独立随机事件，任何 AI 或数学模型都无法准确预测或保证中奖。本页所有冷热号统计、位次热度图及梦境解字灵感均基于 1985–2026 年历年公开开彩数据整理，仅供数据分析与娱乐选号参考，请量力而行、理性投注。'
+                  'Every official 4D draw is an independent random event — no AI or mathematical model can predict or guarantee future winning numbers. All hot/overdue statistics and positional digit charts on this page are compiled from 1985–2026 historical archives for data exploration and entertainment inspiration only. Please play responsibly.',
+                  '每一期官方 4D 万字开彩均为独立随机事件，任何 AI 或数学模型都无法准确预测或保证中奖。本页所有冷热号统计与千百十个位热度图均基于 1985–2026 年历年公开开彩数据整理，仅供数据分析与娱乐选号参考，请量力而行、理性投注。'
                 )}
               </div>
             </div>
           </section>
-        </>
+        </div>
       )}
+      </div>
     </div>
   );
 };
