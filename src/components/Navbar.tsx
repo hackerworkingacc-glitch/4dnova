@@ -40,6 +40,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
     setMobileOpen(false);
   }, [location.pathname]);
 
+  const handleNavClick = () => {
+    setMobileOpen(false);
+    setMoreOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const cleanPath = location.pathname.replace(/^\/zh-cn/, '') || '/';
   const isResultsActive =
     cleanPath === '/' ||
@@ -97,7 +103,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
     <header className="sticky top-0 z-40 border-b border-[#C89B3C]/25 bg-[#0F1218]/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         {/* Left: 4DNova Brand Logo */}
-        <Link to={toPath('/')} className="shrink-0">
+        <Link to={toPath('/')} onClick={handleNavClick} className="shrink-0">
           <BrandLogo showZhSub={isZh} />
         </Link>
 
@@ -109,6 +115,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
               <Link
                 key={item.path}
                 to={toPath(item.path)}
+                onClick={handleNavClick}
                 className={`relative flex items-center gap-2 rounded-lg px-3.5 py-2 text-[15px] font-bold transition-colors ${
                   item.active
                     ? 'text-[#E6B958]'
@@ -145,6 +152,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
                   <Link
                     key={g.path}
                     to={toPath(g.path)}
+                    onClick={handleNavClick}
                     className="block rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-[#FBF5E6] hover:text-[#4A3C22]"
                   >
                     {g.label}
@@ -158,6 +166,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
                   <Link
                     key={p.path}
                     to={toPath(p.path)}
+                    onClick={handleNavClick}
                     className="block rounded-lg px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-[#FBF5E6] hover:text-[#4A3C22]"
                   >
                     {p.label}
@@ -220,6 +229,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
                 <Link
                   key={item.path}
                   to={toPath(item.path)}
+                  onClick={handleNavClick}
                   className={`flex items-center gap-3 rounded-xl px-4 py-3 text-base font-bold ${
                     item.active ? 'bg-[#C89B3C]/15 text-[#E6B958]' : 'text-gray-100 hover:bg-white/5'
                   }`}
@@ -250,6 +260,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
                 <Link
                   key={link.path}
                   to={toPath(link.path)}
+                  onClick={handleNavClick}
                   className="rounded-lg px-3 py-2 text-sm font-medium text-gray-200 hover:bg-white/5 hover:text-white"
                 >
                   {link.label}

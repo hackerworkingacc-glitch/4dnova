@@ -1,8 +1,9 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { Search, Check, Image as ImageIcon, Sparkles } from 'lucide-react';
+import { Search, Image as ImageIcon, Sparkles } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { DreamIllustration } from '../components/DreamIllustration';
+import { MultiSelectLogoDropdown } from '../components/MultiSelectLogoDropdown';
 import { ShareMenuButton } from '../components/ShareBar';
 import type { DictionaryDatabase, DictSourceKey } from '../types/lottery';
 
@@ -17,7 +18,7 @@ interface SourceMeta {
 
 const SOURCES: SourceMeta[] = [
   { key: 'magnum', name: 'Magnum', titleEn: "Magnum's Dictionary", titleZh: '万能万字图', dot: 'bg-[#FACC15]', logo: '/images/logo_magnum.gif' },
-  { key: 'sportstoto', name: 'Toto', titleEn: "Toto's Dictionary", titleZh: '多多万字图', dot: 'bg-[#B91C1C]', logo: '/images/logo_toto.gif' },
+  { key: 'sportstoto', name: 'SportsToto', titleEn: "Toto's Dictionary", titleZh: '多多万字图', dot: 'bg-[#B91C1C]', logo: '/images/logo_toto.gif' },
   { key: 'damacai', name: 'Damacai', titleEn: "Damacai's Dictionary", titleZh: '大马彩万字图', dot: 'bg-[#14247B]', logo: '/images/logo_damacai.gif' },
   { key: 'tpk', name: '大伯公 3D', titleEn: '大伯公 3D', titleZh: '大伯公 3D', dot: 'bg-[#C89B3C]', logo: '/images/tpk.jpg' }
 ];
@@ -36,7 +37,7 @@ const QUICK_CHIPS = [
 export const DictionaryPage: React.FC = () => {
   const { isZh, t, toPath } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialQ = searchParams.get('q') || searchParams.get('num4d') || '';
+  const initialQ = searchParams.get('q') || searchParams.get('num4d') || '8888';
 
   const [input, setInput] = useState(initialQ);
   const [query, setQuery] = useState(initialQ);
@@ -48,7 +49,7 @@ export const DictionaryPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/data/dictionary.json?v=5', { cache: 'no-cache' })
+    fetch('/data/dictionary.json?v=6', { cache: 'no-cache' })
       .then((r) => r.json())
       .then((d: DictionaryDatabase) => setDictData(d))
       .catch(() => {})
@@ -56,8 +57,8 @@ export const DictionaryPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const q = searchParams.get('q') || searchParams.get('num4d') || '';
-    if (q && q !== query) {
+    const q = searchParams.get('q') || searchParams.get('num4d') || '8888';
+    if (q !== query) {
       setInput(q);
       setQuery(q);
     }
@@ -192,11 +193,11 @@ export const DictionaryPage: React.FC = () => {
           ))}
         </div>
 
-        {/* Controls: Top Row (Label + Show Illustrations Toggle) + Symmetrical 2x2 / 4x1 Source Grid */}
+        {/* Controls: Top Row (Label + Show Illustrations Toggle) + Compact Multi-Select Logo Dropdown */}
         <div className="mt-4 border-t border-[#EFECE4] pt-4">
-          <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="mb-2.5 flex items-center justify-between gap-3">
             <span className="text-xs font-extrabold tracking-wider text-[#6B7280] uppercase">
-              {t('Sources', '万字图来源')}
+              {t(`Sources (${enabled.size}/${SOURCES.length})`, `万字图来源（已选 ${enabled.size}/${SOURCES.length}）`)}
             </span>
             <button
               type="button"
@@ -223,35 +224,25 @@ export const DictionaryPage: React.FC = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {SOURCES.map((src) => {
-              const active = enabled.has(src.key);
-              return (
-                <button
-                  key={src.key}
-                  type="button"
-                  onClick={() => toggleSource(src.key)}
-                  className={`btn-tactile flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm font-bold transition ${
-                    active
-                      ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22] shadow-2xs'
-                      : 'border-[#E5DFD2] bg-[#FAF8F4] text-gray-600 hover:border-gray-300 hover:text-gray-900'
-                  }`}
-                >
-                  <span className="inline-flex min-w-0 items-center gap-2">
-                    <img src={src.logo} alt={src.name} className="h-5 w-5 shrink-0 rounded object-contain" />
-                    <span className="truncate">{src.name}</span>
-                  </span>
-                  <span
-                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-                      active ? 'bg-[#C89B3C] text-white' : 'border border-[#D5CEBE] bg-white'
-                    }`}
-                  >
-                    {active && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          <MultiSelectLogoDropdown
+            options={SOURCES.map((s) => ({
+              id: s.key,
+              label: isZh ? s.titleZh : s.name,
+              logo: s.logo
+            }))}
+            selected={enabled}
+            onToggle={toggleSource}
+            onClearAll={() => setEnabled(new Set())}
+            quickActions={[
+              {
+                label: t('Select All', '全选'),
+                onClick: () => setEnabled(new Set<DictSourceKey>(['magnum', 'sportstoto', 'damacai', 'tpk']))
+              }
+            ]}
+            placeholder={t('Select dictionary sources...', '请选择万字图来源...')}
+            clearLabel={t('Clear all sources', '清空来源')}
+            ariaLabel={t('Dictionary Sources', '万字图来源选择')}
+          />
         </div>
       </form>
 

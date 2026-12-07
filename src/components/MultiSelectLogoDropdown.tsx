@@ -1,0 +1,217 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { Check, ChevronDown, X, XCircle } from 'lucide-react';
+
+export interface LogoSelectOption<T extends string = string> {
+  id: T;
+  label: string;
+  logo: string;
+}
+
+export interface QuickAction {
+  label: string;
+  onClick: () => void;
+}
+
+interface MultiSelectLogoDropdownProps<T extends string = string> {
+  options: LogoSelectOption<T>[];
+  selected: Set<T>;
+  onToggle: (id: T) => void;
+  onClearAll?: () => void;
+  quickActions?: QuickAction[];
+  placeholder: string;
+  clearLabel?: string;
+  ariaLabel?: string;
+}
+
+export function MultiSelectLogoDropdown<T extends string = string>({
+  options,
+  selected,
+  onToggle,
+  onClearAll,
+  quickActions,
+  placeholder,
+  clearLabel = 'Clear all',
+  ariaLabel
+}: MultiSelectLogoDropdownProps<T>) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onOutside = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const selectedOptions = options.filter((o) => selected.has(o.id));
+
+  return (
+    <div ref={rootRef} className="relative">
+      {/* Compact Multi-Select Trigger Box (Logo-only chips + × remove button) */}
+      <div
+        role="combobox"
+        tabIndex={0}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-label={ariaLabel}
+        onClick={() => setOpen((v) => !v)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setOpen((v) => !v);
+          }
+        }}
+        className={`flex min-h-[50px] w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-2.5 py-2 transition ${
+          open
+            ? 'border-[#C89B3C] bg-white ring-2 ring-[#C89B3C]/20'
+            : 'border-[#E5DFD2] bg-[#FAF8F4] hover:border-[#C89B3C]/70 hover:bg-white'
+        }`}
+      >
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+          {selectedOptions.length === 0 ? (
+            <span className="px-1.5 text-sm font-medium text-gray-400">{placeholder}</span>
+          ) : (
+            selectedOptions.map((opt) => (
+              <span
+                key={opt.id}
+                title={opt.label}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E5DFD2] bg-white py-1 pr-1 pl-1.5 shadow-2xs transition hover:border-[#C89B3C]/70"
+              >
+                <img
+                  src={opt.logo}
+                  alt={opt.label}
+                  className="h-6 w-6 shrink-0 rounded object-contain"
+                />
+                <button
+                  type="button"
+                  aria-label={`Remove ${opt.label}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggle(opt.id);
+                  }}
+                  className="flex h-5 w-5 items-center justify-center rounded-md text-gray-400 transition hover:bg-[#F3EFE6] hover:text-[#111827]"
+                >
+                  <X className="h-3.5 w-3.5" strokeWidth={2.5} />
+                </button>
+              </span>
+            ))
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1 pl-1">
+          {onClearAll && selectedOptions.length > 0 && (
+            <button
+              type="button"
+              title={clearLabel}
+              aria-label={clearLabel}
+              onClick={(e) => {
+                e.stopPropagation();
+                onClearAll();
+              }}
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 transition hover:bg-[#F3EFE6] hover:text-[#111827]"
+            >
+              <XCircle className="h-4 w-4" />
+            </button>
+          )}
+          <span
+            className={`flex h-7 w-7 items-center justify-center rounded-lg text-gray-500 transition ${
+              open ? 'bg-[#FBF5E6] text-[#9A7020]' : ''
+            }`}
+          >
+            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+          </span>
+        </div>
+      </div>
+
+      {/* Dropdown List Panel */}
+      {open && (
+        <div
+          role="listbox"
+          aria-multiselectable="true"
+          className="absolute right-0 left-0 z-40 mt-2 overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-2xl"
+        >
+          {quickActions && quickActions.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE4] bg-[#FAF8F4] px-3.5 py-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {quickActions.map((act) => (
+                  <button
+                    key={act.label}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      act.onClick();
+                    }}
+                    className="btn-tactile rounded-full border border-[#E5DFD2] bg-white px-3 py-1 text-xs font-bold text-[#4A3C22] transition hover:border-[#C89B3C] hover:bg-[#FBF5E6]"
+                  >
+                    {act.label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="rounded-lg px-2 py-1 text-xs font-bold text-[#9A7020] hover:bg-[#FBF5E6]"
+              >
+                ✓
+              </button>
+            </div>
+          )}
+
+          <div className="max-h-[340px] divide-y divide-[#F5F2EB] overflow-y-auto p-1.5">
+            {options.map((opt) => {
+              const isSelected = selected.has(opt.id);
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onClick={() => onToggle(opt.id)}
+                  className={`flex min-h-[50px] w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left transition ${
+                    isSelected
+                      ? 'bg-[#FBF5E6] text-[#111827]'
+                      : 'text-[#374151] hover:bg-[#FAF8F4] hover:text-[#111827]'
+                  }`}
+                >
+                  {/* Leftmost Checkmark Slot */}
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center">
+                    {isSelected && <Check className="h-4.5 w-4.5 text-[#C89B3C]" strokeWidth={3} />}
+                  </span>
+
+                  {/* Larger Crisp Official Logo */}
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E5DFD2] bg-white p-0.5 shadow-2xs">
+                    <img
+                      src={opt.logo}
+                      alt={opt.label}
+                      className="h-full w-full rounded object-contain"
+                    />
+                  </span>
+
+                  {/* Larger Single-Line Operator / Source Name */}
+                  <span
+                    className={`min-w-0 flex-1 text-[16px] whitespace-nowrap ${
+                      isSelected ? 'font-extrabold text-[#111827]' : 'font-semibold text-[#374151]'
+                    }`}
+                  >
+                    {opt.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

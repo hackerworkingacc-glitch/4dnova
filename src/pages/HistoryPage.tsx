@@ -1,8 +1,9 @@
 import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Search, Check, BookOpen, ArrowRight, Target, Shuffle, ShieldCheck, Database, Loader2 } from 'lucide-react';
+import { Search, BookOpen, ArrowRight, Target, Shuffle, ShieldCheck, Database, Loader2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { DreamIllustration } from '../components/DreamIllustration';
+import { MultiSelectLogoDropdown } from '../components/MultiSelectLogoDropdown';
 import { ShareMenuButton } from '../components/ShareBar';
 import type { OperatorCode, DictionaryDatabase, DictSourceKey } from '../types/lottery';
 import {
@@ -16,23 +17,24 @@ import {
 interface OperatorMeta {
   code: OperatorCode;
   label: string;
+  labelZh: string;
   dotColor: string;
   logo: string;
   defaultChecked: boolean;
 }
 
 const OPERATORS: OperatorMeta[] = [
-  { code: 'M', label: 'Magnum', dotColor: 'bg-[#FACC15]', logo: '/images/logo_magnum.gif', defaultChecked: true },
-  { code: 'D', label: 'Damacai', dotColor: 'bg-[#14247B]', logo: '/images/logo_damacai.gif', defaultChecked: true },
-  { code: 'T', label: 'SportsToto', dotColor: 'bg-[#B91C1C]', logo: '/images/logo_toto.gif', defaultChecked: true },
-  { code: 'G', label: 'Grand Dragon', dotColor: 'bg-[#DC2626]', logo: '/images/logo_gdlotto.jpg', defaultChecked: false },
-  { code: 'N', label: 'Nine Lotto', dotColor: 'bg-[#B43B0F]', logo: '/images/logo_9lotto.jpg', defaultChecked: false },
-  { code: 'P', label: 'Perdana 4D', dotColor: 'bg-[#1D4ED8]', logo: '/images/logo_perdana.jpg', defaultChecked: false },
-  { code: 'H', label: 'Hari Hari', dotColor: 'bg-[#0F766E]', logo: '/images/logo_harihari.jpg', defaultChecked: false },
-  { code: 'K', label: 'STC 4D', dotColor: 'bg-[#F59E0B]', logo: '/images/logo_stc4d.gif', defaultChecked: false },
-  { code: 'B', label: 'Sabah 88', dotColor: 'bg-[#2563EB]', logo: '/images/logo_sabah88.gif', defaultChecked: false },
-  { code: 'W', label: 'CashSweep', dotColor: 'bg-[#15803D]', logo: '/images/logo_cashsweep.gif', defaultChecked: false },
-  { code: 'S', label: 'Singapore 4D', dotColor: 'bg-[#0284C7]', logo: '/images/logo_sg4d.gif', defaultChecked: false }
+  { code: 'M', label: 'Magnum 4D', labelZh: '万能 4D', dotColor: 'bg-[#FACC15]', logo: '/images/logo_magnum.gif', defaultChecked: true },
+  { code: 'D', label: 'Damacai 1+3D', labelZh: '大马彩 1+3D', dotColor: 'bg-[#14247B]', logo: '/images/logo_damacai.gif', defaultChecked: true },
+  { code: 'T', label: 'SportsToto 4D', labelZh: '多多博彩 4D', dotColor: 'bg-[#B91C1C]', logo: '/images/logo_toto.gif', defaultChecked: true },
+  { code: 'G', label: 'Grand Dragon 4D', labelZh: '豪龙 4D', dotColor: 'bg-[#DC2626]', logo: '/images/logo_gdlotto.jpg', defaultChecked: false },
+  { code: 'N', label: 'Nine Lotto', labelZh: 'Nine Lotto', dotColor: 'bg-[#B43B0F]', logo: '/images/logo_9lotto.jpg', defaultChecked: false },
+  { code: 'P', label: 'Perdana 4D', labelZh: 'Perdana 4D', dotColor: 'bg-[#1D4ED8]', logo: '/images/logo_perdana.jpg', defaultChecked: false },
+  { code: 'H', label: 'Lucky Hari Hari 4D', labelZh: '天天好运 4D', dotColor: 'bg-[#0F766E]', logo: '/images/logo_harihari.jpg', defaultChecked: false },
+  { code: 'K', label: 'Sandakan STC 4D', labelZh: '山打根 STC 4D', dotColor: 'bg-[#F59E0B]', logo: '/images/logo_stc4d.gif', defaultChecked: false },
+  { code: 'B', label: 'Sabah 88 4D', labelZh: '沙巴 88 4D', dotColor: 'bg-[#2563EB]', logo: '/images/logo_sabah88.gif', defaultChecked: false },
+  { code: 'W', label: 'Sarawak CashSweep', labelZh: '砂劳越大万', dotColor: 'bg-[#15803D]', logo: '/images/logo_cashsweep.gif', defaultChecked: false },
+  { code: 'S', label: 'Singapore 4D', labelZh: '新加坡 4D', dotColor: 'bg-[#0284C7]', logo: '/images/logo_sg4d.gif', defaultChecked: false }
 ];
 
 const OP_LOOKUP: Record<string, OperatorMeta> = Object.fromEntries(OPERATORS.map((o) => [o.code, o]));
@@ -226,7 +228,7 @@ export const HistoryPage: React.FC = () => {
 
   useEffect(() => {
     loadHistoryMeta().then(setMeta).catch(() => {});
-    fetch('/data/dictionary.json?v=5', { cache: 'no-cache' })
+    fetch('/data/dictionary.json?v=6', { cache: 'no-cache' })
       .then((r) => r.json())
       .then(setDictData)
       .catch(() => {});
@@ -487,9 +489,9 @@ export const HistoryPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Uniform Symmetrical Operator Selector Grid (3-col mobile / 4-col tablet / 6-col desktop) */}
+        {/* Compact Multi-Select Logo Dropdown for Operators */}
         <div className="mt-4 border-t border-[#EFECE4] pt-4">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-extrabold tracking-wider text-[#6B7280] uppercase">
               {t(`Operators (${selectedOps.size}/${OPERATORS.length})`, `博彩来源（已选 ${selectedOps.size}/${OPERATORS.length}）`)}
             </span>
@@ -511,33 +513,29 @@ export const HistoryPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-            {OPERATORS.map((op) => {
-              const active = selectedOps.has(op.code);
-              return (
-                <button
-                  key={op.code}
-                  type="button"
-                  onClick={() => toggleOp(op.code)}
-                  className={`btn-tactile relative flex flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center transition ${
-                    active
-                      ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22] shadow-2xs'
-                      : 'border-[#E5DFD2] bg-[#FAF8F4] text-gray-600 hover:border-gray-300 hover:text-gray-900'
-                  }`}
-                >
-                  {active && (
-                    <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#C89B3C] text-white">
-                      <Check className="h-2.5 w-2.5" strokeWidth={3} />
-                    </span>
-                  )}
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#EFECE4] bg-white p-0.5 shadow-2xs">
-                    <img src={op.logo} alt={op.label} className="h-full w-full rounded object-contain" />
-                  </span>
-                  <span className="w-full truncate text-xs font-bold leading-tight">{op.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          <MultiSelectLogoDropdown
+            options={OPERATORS.map((op) => ({
+              id: op.code,
+              label: isZh ? op.labelZh : op.label,
+              logo: op.logo
+            }))}
+            selected={selectedOps}
+            onToggle={toggleOp}
+            onClearAll={() => setSelectedOps(new Set())}
+            quickActions={[
+              {
+                label: t('West MY', '仅西马'),
+                onClick: () => setSelectedOps(new Set(['M', 'D', 'T'] as OperatorCode[]))
+              },
+              {
+                label: t('Select All', '全选'),
+                onClick: () => setSelectedOps(new Set(OPERATORS.map((o) => o.code)))
+              }
+            ]}
+            placeholder={t('Select 4D operators...', '请选择博彩公司...')}
+            clearLabel={t('Clear all operators', '清空博彩公司')}
+            ariaLabel={t('4D Operators', '博彩来源选择')}
+          />
         </div>
 
         {errorMsg && <p className="mt-3 text-xs font-semibold text-[#C81E1E]">{errorMsg}</p>}

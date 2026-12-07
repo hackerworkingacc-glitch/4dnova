@@ -87,13 +87,6 @@ const SCOPE_OPTIONS: { code: ScopeCode; en: string; zh: string; logo?: string }[
   { code: 'H', en: 'Hari Hari', zh: '天天好运', logo: '/images/logo_harihari.jpg' }
 ];
 
-const SOURCE_LABELS: Record<DictSourceKey, { en: string; zh: string; badge: string }> = {
-  magnum: { en: 'Magnum', zh: '万能', badge: 'bg-[#FEF08A] text-[#713F12]' },
-  sportstoto: { en: 'Toto', zh: '多多', badge: 'bg-[#FECACA] text-[#7F1D1D]' },
-  damacai: { en: 'Damacai', zh: '大马彩', badge: 'bg-[#BFDBFE] text-[#1E3A8A]' },
-  tpk: { en: 'Tua Pek Kong', zh: '大伯公', badge: 'bg-[#EEDBA8] text-[#4A3C22]' }
-};
-
 function pickWeightedDigit(weights: number[]): number {
   const total = weights.reduce((a, b) => a + b, 0);
   if (total <= 0) return Math.floor(Math.random() * 10);
@@ -139,10 +132,16 @@ function describeNumberTraits(num: string, isZh: boolean): string[] {
 
 function lookupDictFor4D(
   dict: DictionaryDatabase | null,
-  num4d: string
+  num4d: string,
+  scope: ScopeCode = 'ALL'
 ): { en: string; zh: string; source: DictSourceKey; num: string } | null {
   if (!dict) return null;
-  const exactOrder: DictSourceKey[] = ['magnum', 'sportstoto', 'damacai'];
+  const exactOrder: DictSourceKey[] =
+    scope === 'T'
+      ? ['sportstoto', 'magnum', 'damacai']
+      : scope === 'D'
+        ? ['damacai', 'magnum', 'sportstoto']
+        : ['magnum', 'sportstoto', 'damacai'];
   for (const src of exactOrder) {
     const hit = dict[src]?.[num4d];
     if (hit && (hit[0] || hit[1])) {
@@ -272,7 +271,7 @@ export const AiPicksPage: React.FC = () => {
     let cancelled = false;
     Promise.all([
       fetch('/data/ai-analytics.json?v=1', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)),
-      fetch('/data/dictionary.json?v=5', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null))
+      fetch('/data/dictionary.json?v=6', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null))
     ])
       .then(([aiData, dictData]) => {
         if (cancelled) return;
@@ -443,7 +442,7 @@ export const AiPicksPage: React.FC = () => {
 
   const renderPickCard = (num: string, idx: number, badgeText?: string) => {
     const shownNum = rolling && rollingDisplay[idx] ? rollingDisplay[idx] : num;
-    const dictHit = lookupDictFor4D(dict, shownNum);
+    const dictHit = lookupDictFor4D(dict, shownNum, scope);
     const dictLabel = dictHit ? formatSingleLangLabel(dictHit.en, dictHit.zh, isZh) : '';
     const stat = numStats[`${scope}:${shownNum}`];
     const traits = describeNumberTraits(shownNum, isZh);
@@ -455,16 +454,20 @@ export const AiPicksPage: React.FC = () => {
       >
         <div className="flex items-start justify-between gap-2">
           <div>
-            <div className="mb-1 flex items-center gap-1.5">
+            <div className="mb-1 flex flex-wrap items-center gap-1.5">
               <span className="inline-flex items-center rounded-md bg-[#0F1218] px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#E6B958] uppercase">
                 {badgeText || (isZh ? `灵感 #${idx + 1}` : `PICK #${idx + 1}`)}
               </span>
-              {dictHit && (
-                <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${SOURCE_LABELS[dictHit.source].badge}`}>
-                  {isZh ? SOURCE_LABELS[dictHit.source].zh : SOURCE_LABELS[dictHit.source].en}
-                  {dictHit.source === 'tpk' ? ` ${dictHit.num}` : ''}
-                </span>
-              )}
+              <span className="inline-flex items-center gap-1 rounded-md border border-[#E5DFD2] bg-[#FAF8F4] px-1.5 py-0.5 text-[10px] font-bold text-[#4A3C22]">
+                {activeScopeObj.logo && (
+                  <img
+                    src={activeScopeObj.logo}
+                    alt={activeScopeObj.en}
+                    className="h-3.5 w-3.5 shrink-0 rounded-xs object-contain"
+                  />
+                )}
+                <span>{isZh ? activeScopeObj.zh : activeScopeObj.en}</span>
+              </span>
             </div>
             <Link
               to={toPath(`/4d-history/${shownNum}`)}
@@ -853,7 +856,7 @@ export const AiPicksPage: React.FC = () => {
 
               <div className="divide-y divide-[#F2EDE3]">
                 {opData.hotNumbers.map((item, idx) => {
-                  const dHit = lookupDictFor4D(dict, item.num);
+                  const dHit = lookupDictFor4D(dict, item.num, scope);
                   const dLabel = dHit ? formatSingleLangLabel(dHit.en, dHit.zh, isZh) : '';
                   return (
                     <Link
@@ -917,7 +920,7 @@ export const AiPicksPage: React.FC = () => {
 
               <div className="divide-y divide-[#F2EDE3]">
                 {opData.overdueNumbers.map((item, idx) => {
-                  const dHit = lookupDictFor4D(dict, item.num);
+                  const dHit = lookupDictFor4D(dict, item.num, scope);
                   const dLabel = dHit ? formatSingleLangLabel(dHit.en, dHit.zh, isZh) : '';
                   return (
                     <Link

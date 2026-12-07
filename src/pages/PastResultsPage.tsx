@@ -232,6 +232,7 @@ export const PastResultsPage: React.FC = () => {
               }
             ].map((tab) => {
               const active = activeTab === tab.key;
+              const noDraw = Boolean(dayContent) && !loading && !tab.hasData;
               return (
                 <button
                   key={tab.key}
@@ -239,15 +240,21 @@ export const PastResultsPage: React.FC = () => {
                     preferredTabRef.current = tab.key;
                     setActiveTab(tab.key);
                   }}
-                  className={`btn-tactile relative inline-flex h-12 flex-1 shrink-0 items-center justify-center gap-1.5 px-2.5 text-[15px] whitespace-nowrap transition-colors duration-200 sm:h-[52px] sm:flex-none sm:px-5 sm:text-[16px] ${
+                  className={`btn-tactile relative inline-flex h-12 flex-1 shrink-0 flex-col items-center justify-center px-2.5 whitespace-nowrap transition-colors duration-200 sm:h-[52px] sm:flex-none sm:px-5 ${
                     active
                       ? 'font-extrabold text-[#0F1218]'
-                      : 'font-semibold text-[#4B5563] hover:bg-[#FAF8F4] hover:text-[#111827]'
+                      : noDraw
+                        ? 'font-semibold text-[#9CA3AF] hover:bg-[#FAF8F4] hover:text-[#4B5563]'
+                        : 'font-semibold text-[#4B5563] hover:bg-[#FAF8F4] hover:text-[#111827]'
                   }`}
                 >
-                  <span className="sm:hidden">{tab.shortLabel}</span>
-                  <span className="hidden sm:inline">{tab.label}</span>
-                  {tab.hasData && !active && <span className="h-1.5 w-1.5 rounded-full bg-[#C89B3C]" />}
+                  <span className="text-[15px] leading-tight sm:hidden">{tab.shortLabel}</span>
+                  <span className="hidden text-[16px] leading-tight sm:inline">{tab.label}</span>
+                  {noDraw && (
+                    <span className="mt-0.5 text-[10px] leading-none font-semibold text-gray-400">
+                      {t('No draw', '无开彩')}
+                    </span>
+                  )}
                   {active && (
                     <span className="absolute inset-x-2 bottom-0 h-[3px] rounded-t-full bg-[#C89B3C]" />
                   )}
@@ -534,57 +541,6 @@ export const PastResultsPage: React.FC = () => {
                   data={compactToFeed(selectedDate, dayContent.ops.S)}
                 />
               )}
-            </div>
-          )}
-          {/* On West Malaysia tab, also surface Cambodia cards if available on this draw date */}
-          {activeTab === 'a' && hasCambodia && (
-            <div className="space-y-3 pt-2">
-              <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-[#9A7020] uppercase">
-                <span>{t('Cambodia Daily 4D (Same Date)', '同日柬埔寨开彩（豪龙 · Nine Lotto · Perdana · 天天好运）')}</span>
-                <span className="h-px flex-1 bg-[#E5DFD2]" />
-              </div>
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                {gdFeed && (
-                  <Standard4DCard
-                    title={t('Grand Dragon 4D', '豪龙 4D')}
-                    logo="/images/logo_gdlotto.jpg"
-                    headerBg="bg-[#DC2626]"
-                    headerText="text-white"
-                    data={gdFeed}
-                    specialCount={13}
-                  />
-                )}
-                {nineFeed && (
-                  <Standard4DCard
-                    title="Nine Lotto"
-                    logo="/images/logo_9lotto.jpg"
-                    headerBg="bg-[#B43B0F]"
-                    headerText="text-white"
-                    data={nineFeed}
-                    specialCount={13}
-                  />
-                )}
-                {perdanaFeed && (
-                  <Standard4DCard
-                    title="Perdana 4D"
-                    logo="/images/logo_perdana.jpg"
-                    headerBg="bg-[#1D4ED8]"
-                    headerText="text-white"
-                    data={perdanaFeed}
-                    specialCount={13}
-                  />
-                )}
-                {hariFeed && (
-                  <Standard4DCard
-                    title={t('Lucky Hari Hari 4D', '天天好运 4D')}
-                    logo="/images/logo_harihari.jpg"
-                    headerBg="bg-[#0F766E]"
-                    headerText="text-white"
-                    data={hariFeed}
-                    specialCount={13}
-                  />
-                )}
-              </div>
             </div>
           )}
         </div>
