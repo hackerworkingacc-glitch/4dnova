@@ -288,15 +288,15 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
             </div>
           )}
           <div className="space-y-1.5 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-gray-600">{jp1Label || t('Jackpot 1', '积宝 1')}</span>
-              <span className="font-mono-num text-[14px] font-bold text-[#C81E1E]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="whitespace-nowrap font-semibold text-gray-600">{jp1Label || t('Jackpot 1', '积宝 1')}</span>
+              <span className="font-mono-num whitespace-nowrap text-[14px] font-bold text-[#C81E1E]">
                 {data?.JP1 || '—'}
               </span>
             </div>
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-gray-600">{jp2Label || t('Jackpot 2', '积宝 2')}</span>
-              <span className="font-mono-num text-[14px] font-bold text-[#C81E1E]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="whitespace-nowrap font-semibold text-gray-600">{jp2Label || t('Jackpot 2', '积宝 2')}</span>
+              <span className="font-mono-num whitespace-nowrap text-[14px] font-bold text-[#C81E1E]">
                 {data?.JP2 || '—'}
               </span>
             </div>

@@ -249,13 +249,15 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
     const file = makePngFile();
     if (file && canShareImageFile()) {
       try {
+        // Pass ONLY files + title (no wall of text!) so WhatsApp / WeChat / Telegram send the pure HD PNG image!
         await navigator.share({
           files: [file],
-          title,
-          text: `${title} · ${fullUrl}`
+          title
         });
         return true;
-      } catch {
+      } catch (err) {
+        // If user cancelled the native sheet, still treat as handled so we don't fall back to text spam!
+        if (err instanceof Error && err.name === 'AbortError') return true;
         return false;
       }
     }
@@ -323,10 +325,45 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
     flashMsg(t('Formatted result text copied!', '完整成绩文字已复制！'));
   };
 
-  const waHref = `https://wa.me/?text=${encodeURIComponent(combinedMessage)}`;
-  const tgHref = `https://t.me/share/url?url=${encodeURIComponent(fullUrl)}&text=${encodeURIComponent(text)}`;
-  const fbHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(fullUrl)}&quote=${encodeURIComponent(text)}`;
-  const xHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(fullUrl)}`;
+  // Short clean 1-line link fallback when sharing via web URL on Desktop (no ugly wall of 23 numbers!)
+  const shortLinkText = captureRef
+    ? isZh
+      ? `4D星耀 · ${title} 最新开彩成绩`
+      : `4DNova · ${title} 4D Results`
+    : text;
+
+  const waHref = `https://wa.me/?text=${encodeURIComponent(`${shortLinkText}\n${fullUrl}`)}`;
+  const tgHref = `https://t.me/share/url?url=${encodeURIComponent(fullUrl)}&text=${encodeURIComponent(shortLinkText)}`;
+  const fbHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(fullUrl)}&quote=${encodeURIComponent(shortLinkText)}`;
+  const xHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shortLinkText)}&url=${encodeURIComponent(fullUrl)}`;
+
+  const handlePlatformClick = async (
+    e: React.MouseEvent,
+    platform: 'whatsapp' | 'telegram' | 'facebook' | 'x',
+    fallbackUrl: string
+  ) => {
+    // On mobile (iOS / Android) when a snapshot image exists: send the PURE HD PNG IMAGE directly!
+    if (captureRef && snapBlob && canShareImageFile()) {
+      e.preventDefault();
+      await handleShareImageNative();
+      return;
+    }
+    // On Desktop PC when a snapshot image exists: copy the HD PNG image into clipboard too, then open web share!
+    if (captureRef && snapBlob && (platform === 'whatsapp' || platform === 'telegram')) {
+      e.preventDefault();
+      const copiedImg = await copyImageBlobSafe(snapBlob);
+      if (copiedImg) {
+        flashMsg(
+          t(
+            `HD Snapshot copied! Opening ${platform === 'whatsapp' ? 'WhatsApp' : 'Telegram'} — press Ctrl+V in any chat to send the image.`,
+            `高清成绩图已复制！正在打开 ${platform === 'whatsapp' ? 'WhatsApp' : 'Telegram'}，聊天框按 Ctrl+V 即可直接发送图片！`
+          ),
+          5000
+        );
+      }
+      window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+    }
+  };
 
   const triggerCls =
     variant === 'card-dark'
@@ -357,11 +394,11 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
         typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-3 backdrop-blur-xs sm:items-center sm:p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-xs sm:p-4"
             onClick={() => setOpen(false)}
           >
             <div
-              className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl border border-[#E5DFD2] bg-white shadow-2xl"
+              className="max-h-[84dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-[#E5DFD2] bg-white shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}
@@ -475,6 +512,7 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                     href={waHref}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={(e) => void handlePlatformClick(e, 'whatsapp', waHref)}
                     className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EFECE4] bg-[#FAF8F4] px-2 py-3 text-center transition hover:border-[#25D366]/60 hover:bg-[#ECFDF5]"
                   >
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xs">
@@ -500,6 +538,7 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                     href={tgHref}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={(e) => void handlePlatformClick(e, 'telegram', tgHref)}
                     className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EFECE4] bg-[#FAF8F4] px-2 py-3 text-center transition hover:border-[#229ED9]/60 hover:bg-[#EFF8FF]"
                   >
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#229ED9] text-white shadow-xs">
@@ -512,6 +551,7 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                     href={fbHref}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={(e) => void handlePlatformClick(e, 'facebook', fbHref)}
                     className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EFECE4] bg-[#FAF8F4] px-2 py-3 text-center transition hover:border-[#1877F2]/60 hover:bg-[#EFF6FF]"
                   >
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1877F2] text-white shadow-xs">
@@ -524,6 +564,7 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                     href={xHref}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={(e) => void handlePlatformClick(e, 'x', xHref)}
                     className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EFECE4] bg-[#FAF8F4] px-2 py-3 text-center transition hover:border-[#0F1218]/50 hover:bg-gray-100"
                   >
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0F1218] text-white shadow-xs">
