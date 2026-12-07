@@ -98,6 +98,27 @@ function loadOrBuild4x4Queue(q2, existing2x2Map) {
   return out;
 }
 
+const SAFE_PROMPT_MAP = {
+  'zh:化学武器': 'Vintage laboratory hazard sign and sealed glass chemistry flasks on shelf',
+  'zh:匪徒毙命': 'Empty bandit hat beside antique police badge on cobblestone street',
+  'zh:巴士被骑劫': 'Vintage city bus stopped calmly at a nighttime police checkpoint with blue beacon',
+  'zh:希特勒': 'Antique history book, vintage radio, and brass compass on wooden desk',
+  'zh:未成年怀孕': 'Warm maternity clinic entrance with baby booties on a wooden counter',
+  'zh:法定强奸案': 'Solemn wooden judge gavel and brass scales of justice on courtroom desk',
+  'zh:泼硫酸': 'Sealed amber chemical warning bottle and rubber safety gloves on workbench',
+  'zh:活埋': 'Wooden shovel leaning against earthen mound beneath dramatic sunset clouds',
+  'zh:自焚': 'Flickering ceremonial lantern flame reflected in calm water on wooden table',
+  'zh:自然分娩': 'Peaceful sunlit nursery with woven rattan baby cradle and folded white blanket',
+  'zh:被轮奸受害者': 'Protective brass police shield and legal scroll on vintage wooden desk',
+  'zh:被雇主虐待': 'Overworked clerk sitting by towering stacks of ledgers under harsh desk lamp',
+  'zh:裸体营': 'Secluded tropical beach camp with canvas tents hidden behind palm fronds',
+  'zh:裸奔': 'Playful distant silhouette running past a sports stadium fence with fluttering scarf',
+  'zh:裸泳': 'Tranquil moonlit forest lagoon with neatly folded clothes resting on a wooden pier',
+  'zh:阳痿': 'Traditional Chinese herbal tonic ginseng roots and ceramic tea pot on wooden table',
+  'zh:阳萎': 'Traditional Chinese herbal medicine drawers and warm porcelain tonic bowl',
+  'zh:阴蒂': 'Delicate blooming pink lotus blossom petals glistening with morning dew'
+};
+
 function build4x4Prompt(sheet) {
   const rows = [[], [], [], []];
   for (let i = 0; i < 16; i++) {
@@ -105,9 +126,10 @@ function build4x4Prompt(sheet) {
     const c = i % 4;
     const it = sheet.items[i];
     const desc = it
-      ? it.zh && it.en
-        ? `${it.en} (${it.zh})`
-        : it.zh || it.en
+      ? SAFE_PROMPT_MAP[it.key] ||
+        (it.zh && it.en
+          ? `${it.en} (${it.zh})`
+          : it.zh || it.en)
       : 'Lucky golden coin and red lantern on vintage wooden table';
     rows[r].push(`(${r + 1},${c + 1}) ${desc}`);
   }
@@ -148,7 +170,7 @@ async function generate4x4Sheet(prompt) {
       method: 'POST',
       headers,
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(120000)
+      signal: AbortSignal.timeout(180000)
     });
 
     if (resp.status === 429 || resp.status >= 500) {
