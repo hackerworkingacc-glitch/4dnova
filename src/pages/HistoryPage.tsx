@@ -114,13 +114,13 @@ const LazyHistoryTableCard: React.FC<LazyHistoryTableCardProps> = ({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-[15px]">
+        <table className="w-full text-[15px] sm:text-base">
           <thead>
-            <tr className="border-b border-[#EFECE4] bg-[#FAF8F4] text-left text-xs font-extrabold text-[#4B5563] uppercase">
-              <th className="px-5 py-3">{t('Operator', '博彩公司')}</th>
-              <th className="px-4 py-3">4D</th>
-              <th className="px-4 py-3">{t('Draw Date', '开彩日期')}</th>
-              <th className="px-5 py-3 text-right">{t('Prize', '奖项')}</th>
+            <tr className="border-b border-[#EFECE4] bg-[#FAF8F4] text-left text-xs font-extrabold text-[#4B5563] uppercase sm:text-[13px]">
+              <th className="w-14 py-3 pr-2 pl-3.5 text-center sm:w-16 sm:pl-5">{t('Op', '公司')}</th>
+              <th className="px-2 py-3 sm:px-3.5">4D</th>
+              <th className="px-2 py-3 whitespace-nowrap sm:px-3.5">{t('Draw Date', '开彩日期')}</th>
+              <th className="py-3 pr-3.5 pl-2 text-right whitespace-nowrap sm:pr-5">{t('Prize', '奖项')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#F3F0E8]">
@@ -141,14 +141,23 @@ const LazyHistoryTableCard: React.FC<LazyHistoryTableCardProps> = ({
                 const op = OP_LOOKUP[r.op];
                 return (
                   <tr key={`${r.op}-${r.date}-${r.num}-${i}`} className="transition hover:bg-[#FAF8F4]">
-                    <td className="px-5 py-3">
-                      <span className="inline-flex items-center gap-2 font-medium text-[#111827]">
-                        {op && <img src={op.logo} alt={op.label} className="h-5 w-5 rounded object-contain" />}
-                        <span>{op?.label || r.op}</span>
+                    <td className="py-3 pr-2 pl-3.5 sm:pl-5">
+                      <span
+                        className="mx-auto flex h-8 w-8 items-center justify-center rounded-lg border border-[#EFECE4] bg-white p-0.5 shadow-2xs sm:h-9 sm:w-9"
+                        title={op?.label || r.op}
+                        aria-label={op?.label || r.op}
+                      >
+                        {op ? (
+                          <img src={op.logo} alt={op.label} className="h-full w-full rounded object-contain" />
+                        ) : (
+                          <span className="text-xs font-extrabold text-[#111827]">{r.op}</span>
+                        )}
                       </span>
                     </td>
-                    <td className="font-mono-num px-4 py-3 text-[17px] font-extrabold text-[#111827]">{r.num}</td>
-                    <td className="font-mono-num px-4 py-3">
+                    <td className="font-mono-num px-2 py-3 text-[18px] font-extrabold whitespace-nowrap text-[#111827] sm:px-3.5 sm:text-[19px]">
+                      {r.num}
+                    </td>
+                    <td className="font-mono-num px-2 py-3 text-[15px] whitespace-nowrap sm:px-3.5 sm:text-[16px]">
                       <Link
                         to={toPath(`/past-results/${r.date}`)}
                         className="font-semibold text-[#9A7020] hover:underline"
@@ -156,7 +165,9 @@ const LazyHistoryTableCard: React.FC<LazyHistoryTableCardProps> = ({
                         {r.date}
                       </Link>
                     </td>
-                    <td className="px-5 py-3 text-right">{renderPrizeBadge(r.prize)}</td>
+                    <td className="py-3 pr-3.5 pl-2 text-right whitespace-nowrap sm:pr-5">
+                      {renderPrizeBadge(r.prize)}
+                    </td>
                   </tr>
                 );
               })
@@ -308,34 +319,34 @@ export const HistoryPage: React.FC = () => {
   const prizeBadge = (prize: HitRow['prize']) => {
     if (prize === '1st') {
       return (
-        <span className="inline-flex rounded-full bg-[#FEE2E2] px-2.5 py-0.5 text-xs font-bold text-[#B91C1C]">
+        <span className="inline-flex rounded-full bg-[#FEE2E2] px-2.5 py-1 text-[13px] font-bold whitespace-nowrap text-[#B91C1C] sm:text-sm">
           {t('1st Prize', '首奖')}
         </span>
       );
     }
     if (prize === '2nd') {
       return (
-        <span className="inline-flex rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-xs font-bold text-[#1D4ED8]">
+        <span className="inline-flex rounded-full bg-[#DBEAFE] px-2.5 py-1 text-[13px] font-bold whitespace-nowrap text-[#1D4ED8] sm:text-sm">
           {t('2nd Prize', '二奖')}
         </span>
       );
     }
     if (prize === '3rd') {
       return (
-        <span className="inline-flex rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-xs font-bold text-[#1D4ED8]">
+        <span className="inline-flex rounded-full bg-[#DBEAFE] px-2.5 py-1 text-[13px] font-bold whitespace-nowrap text-[#1D4ED8] sm:text-sm">
           {t('3rd Prize', '三奖')}
         </span>
       );
     }
     if (prize === 'Special') {
       return (
-        <span className="inline-flex rounded-full bg-[#F1EDE4] px-2.5 py-0.5 text-xs font-semibold text-[#4A3C22]">
+        <span className="inline-flex rounded-full bg-[#F1EDE4] px-2.5 py-1 text-[13px] font-semibold whitespace-nowrap text-[#4A3C22] sm:text-sm">
           {t('Special', '特别奖')}
         </span>
       );
     }
     return (
-      <span className="inline-flex rounded-full bg-[#F3F4F6] px-2.5 py-0.5 text-xs font-medium text-[#4B5563]">
+      <span className="inline-flex rounded-full bg-[#F3F4F6] px-2.5 py-1 text-[13px] font-medium whitespace-nowrap text-[#4B5563] sm:text-sm">
         {t('Consolation', '安慰奖')}
       </span>
     );
@@ -521,7 +532,7 @@ export const HistoryPage: React.FC = () => {
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
               {(
                 [
                   { key: 'magnum' as DictSourceKey, name: 'Magnum', dot: 'bg-[#FACC15]', num: searchedNum },
@@ -534,7 +545,7 @@ export const HistoryPage: React.FC = () => {
                 return (
                   <div
                     key={s.key}
-                    className="flex flex-col justify-between rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/60 p-3.5 sm:p-4"
+                    className="flex flex-col justify-between rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/60 p-2.5 sm:p-3.5"
                   >
                     <div className="flex items-center justify-between gap-1">
                       <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#374151]">
@@ -545,10 +556,10 @@ export const HistoryPage: React.FC = () => {
                         {s.num}
                       </span>
                     </div>
-                    <div className="my-4 flex items-center justify-center">
-                      <DreamIllustration en={entry?.[0]} zh={entry?.[1]} num={s.num} source={s.key} compact />
+                    <div className="my-2.5 flex items-center justify-center sm:my-3">
+                      <DreamIllustration en={entry?.[0]} zh={entry?.[1]} num={s.num} source={s.key} />
                     </div>
-                    <div className="border-t border-[#EFECE4] pt-3 text-center">
+                    <div className="border-t border-[#EFECE4] pt-2.5 text-center">
                       <div className="text-[18px] leading-relaxed font-semibold tracking-wide text-[#111827] break-words sm:text-[19px]">
                         {isZh ? entry?.[1] || entry?.[0] || '—' : entry?.[0] || entry?.[1] || '—'}
                       </div>

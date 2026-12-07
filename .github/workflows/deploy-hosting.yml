@@ -2,13 +2,6 @@ name: Deploy 4DNova to Firebase Hosting
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'src/**'
-      - 'index.html'
-      - 'public/data/dict-art-manifest.json'
-      - '.github/workflows/deploy-hosting.yml'
 
 jobs:
   build-and-deploy:

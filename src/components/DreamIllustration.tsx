@@ -52,6 +52,8 @@ interface DictArtManifest {
   covered: number;
   // [sheetId, slot] for 2x2 quad, or [sheetId, slot, 4] for 4x4 16-panel sheet
   map: Record<string, [string, number] | [string, number, number]>;
+  // Optional pixel-exact crop boxes keyed by `${sheetId}:${slot}` -> [cx_10k, cy_10k, size_10k]
+  crops?: Record<string, [number, number, number]>;
 }
 
 let manifestCache: DictArtManifest | null = null;
@@ -60,7 +62,7 @@ let manifestPromise: Promise<DictArtManifest | null> | null = null;
 function loadArtManifest(): Promise<DictArtManifest | null> {
   if (manifestCache) return Promise.resolve(manifestCache);
   if (!manifestPromise) {
-    manifestPromise = fetch('/data/dict-art-manifest.json?v=3', { cache: 'no-cache' })
+    manifestPromise = fetch('/data/dict-art-manifest.json?v=4', { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null))
       .then((data: DictArtManifest | null) => {
         if (data && data.map) manifestCache = data;
@@ -87,22 +89,39 @@ const SLOT_BG_2X2: Record<number, string> = {
   3: '99% 99%'
 };
 
-// For 4x4 sheet with backgroundSize 412% 412%: cell centers cleanly trimmed inside 25%/50%/75% gridlines
-const GRID4_POS = ['0.48%', '33.49%', '66.51%', '99.52%'];
-function getBgStyleForSheet(sheetId: string, slot: number, grid: number): React.CSSProperties {
+// For 4x4 sheet with backgroundSize 414% 414%: cell centers cleanly trimmed inside 25%/50%/75% gridlines
+const GRID4_POS = ['0.52%', '33.51%', '66.49%', '99.48%'];
+function getBgStyleForSheet(
+  sheetId: string,
+  slot: number,
+  grid: number,
+  crop?: [number, number, number]
+): React.CSSProperties {
+  if (crop && crop[2] > 0 && crop[2] < 10000) {
+    const cx = crop[0] / 10000;
+    const cy = crop[1] / 10000;
+    const s = crop[2] / 10000;
+    const denom = Math.max(0.0001, 1 - s);
+    return {
+      backgroundImage: `url('/images/dict-sheets/${sheetId}.webp')`,
+      backgroundSize: `${(100 / s).toFixed(3)}% ${(100 / s).toFixed(3)}%`,
+      backgroundPosition: `${((cx / denom) * 100).toFixed(3)}% ${((cy / denom) * 100).toFixed(3)}%`,
+      backgroundRepeat: 'no-repeat'
+    };
+  }
   if (grid === 4) {
     const row = Math.floor(slot / 4);
     const col = slot % 4;
     return {
       backgroundImage: `url('/images/dict-sheets/${sheetId}.webp')`,
-      backgroundSize: '412% 412%',
-      backgroundPosition: `${GRID4_POS[col] || '0.48%'} ${GRID4_POS[row] || '0.48%'}`,
+      backgroundSize: '414% 414%',
+      backgroundPosition: `${GRID4_POS[col] || '0.52%'} ${GRID4_POS[row] || '0.52%'}`,
       backgroundRepeat: 'no-repeat'
     };
   }
   return {
     backgroundImage: `url('/images/dict-sheets/${sheetId}.webp')`,
-    backgroundSize: '206% 206%',
+    backgroundSize: '207% 207%',
     backgroundPosition: SLOT_BG_2X2[slot] || '1% 1%',
     backgroundRepeat: 'no-repeat'
   };
@@ -199,10 +218,10 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
   const exactOverrideKey = `${String(zh || '').trim()}|${String(en || '').trim().toLowerCase()}`;
   const overrideUrl = EXACT_OVERRIDES[exactOverrideKey];
   if (overrideUrl) {
-    const sizeCls = compact ? 'h-24 w-24' : 'h-36 w-36 sm:h-40 sm:w-40';
+    const sizeCls = compact ? 'h-24 w-24' : 'w-full aspect-square';
     return (
       <div
-        className={`relative overflow-hidden rounded-xl border-2 border-[#E6DCC6] bg-[#FAF6EC] shadow-sm ring-1 ring-[#C89B3C]/25 ${sizeCls}`}
+        className={`relative overflow-hidden rounded-xl border border-[#E6DCC6] bg-[#FAF6EC] shadow-sm ring-1 ring-[#C89B3C]/20 ${sizeCls}`}
         role="img"
         aria-label={`${num} ${en} ${zh}`.trim()}
       >
@@ -221,16 +240,17 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
 
   if (artHit) {
     const [sheetId, slot, grid = 2] = artHit;
-    const sizeCls = compact ? 'h-24 w-24' : 'h-36 w-36 sm:h-40 sm:w-40';
+    const crop = manifest?.crops?.[`${sheetId}:${slot}`];
+    const sizeCls = compact ? 'h-24 w-24' : 'w-full aspect-square';
     return (
       <div
-        className={`relative overflow-hidden rounded-xl border-2 border-[#E6DCC6] bg-[#FAF6EC] shadow-sm ring-1 ring-[#C89B3C]/25 ${sizeCls}`}
+        className={`relative overflow-hidden rounded-xl border border-[#E6DCC6] bg-[#FAF6EC] shadow-sm ring-1 ring-[#C89B3C]/20 ${sizeCls}`}
         role="img"
         aria-label={`${num} ${en} ${zh}`.trim()}
       >
         <div
           className="h-full w-full transition-transform duration-300 hover:scale-105"
-          style={getBgStyleForSheet(sheetId, slot, grid)}
+          style={getBgStyleForSheet(sheetId, slot, grid, crop)}
         />
       </div>
     );

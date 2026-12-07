@@ -263,14 +263,14 @@ export const DictionaryPage: React.FC = () => {
           <h2 className="mb-4 text-lg font-extrabold text-[#111827] sm:text-xl">
             {t(`Number Dictionary for ${query}`, `${query} 万字图解`)}
           </h2>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
             {activeSources.map((src) => {
               const num = src.key === 'tpk' ? query.slice(1) : query;
               const entry = dictData?.[src.key]?.[num];
               return (
                 <div
                   key={src.key}
-                  className="flex flex-col justify-between rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/70 p-3 sm:p-4"
+                  className="flex flex-col justify-between rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/70 p-2.5 sm:p-3.5"
                 >
                   <div className="flex items-center justify-between gap-1">
                     <span className="inline-flex items-center gap-1.5 text-sm font-bold whitespace-nowrap text-[#374151] sm:text-[15px]">
@@ -291,11 +291,11 @@ export const DictionaryPage: React.FC = () => {
                     )}
                   </div>
                   {withImage && (
-                    <div className="my-4 flex items-center justify-center">
+                    <div className="my-2.5 flex items-center justify-center sm:my-3">
                       <DreamIllustration en={entry?.[0]} zh={entry?.[1]} num={num} source={src.key} />
                     </div>
                   )}
-                  <div className="border-t border-[#EFECE4] pt-3 text-center">
+                  <div className="border-t border-[#EFECE4] pt-2.5 text-center">
                     <div className="text-[19px] leading-relaxed font-semibold tracking-wide text-[#111827] break-words sm:text-[20px]">
                       {isZh ? entry?.[1] || entry?.[0] || '—' : entry?.[0] || entry?.[1] || '—'}
                     </div>
@@ -331,11 +331,11 @@ export const DictionaryPage: React.FC = () => {
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3.5 p-4 sm:grid-cols-3 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 p-3.5 sm:grid-cols-3 sm:gap-3.5 sm:p-4 lg:grid-cols-4">
                 {shown.map((item) => (
                   <div
                     key={`${src.key}-${item.num}`}
-                    className="flex flex-col justify-between rounded-xl border border-[#E5DFD2] bg-white p-3.5 transition hover:border-[#C89B3C] hover:shadow-md"
+                    className="flex flex-col justify-between rounded-xl border border-[#E5DFD2] bg-white p-2.5 transition hover:border-[#C89B3C] hover:shadow-md sm:p-3.5"
                   >
                     <div className="flex items-center justify-between">
                       <span className={`h-2 w-2 rounded-full ${src.dot}`} />
@@ -354,12 +354,12 @@ export const DictionaryPage: React.FC = () => {
                     </div>
 
                     {withImage && (
-                      <div className="my-3.5 flex items-center justify-center">
+                      <div className="my-2.5 flex items-center justify-center sm:my-3">
                         <DreamIllustration en={item.en} zh={item.zh} num={item.num} source={src.key} />
                       </div>
                     )}
 
-                    <div className="border-t border-[#F3F0E8] pt-3 text-center">
+                    <div className="border-t border-[#F3F0E8] pt-2.5 text-center">
                       <div className="text-[19px] leading-relaxed font-semibold tracking-wide text-[#111827] break-words sm:text-[20px]">
                         {isZh ? item.zh || item.en || '—' : item.en || item.zh || '—'}
                       </div>
