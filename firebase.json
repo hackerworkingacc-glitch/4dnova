@@ -64,6 +64,15 @@
         ]
       },
       {
+        "source": "/data/ai-analytics.json",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=60, must-revalidate"
+          }
+        ]
+      },
+      {
         "source": "/assets/**",
         "headers": [
           {

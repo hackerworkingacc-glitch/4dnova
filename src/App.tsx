@@ -8,6 +8,7 @@ import { LiveResultsPage } from './pages/LiveResultsPage';
 import { PastResultsPage } from './pages/PastResultsPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { DictionaryPage } from './pages/DictionaryPage';
+import { AiPicksPage } from './pages/AiPicksPage';
 import { InfoPage } from './pages/InfoPage';
 
 const INFO_SLUGS = [
@@ -48,6 +49,7 @@ const AppShell: React.FC = () => {
       <Route path={`${prefix}/4d-history/:num4d`} element={<HistoryPage />} />
 
       <Route path={`${prefix}/4d-dictionary`} element={<DictionaryPage />} />
+      <Route path={`${prefix}/ai-picks`} element={<AiPicksPage />} />
 
       {INFO_SLUGS.map((slug) => (
         <Route key={`${prefix}-${slug}`} path={`${prefix}/${slug}`} element={<InfoPage slug={slug} />} />

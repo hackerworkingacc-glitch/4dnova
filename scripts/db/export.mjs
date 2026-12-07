@@ -5,6 +5,7 @@
  *  - public/data/past-index.json            (all available draw dates for calendar)
  *  - public/data/past/{YYYY-MM}.json        (monthly past-draw shards)
  *  - public/data/history/s00.json..s63.json (64 canonical-permutation shards for <50ms 1985-2026 lookups!)
+ *  - public/data/ai-analytics.json          (zero-cost precomputed 42-year hot/cold/positional analytics & daily AI picks)
  *
  * Usage: node scripts/db/export.mjs
  */
@@ -189,10 +190,261 @@ function main() {
   };
   fs.writeFileSync(path.join(DATA_DIR, 'db-stats.json'), JSON.stringify(stats, null, 2));
 
+  // 4. Export ai-analytics.json (42-year hot/overdue/digit-position analytics & deterministic daily AI picks)
+  const aiAnalytics = buildAiAnalytics(db, stats);
+  const aiPayload = JSON.stringify(aiAnalytics);
+  fs.writeFileSync(path.join(DATA_DIR, 'ai-analytics.json'), aiPayload);
+
   db.close();
   console.log(
-    `Exported in ${((Date.now() - t0) / 1000).toFixed(2)}s | ${stats.earliestDate}..${stats.latestDate} | ${stats.drawDays} draw days | ${stats.operatorDraws} operator draws | ${stats.winningRecords} winning records | 64 shards total ${(totalShardBytes / 1024 / 1024).toFixed(2)} MB (max shard ${(maxShardBytes / 1024).toFixed(1)} KB)`
+    `Exported in ${((Date.now() - t0) / 1000).toFixed(2)}s | ${stats.earliestDate}..${stats.latestDate} | ${stats.drawDays} draw days | ${stats.operatorDraws} operator draws | ${stats.winningRecords} winning records | 64 shards total ${(totalShardBytes / 1024 / 1024).toFixed(2)} MB (max shard ${(maxShardBytes / 1024).toFixed(1)} KB) | ai-analytics.json ${(aiPayload.length / 1024).toFixed(1)} KB`
   );
+}
+
+function daysBetween(isoA, isoB) {
+  const msA = Date.parse(`${isoA}T00:00:00Z`);
+  const msB = Date.parse(`${isoB}T00:00:00Z`);
+  if (!Number.isFinite(msA) || !Number.isFinite(msB)) return 0;
+  return Math.max(0, Math.round((msA - msB) / 86400000));
+}
+
+function subtractDaysIso(isoDate, days) {
+  const ms = Date.parse(`${isoDate}T00:00:00Z`);
+  if (!Number.isFinite(ms)) return '1985-01-01';
+  const d = new Date(ms - days * 86400000);
+  return d.toISOString().slice(0, 10);
+}
+
+function mulberry32(seedStr) {
+  let h = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) {
+    h ^= seedStr.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  let a = h >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function isBalanced4D(numStr) {
+  let odd = 0;
+  let big = 0;
+  let sum = 0;
+  const seen = new Set();
+  for (let i = 0; i < 4; i++) {
+    const d = Number(numStr[i]);
+    if (d % 2 === 1) odd++;
+    if (d >= 5) big++;
+    sum += d;
+    seen.add(d);
+  }
+  return odd === 2 && big === 2 && sum >= 15 && sum <= 22 && seen.size >= 3;
+}
+
+function pickWeightedDigit(weights, rng) {
+  const total = weights.reduce((acc, w) => acc + w, 0);
+  if (total <= 0) return Math.floor(rng() * 10);
+  let r = rng() * total;
+  for (let d = 0; d < 10; d++) {
+    r -= weights[d];
+    if (r <= 0) return d;
+  }
+  return 9;
+}
+
+function buildAiAnalytics(db, stats) {
+  const scopes = ['ALL', ...OP_CODES];
+  const drawCounts = {};
+  const latestDates = {};
+  for (const sc of scopes) {
+    drawCounts[sc] = 0;
+    latestDates[sc] = '';
+  }
+
+  for (const r of db
+    .prepare('SELECT operator_code, COUNT(*) AS cnt, MAX(draw_date) AS maxd FROM draws GROUP BY operator_code')
+    .all()) {
+    drawCounts[r.operator_code] = r.cnt;
+    latestDates[r.operator_code] = r.maxd || '';
+    drawCounts.ALL += r.cnt;
+    if (!latestDates.ALL || (r.maxd && r.maxd > latestDates.ALL)) {
+      latestDates.ALL = r.maxd || latestDates.ALL;
+    }
+  }
+
+  const cutoffs365 = {};
+  const state = {};
+  for (const sc of scopes) {
+    const latest = latestDates[sc] || stats.latestDate || '2026-12-06';
+    cutoffs365[sc] = subtractDaysIso(latest, 365);
+    state[sc] = {
+      latestDate: latest,
+      totalDraws: drawCounts[sc],
+      totalRecords: 0,
+      digitSampleCap: sc === 'ALL' ? 6900 : 2300,
+      digitSampled: 0,
+      digitFreq: [
+        new Array(10).fill(0),
+        new Array(10).fill(0),
+        new Array(10).fill(0),
+        new Array(10).fill(0)
+      ],
+      // num -> [allTimeHits, top3Hits, recentHits, recentTop3Hits, lastDate]
+      nums: new Map()
+    };
+  }
+
+  const prizeStmt = db.prepare(
+    'SELECT operator_code, draw_date, number_4d, prize_tier FROM draw_prizes ORDER BY draw_date DESC'
+  );
+
+  for (const row of prizeStmt.iterate()) {
+    const num = row.number_4d;
+    if (!/^\d{4}$/.test(num)) continue;
+    const isTop3 = row.prize_tier === '1st' || row.prize_tier === '2nd' || row.prize_tier === '3rd';
+    const d0 = num.charCodeAt(0) - 48;
+    const d1 = num.charCodeAt(1) - 48;
+    const d2 = num.charCodeAt(2) - 48;
+    const d3 = num.charCodeAt(3) - 48;
+
+    const targetScopes = ['ALL', row.operator_code];
+    for (const sc of targetScopes) {
+      const st = state[sc];
+      if (!st) continue;
+      st.totalRecords++;
+      if (st.digitSampled < st.digitSampleCap) {
+        st.digitFreq[0][d0]++;
+        st.digitFreq[1][d1]++;
+        st.digitFreq[2][d2]++;
+        st.digitFreq[3][d3]++;
+        st.digitSampled++;
+      }
+      const inRecent = row.draw_date >= cutoffs365[sc];
+      let rec = st.nums.get(num);
+      if (!rec) {
+        rec = [0, 0, 0, 0, row.draw_date];
+        st.nums.set(num, rec);
+      }
+      rec[0]++;
+      if (isTop3) rec[1]++;
+      if (inRecent) {
+        rec[2]++;
+        if (isTop3) rec[3]++;
+      }
+    }
+  }
+
+  const operatorsOut = {};
+  for (const sc of scopes) {
+    const st = state[sc];
+    const entries = [...st.nums.entries()];
+
+    // Hot numbers: most frequent in last 365 days
+    const hotSorted = entries
+      .filter(([, r]) => r[2] > 0)
+      .sort((a, b) => b[1][2] - a[1][2] || b[1][3] - a[1][3] || b[1][0] - a[1][0] || (a[1][4] < b[1][4] ? 1 : -1))
+      .slice(0, 12)
+      .map(([num, r]) => ({
+        num,
+        recentHits: r[2],
+        allTimeHits: r[0],
+        top3Hits: r[1],
+        lastDate: r[4]
+      }));
+
+    // Overdue numbers: historically frequent numbers with the longest gap since last draw
+    const minHistDefault = sc === 'ALL' ? 75 : sc === 'G' || sc === 'N' ? 5 : sc === 'K' || sc === 'B' || sc === 'W' ? 8 : 11;
+    let overduePool = entries.filter(([, r]) => r[0] >= minHistDefault);
+    if (overduePool.length < 24) {
+      const avgHits = entries.length > 0 ? st.totalRecords / entries.length : 1;
+      overduePool = entries.filter(([, r]) => r[0] >= Math.max(2, Math.floor(avgHits)));
+    }
+    const overdueSorted = overduePool
+      .sort((a, b) => (a[1][4] < b[1][4] ? -1 : a[1][4] > b[1][4] ? 1 : b[1][0] - a[1][0]))
+      .slice(0, 12)
+      .map(([num, r]) => ({
+        num,
+        allTimeHits: r[0],
+        top3Hits: r[1],
+        lastDate: r[4],
+        daysSince: daysBetween(st.latestDate, r[4])
+      }));
+
+    // Deterministic daily AI picks seeded by latestDate + scope
+    const rng = mulberry32(`${st.latestDate}:${sc}:4dnova-ai-v1`);
+    const hotWeights = st.digitFreq.map((arr) => arr.map((v) => Math.max(1, v * v)));
+    const coldWeights = st.digitFreq.map((arr) => {
+      const maxV = Math.max(...arr, 1);
+      return arr.map((v) => Math.max(1, (maxV - v + 1) * (maxV - v + 1)));
+    });
+
+    const hotPickSet = new Set();
+    if (hotSorted[0]) hotPickSet.add(hotSorted[0].num);
+    if (hotSorted[1]) hotPickSet.add(hotSorted[1].num);
+    let guard = 0;
+    while (hotPickSet.size < 4 && guard++ < 200) {
+      const candidate = [0, 1, 2, 3].map((p) => pickWeightedDigit(hotWeights[p], rng)).join('');
+      hotPickSet.add(candidate);
+    }
+
+    const coldPickSet = new Set();
+    if (overdueSorted[0]) coldPickSet.add(overdueSorted[0].num);
+    if (overdueSorted[1]) coldPickSet.add(overdueSorted[1].num);
+    guard = 0;
+    while (coldPickSet.size < 4 && guard++ < 200) {
+      const candidate = [0, 1, 2, 3].map((p) => pickWeightedDigit(coldWeights[p], rng)).join('');
+      coldPickSet.add(candidate);
+    }
+
+    const balancedSet = new Set();
+    guard = 0;
+    while (balancedSet.size < 4 && guard++ < 800) {
+      const candidate = [0, 1, 2, 3].map((p) => pickWeightedDigit(st.digitFreq[p], rng)).join('');
+      if (isBalanced4D(candidate)) balancedSet.add(candidate);
+    }
+    while (balancedSet.size < 4) {
+      balancedSet.add(String(Math.floor(rng() * 10000)).padStart(4, '0'));
+    }
+
+    const hotArr = [...hotPickSet];
+    const coldArr = [...coldPickSet];
+    const balArr = [...balancedSet];
+
+    const jackpotPairs = [
+      [hotArr[0] || '1688', coldArr[0] || '2388'],
+      [balArr[0] || '3689', hotArr[2] || balArr[1] || '4829']
+    ];
+
+    operatorsOut[sc] = {
+      latestDate: st.latestDate,
+      totalDraws: st.totalDraws,
+      totalRecords: st.totalRecords,
+      digitSampled: st.digitSampled,
+      hotNumbers: hotSorted,
+      overdueNumbers: overdueSorted,
+      digitFreq: st.digitFreq,
+      dailyPicks: {
+        hot: hotArr,
+        cold: coldArr,
+        balanced: balArr,
+        jackpot: jackpotPairs
+      }
+    };
+  }
+
+  return {
+    generatedAt: new Date().toISOString(),
+    earliestDate: stats.earliestDate,
+    latestDate: stats.latestDate,
+    totalDraws: stats.operatorDraws,
+    totalRecords: stats.winningRecords,
+    operators: operatorsOut
+  };
 }
 
 main();

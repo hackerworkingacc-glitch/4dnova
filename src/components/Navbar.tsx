@@ -5,6 +5,7 @@ import {
   CalendarClock,
   BarChart3,
   BookOpen,
+  Sparkles,
   ChevronDown,
   Menu,
   X,
@@ -64,6 +65,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
       label: t('4D Dictionary', '万字图'),
       icon: BookOpen,
       active: cleanPath.startsWith('/4d-dictionary')
+    },
+    {
+      path: '/ai-picks',
+      label: t('AI Picks', 'AI 推荐'),
+      icon: Sparkles,
+      active: cleanPath.startsWith('/ai-picks')
     }
   ];
 
