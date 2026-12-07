@@ -327,8 +327,8 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
         : sgData?.S?.DD;
 
   const tabs: { key: Region; label: string; path: string }[] = [
-    { key: 'west', label: t('West Malaysia', '万能 多多 大马彩'), path: '/' },
-    { key: 'east', label: t('East Malaysia', '沙巴 砂劳越'), path: '/sabah-sarawak-4d-results' },
+    { key: 'west', label: t('West Malaysia', '西马'), path: '/' },
+    { key: 'east', label: t('East Malaysia', '东马'), path: '/sabah-sarawak-4d-results' },
     { key: 'sg', label: t('Singapore', '新加坡'), path: '/singapore-4d-results' }
   ];
 

@@ -276,8 +276,9 @@ export const DictionaryPage: React.FC = () => {
                     </div>
                   )}
                   <div className="border-t border-[#EFECE4] pt-2.5 text-center">
-                    <div className="text-xs font-bold text-[#111827]">{entry?.[0] || '—'}</div>
-                    <div className="mt-0.5 text-xs text-[#6B7280]">{entry?.[1] || ''}</div>
+                    <div className="text-xs leading-snug font-bold text-[#111827] break-words">
+                      {isZh ? entry?.[1] || entry?.[0] || '—' : entry?.[0] || entry?.[1] || '—'}
+                    </div>
                   </div>
                 </div>
               );
@@ -339,8 +340,9 @@ export const DictionaryPage: React.FC = () => {
                     )}
 
                     <div className="border-t border-[#F3F0E8] pt-2 text-center">
-                      <div className="text-xs font-bold text-[#111827]">{item.en}</div>
-                      <div className="mt-0.5 text-xs text-[#6B7280]">{item.zh}</div>
+                      <div className="text-xs leading-snug font-bold text-[#111827] break-words">
+                        {isZh ? item.zh || item.en || '—' : item.en || item.zh || '—'}
+                      </div>
                     </div>
                   </div>
                 ))}

@@ -27,13 +27,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ compact = false, showZhSub
       <span className="flex flex-col leading-none">
         <span className={`font-extrabold tracking-tight ${compact ? 'text-lg' : 'text-[21px]'}`}>
           <span className="text-[#E6B958]">4D</span>
-          <span className="text-white">Nova</span>
+          <span className="text-white">{showZhSub ? '星耀' : 'Nova'}</span>
         </span>
-        {showZhSub && !compact && (
-          <span className="mt-0.5 text-[10px] font-medium tracking-[0.18em] text-[#C89B3C]/90">
-            星耀万字
-          </span>
-        )}
       </span>
     </span>
   );

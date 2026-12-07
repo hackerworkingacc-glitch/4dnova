@@ -267,6 +267,9 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
               </span>
             </div>
           </div>
+          <p className="mt-2 text-center text-[10px] text-gray-400">
+            {t('* Estimated pool synced live; verify with official operator.', '* 实时同步官方预计奖池，最终金额以官方公布为准。')}
+          </p>
         </div>
       )}
     </article>

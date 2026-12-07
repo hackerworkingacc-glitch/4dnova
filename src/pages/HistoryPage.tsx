@@ -192,7 +192,7 @@ const LazyHistoryTableCard: React.FC<LazyHistoryTableCardProps> = ({
 export const HistoryPage: React.FC = () => {
   const { num4d: urlNum } = useParams<{ num4d?: string }>();
   const navigate = useNavigate();
-  const { t, toPath } = useLanguage();
+  const { isZh, t, toPath } = useLanguage();
 
   const [inputNum, setInputNum] = useState(urlNum || '1234');
   const [searchedNum, setSearchedNum] = useState(urlNum || '');
@@ -528,9 +528,10 @@ export const HistoryPage: React.FC = () => {
                     <div className="my-4 flex items-center justify-center">
                       <DreamIllustration en={entry?.[0]} zh={entry?.[1]} num={s.num} source={s.key} compact />
                     </div>
-                    <div className="flex items-baseline justify-between gap-2 border-t border-[#EFECE4] pt-2.5">
-                      <span className="truncate text-xs font-bold text-[#111827]">{entry?.[0] || '—'}</span>
-                      <span className="shrink-0 text-xs font-medium text-[#6B7280]">{entry?.[1] || ''}</span>
+                    <div className="border-t border-[#EFECE4] pt-2.5 text-center">
+                      <div className="text-xs leading-snug font-bold text-[#111827] break-words">
+                        {isZh ? entry?.[1] || entry?.[0] || '—' : entry?.[0] || entry?.[1] || '—'}
+                      </div>
                     </div>
                   </div>
                 );

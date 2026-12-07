@@ -24,7 +24,7 @@ export const InfoPage: React.FC<InfoPageProps> = ({ slug }) => {
       return;
     }
     setLoading(true);
-    fetch(`/data/pages/${lang}.json`)
+    fetch(`/data/pages/${lang}.json?v=2`, { cache: 'no-cache' })
       .then((r) => r.json())
       .then((data: Record<string, InfoPageEntry>) => {
         cache[lang] = data;

@@ -44,7 +44,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="mt-6 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-5 text-[11px] text-gray-500 sm:flex-row">
-          <span>© {new Date().getFullYear()} 4DNova. {t('All rights reserved.', '保留所有权利。')}</span>
+          <span>© {new Date().getFullYear()} {t('4DNova', '4D星耀')}. {t('All rights reserved.', '保留所有权利。')}</span>
           <span>
             {t(
               'Information portal only. Please verify winning tickets with official operators.',

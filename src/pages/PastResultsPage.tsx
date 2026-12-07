@@ -390,8 +390,8 @@ export const PastResultsPage: React.FC = () => {
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <div className="inline-flex flex-wrap rounded-full border border-[#E5DFD2] bg-white p-1 shadow-2xs">
           {[
-            { key: 'a' as const, label: t('West Malaysia', '万能 多多 大马彩'), hasData: hasWest },
-            { key: 'b' as const, label: t('East Malaysia', '沙巴 砂劳越'), hasData: hasEast },
+            { key: 'a' as const, label: t('West Malaysia', '西马'), hasData: hasWest },
+            { key: 'b' as const, label: t('East Malaysia', '东马'), hasData: hasEast },
             { key: 'c' as const, label: t('Singapore', '新加坡'), hasData: hasSg },
             {
               key: 'kh' as const,
