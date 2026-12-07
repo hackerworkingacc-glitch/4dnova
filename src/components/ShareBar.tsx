@@ -1,17 +1,24 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Share2, Copy, Check, X as CloseIcon, Smartphone } from 'lucide-react';
+import { toCanvas } from 'html-to-image';
+import {
+  Share2,
+  Copy,
+  Check,
+  X as CloseIcon,
+  Download,
+  Image as ImageIcon,
+  Loader2,
+  Send
+} from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 export interface ShareMenuButtonProps {
   title: string;
   text: string;
   url?: string;
-  /**
-   * 'card-light' -> translucent white icon button for dark card headers (Damacai, Toto, SG, Sabah, etc.)
-   * 'card-dark'  -> translucent dark icon button for bright yellow card headers (Magnum)
-   * 'pill'       -> compact white pill button with label for toolbars (Past Results, History, Dictionary, AI Picks)
-   */
+  captureRef?: React.RefObject<HTMLElement | null>;
+  fileName?: string;
   variant?: 'card-light' | 'card-dark' | 'pill';
   className?: string;
 }
@@ -62,16 +69,121 @@ async function copyTextSafe(value: string): Promise<void> {
   }
 }
 
+async function copyImageBlobSafe(blob: Blob): Promise<boolean> {
+  try {
+    if (
+      typeof navigator !== 'undefined' &&
+      navigator.clipboard &&
+      typeof navigator.clipboard.write === 'function' &&
+      typeof ClipboardItem !== 'undefined'
+    ) {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      return true;
+    }
+  } catch {
+    // Fallback handled by caller
+  }
+  return false;
+}
+
+async function renderBrandedCardSnapshot(
+  el: HTMLElement,
+  isZh: boolean
+): Promise<{ blob: Blob; dataUrl: string }> {
+  const cardCanvas = await toCanvas(el, {
+    pixelRatio: 2,
+    cacheBust: true,
+    skipFonts: true,
+    backgroundColor: '#FFFFFF',
+    filter: (node) => {
+      if (node instanceof HTMLElement && node.dataset?.shareIgnore === 'true') {
+        return false;
+      }
+      return true;
+    }
+  });
+
+  // Composite onto a sleek warm-parchment poster with 4DNova watermark footer
+  const pad = 28;
+  const footerH = 64;
+  const out = document.createElement('canvas');
+  out.width = cardCanvas.width + pad * 2;
+  out.height = cardCanvas.height + pad * 2 + footerH;
+  const ctx = out.getContext('2d');
+  if (!ctx) {
+    const fallbackUrl = cardCanvas.toDataURL('image/png');
+    const fallbackBlob = await new Promise<Blob>((resolve, reject) =>
+      cardCanvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/png')
+    );
+    return { blob: fallbackBlob, dataUrl: fallbackUrl };
+  }
+
+  ctx.fillStyle = '#F7F5F0';
+  ctx.fillRect(0, 0, out.width, out.height);
+
+  // Subtle card drop shadow
+  ctx.save();
+  ctx.shadowColor = 'rgba(15, 18, 24, 0.14)';
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 8;
+  ctx.drawImage(cardCanvas, pad, pad);
+  ctx.restore();
+
+  // Branded watermark strip at bottom
+  const footerY = cardCanvas.height + pad + 18;
+  ctx.fillStyle = '#0F1218';
+  ctx.beginPath();
+  const r = 16;
+  const fx = pad;
+  const fw = cardCanvas.width;
+  const fh = footerH - 8;
+  ctx.moveTo(fx + r, footerY);
+  ctx.lineTo(fx + fw - r, footerY);
+  ctx.quadraticCurveTo(fx + fw, footerY, fx + fw, footerY + r);
+  ctx.lineTo(fx + fw, footerY + fh - r);
+  ctx.quadraticCurveTo(fx + fw, footerY + fh, fx + fw - r, footerY + fh);
+  ctx.lineTo(fx + r, footerY + fh);
+  ctx.quadraticCurveTo(fx, footerY + fh, fx, footerY + fh - r);
+  ctx.lineTo(fx, footerY + r);
+  ctx.quadraticCurveTo(fx, footerY, fx + r, footerY);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#E6B958';
+  ctx.font = '700 22px system-ui, -apple-system, sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(isZh ? '✦ 4D星耀 · 实时开彩成绩' : '✦ 4DNova · Live 4D Results', fx + 22, footerY + fh / 2);
+
+  ctx.fillStyle = '#D1D5DB';
+  ctx.font = '600 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText('dresults-4f6ef.web.app', fx + fw - 22, footerY + fh / 2);
+
+  const dataUrl = out.toDataURL('image/png');
+  const blob = await new Promise<Blob>((resolve, reject) =>
+    out.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/png')
+  );
+  return { blob, dataUrl };
+}
+
 export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
   title,
   text,
   url,
+  captureRef,
+  fileName,
   variant = 'card-light',
   className = ''
 }) => {
-  const { t } = useLanguage();
+  const { isZh, t } = useLanguage();
   const [open, setOpen] = useState(false);
-  const [feedback, setFeedback] = useState<'none' | 'copied' | 'wechat'>('none');
+  const [feedback, setFeedback] = useState<{ kind: 'none' | 'info'; msg: string }>({
+    kind: 'none',
+    msg: ''
+  });
+  const [capturing, setCapturing] = useState(false);
+  const [snapUrl, setSnapUrl] = useState<string | null>(null);
+  const [snapBlob, setSnapBlob] = useState<Blob | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -82,41 +194,139 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
+  // Capture crisp 2x HD snapshot automatically whenever modal opens on a draw card!
+  useEffect(() => {
+    if (!open || !captureRef?.current) return;
+    let cancelled = false;
+    setCapturing(true);
+    setSnapUrl(null);
+    setSnapBlob(null);
+    renderBrandedCardSnapshot(captureRef.current, isZh)
+      .then(({ blob, dataUrl }) => {
+        if (cancelled) return;
+        setSnapBlob(blob);
+        setSnapUrl(dataUrl);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setSnapBlob(null);
+          setSnapUrl(null);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setCapturing(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, captureRef, isZh]);
+
   const fullUrl =
     url || (typeof window !== 'undefined' ? window.location.href : 'https://dresults-4f6ef.web.app/');
   const combinedMessage = `${text}\n${fullUrl}`;
+  const cleanFileName =
+    (fileName || `4DNova-${title}`.replace(/[^a-zA-Z0-9\u4e00-\u9fff-_]+/g, '-').slice(0, 48)) +
+    '.png';
 
-  const handleCopy = async () => {
+  const flashMsg = (msg: string, durationMs = 3600) => {
+    setFeedback({ kind: 'info', msg });
+    window.setTimeout(() => setFeedback({ kind: 'none', msg: '' }), durationMs);
+  };
+
+  const makePngFile = () => (snapBlob ? new File([snapBlob], cleanFileName, { type: 'image/png' }) : null);
+
+  const canShareImageFile = () => {
+    const file = makePngFile();
+    if (!file || typeof navigator === 'undefined' || typeof navigator.share !== 'function') return false;
+    try {
+      return typeof navigator.canShare === 'function' ? navigator.canShare({ files: [file] }) : false;
+    } catch {
+      return false;
+    }
+  };
+
+  const handleShareImageNative = async (): Promise<boolean> => {
+    const file = makePngFile();
+    if (file && canShareImageFile()) {
+      try {
+        await navigator.share({
+          files: [file],
+          title,
+          text: `${title} · ${fullUrl}`
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  };
+
+  const handleCopyImage = async () => {
+    if (snapBlob) {
+      const ok = await copyImageBlobSafe(snapBlob);
+      if (ok) {
+        flashMsg(
+          t(
+            'HD Snapshot Image copied! Press Ctrl+V in WeChat, WhatsApp or Telegram to send.',
+            '高清成绩图已复制！直接在微信、WhatsApp 或 Telegram 聊天框粘贴（Ctrl+V）即可发图！'
+          )
+        );
+        return;
+      }
+    }
     await copyTextSafe(combinedMessage);
-    setFeedback('copied');
-    window.setTimeout(() => setFeedback('none'), 2400);
+    flashMsg(t('Result text copied to clipboard!', '成绩文字已复制到剪贴板！'));
+  };
+
+  const handleDownloadImage = () => {
+    if (!snapUrl) return;
+    const a = document.createElement('a');
+    a.href = snapUrl;
+    a.download = cleanFileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    flashMsg(t('HD Snapshot saved! Send it directly in WeChat or WhatsApp.', '高清成绩图已保存！可直接在微信或 WhatsApp 相册发图。'));
   };
 
   const handleWeChat = async () => {
-    await copyTextSafe(combinedMessage);
-    setFeedback('wechat');
-    window.setTimeout(() => setFeedback('none'), 4000);
-  };
+    // 1. Mobile (iOS / Android): OS share sheet sends the ACTUAL PNG IMAGE straight into WeChat!
+    if (await handleShareImageNative()) return;
 
-  const handleNativeShare = async () => {
-    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ title, text, url: fullUrl });
-        setOpen(false);
+    // 2. Desktop PC (Windows / Mac): Copy the ACTUAL PNG IMAGE to clipboard so user just Ctrl+V in WeChat!
+    if (snapBlob) {
+      const copiedImg = await copyImageBlobSafe(snapBlob);
+      if (copiedImg) {
+        flashMsg(
+          t(
+            'HD Snapshot copied for WeChat! Open WeChat & press Ctrl+V to send the picture (WeChat blocks external web auto-launch).',
+            '高清成绩图已复制！打开电脑微信按 Ctrl+V 即可直接发送图片（微信禁止外部网页直接唤起聊天窗口）。'
+          ),
+          5200
+        );
         return;
-      } catch {
-        // dismissed
       }
     }
-    await handleCopy();
+    await copyTextSafe(combinedMessage);
+    flashMsg(
+      t(
+        'Copied! Open WeChat and paste directly into any chat or group.',
+        '已复制完整成绩！打开微信即可直接粘贴发给好友或群组。'
+      ),
+      4200
+    );
+  };
+
+  const handleCopyText = async () => {
+    await copyTextSafe(combinedMessage);
+    flashMsg(t('Formatted result text copied!', '完整成绩文字已复制！'));
   };
 
   const waHref = `https://wa.me/?text=${encodeURIComponent(combinedMessage)}`;
   const tgHref = `https://t.me/share/url?url=${encodeURIComponent(fullUrl)}&text=${encodeURIComponent(text)}`;
   const fbHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(fullUrl)}&quote=${encodeURIComponent(text)}`;
   const xHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(fullUrl)}`;
-
-  const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
   const triggerCls =
     variant === 'card-dark'
@@ -129,12 +339,13 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
     <>
       <button
         type="button"
+        data-share-ignore="true"
         onClick={(e) => {
           e.stopPropagation();
-          setFeedback('none');
+          setFeedback({ kind: 'none', msg: '' });
           setOpen(true);
         }}
-        title={t('Share result', '分享成绩')}
+        title={t('Share HD Snapshot / Result', '分享高清成绩图 / 文字')}
         aria-label={t(`Share ${title}`, `分享 ${title}`)}
         className={`${triggerCls} ${className}`}
       >
@@ -146,18 +357,20 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
         typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 backdrop-blur-xs sm:items-center sm:p-4"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-3 backdrop-blur-xs sm:items-center sm:p-4"
             onClick={() => setOpen(false)}
           >
             <div
-              className="w-full max-w-md overflow-hidden rounded-3xl border border-[#E5DFD2] bg-white shadow-2xl"
+              className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl border border-[#E5DFD2] bg-white shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}
-              <div className="flex items-center justify-between border-b border-[#EFECE4] bg-[#0F1218] px-5 py-4 text-white">
+              <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#EFECE4] bg-[#0F1218] px-5 py-3.5 text-white">
                 <div className="min-w-0">
                   <div className="text-[10px] font-bold tracking-[0.14em] text-[#E6B958] uppercase">
-                    {t('Share To Social', '分享至社交平台')}
+                    {captureRef
+                      ? t('HD Snapshot & Social Share', '高清成绩图 & 社交分享')
+                      : t('Share To Social', '分享至社交平台')}
                   </div>
                   <h3 className="mt-0.5 truncate text-base font-extrabold">{title}</h3>
                 </div>
@@ -171,31 +384,115 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                 </button>
               </div>
 
-              {/* Share Platform Grid (6 Platforms incl. WeChat) */}
-              <div className="p-5">
-                <div className="grid grid-cols-3 gap-2.5">
+              <div className="p-4 sm:p-5">
+                {/* HD Card Snapshot Preview & Direct Image Actions */}
+                {captureRef && (
+                  <div className="mb-4 overflow-hidden rounded-2xl border border-[#E5DFD2] bg-[#F7F5F0] p-3">
+                    <div className="mb-2 flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#6B5B3E]">
+                        <ImageIcon className="h-3.5 w-3.5 text-[#C89B3C]" />
+                        <span>{t('HD Result Snapshot', '高清成绩海报截图')}</span>
+                      </span>
+                      {snapUrl && (
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                          PNG · 2× HD
+                        </span>
+                      )}
+                    </div>
+
+                    {capturing ? (
+                      <div className="flex h-44 flex-col items-center justify-center gap-2 rounded-xl bg-white/70 text-xs font-semibold text-gray-500">
+                        <Loader2 className="h-5 w-5 animate-spin text-[#C89B3C]" />
+                        <span>{t('Generating HD Snapshot...', '正在生成高清成绩图...')}</span>
+                      </div>
+                    ) : snapUrl ? (
+                      <div className="flex justify-center">
+                        <img
+                          src={snapUrl}
+                          alt={`${title} snapshot`}
+                          className="max-h-56 w-auto rounded-xl border border-[#E5DFD2] object-contain shadow-sm"
+                        />
+                      </div>
+                    ) : (
+                      <div className="rounded-xl bg-white p-3 text-center text-xs text-gray-400">
+                        {t('Snapshot unavailable — share text below', '暂无法生成截图，可使用下方文字分享')}
+                      </div>
+                    )}
+
+                    {/* Primary Snapshot Action Buttons */}
+                    {snapUrl && (
+                      <div className="mt-3 grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void handleCopyImage()}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F1218] px-3 py-2.5 text-xs font-bold text-[#F0CB75] shadow-xs transition hover:bg-[#1E2433]"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                          <span>{t('Copy Image', '复制高清图片')}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleDownloadImage}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#C89B3C]/60 bg-[#FBF5E6] px-3 py-2.5 text-xs font-bold text-[#4A3C22] transition hover:bg-[#F3E6C4]"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          <span>{t('Save PNG', '保存成绩图')}</span>
+                        </button>
+                        {canShareImageFile() && (
+                          <button
+                            type="button"
+                            onClick={() => void handleShareImageNative()}
+                            className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#C89B3C] to-[#E6B958] px-4 py-2.5 text-xs font-extrabold text-[#0F1218] shadow-xs transition hover:brightness-105"
+                          >
+                            <Send className="h-3.5 w-3.5" />
+                            <span>
+                              {t(
+                                'Send Snapshot Directly (WeChat / WhatsApp / More)',
+                                '直接发送高清图（微信 / WhatsApp / 更多应用）'
+                              )}
+                            </span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Feedback Toast */}
+                {feedback.kind === 'info' && (
+                  <div className="mb-3.5 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs leading-relaxed font-semibold text-emerald-800">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                    <span>{feedback.msg}</span>
+                  </div>
+                )}
+
+                {/* 6-Platform Share Grid */}
+                <div className="mb-2 text-[10px] font-bold tracking-wider text-gray-400 uppercase">
+                  {t('Share To Platform', '快捷分享平台')}
+                </div>
+                <div className="grid grid-cols-3 gap-2">
                   <a
                     href={waHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EFECE4] bg-[#FAF8F4] px-2 py-3.5 text-center transition hover:border-[#25D366]/60 hover:bg-[#ECFDF5]"
+                    className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EFECE4] bg-[#FAF8F4] px-2 py-3 text-center transition hover:border-[#25D366]/60 hover:bg-[#ECFDF5]"
                   >
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xs">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xs">
                       <WhatsAppIcon />
                     </span>
-                    <span className="text-xs font-bold text-[#111827]">WhatsApp</span>
+                    <span className="text-[11px] font-bold text-[#111827]">WhatsApp</span>
                   </a>
 
                   <button
                     type="button"
                     onClick={() => void handleWeChat()}
-                    className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EFECE4] bg-[#FAF8F4] px-2 py-3.5 text-center transition hover:border-[#07C160]/60 hover:bg-[#ECFDF5]"
+                    className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EFECE4] bg-[#FAF8F4] px-2 py-3 text-center transition hover:border-[#07C160]/60 hover:bg-[#ECFDF5]"
                   >
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#07C160] text-white shadow-xs">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#07C160] text-white shadow-xs">
                       <WeChatIcon />
                     </span>
-                    <span className="text-xs font-bold text-[#111827]">
-                      {t('WeChat', '微信')}
+                    <span className="text-[11px] font-bold text-[#111827]">
+                      {t('WeChat', '微信发图')}
                     </span>
                   </button>
 
@@ -203,92 +500,59 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                     href={tgHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EFECE4] bg-[#FAF8F4] px-2 py-3.5 text-center transition hover:border-[#229ED9]/60 hover:bg-[#EFF8FF]"
+                    className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EFECE4] bg-[#FAF8F4] px-2 py-3 text-center transition hover:border-[#229ED9]/60 hover:bg-[#EFF8FF]"
                   >
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#229ED9] text-white shadow-xs">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#229ED9] text-white shadow-xs">
                       <TelegramIcon />
                     </span>
-                    <span className="text-xs font-bold text-[#111827]">Telegram</span>
+                    <span className="text-[11px] font-bold text-[#111827]">Telegram</span>
                   </a>
 
                   <a
                     href={fbHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EFECE4] bg-[#FAF8F4] px-2 py-3.5 text-center transition hover:border-[#1877F2]/60 hover:bg-[#EFF6FF]"
+                    className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EFECE4] bg-[#FAF8F4] px-2 py-3 text-center transition hover:border-[#1877F2]/60 hover:bg-[#EFF6FF]"
                   >
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1877F2] text-white shadow-xs">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1877F2] text-white shadow-xs">
                       <FacebookIcon />
                     </span>
-                    <span className="text-xs font-bold text-[#111827]">Facebook</span>
+                    <span className="text-[11px] font-bold text-[#111827]">Facebook</span>
                   </a>
 
                   <a
                     href={xHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EFECE4] bg-[#FAF8F4] px-2 py-3.5 text-center transition hover:border-[#0F1218]/50 hover:bg-gray-100"
+                    className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EFECE4] bg-[#FAF8F4] px-2 py-3 text-center transition hover:border-[#0F1218]/50 hover:bg-gray-100"
                   >
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0F1218] text-white shadow-xs">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0F1218] text-white shadow-xs">
                       <XIcon />
                     </span>
-                    <span className="text-xs font-bold text-[#111827]">X</span>
+                    <span className="text-[11px] font-bold text-[#111827]">X</span>
                   </a>
 
                   <button
                     type="button"
-                    onClick={() => void handleCopy()}
-                    className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EFECE4] bg-[#FAF8F4] px-2 py-3.5 text-center transition hover:border-[#C89B3C]/60 hover:bg-[#FBF5E6]"
+                    onClick={() => void handleCopyText()}
+                    className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EFECE4] bg-[#FAF8F4] px-2 py-3 text-center transition hover:border-[#C89B3C]/60 hover:bg-[#FBF5E6]"
                   >
-                    <span
-                      className={`flex h-10 w-10 items-center justify-center rounded-full text-white shadow-xs transition ${
-                        feedback === 'copied' ? 'bg-emerald-600' : 'bg-[#4B5563]'
-                      }`}
-                    >
-                      {feedback === 'copied' ? <Check className="h-5 w-5" /> : <Copy className="h-4 w-4" />}
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#4B5563] text-white shadow-xs">
+                      <Copy className="h-4 w-4" />
                     </span>
-                    <span className="text-xs font-bold text-[#111827]">
-                      {feedback === 'copied' ? t('Copied!', '已复制') : t('Copy', '复制文字')}
+                    <span className="text-[11px] font-bold text-[#111827]">
+                      {t('Copy Text', '复制文字')}
                     </span>
                   </button>
                 </div>
 
-                {/* WeChat / Copy Toast */}
-                {feedback !== 'none' && (
-                  <div className="mt-3 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800">
-                    <Check className="h-4 w-4 shrink-0 text-emerald-600" />
-                    <span>
-                      {feedback === 'wechat'
-                        ? t(
-                            'Copied! Open WeChat and paste directly into any chat or group.',
-                            '已复制完整内容！打开微信即可直接粘贴发给好友或微信群。'
-                          )
-                        : t('Copied to clipboard!', '已复制到剪贴板！')}
-                    </span>
-                  </div>
-                )}
-
-                {/* Native OS Share Button (shows WeChat/WhatsApp/Messages natively on iOS & Android!) */}
-                {canNativeShare && (
-                  <button
-                    type="button"
-                    onClick={() => void handleNativeShare()}
-                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0F1218] px-4 py-2.5 text-xs font-bold text-[#F0CB75] transition hover:bg-[#1E2433]"
-                  >
-                    <Smartphone className="h-4 w-4" />
-                    <span>{t('More Apps (System Share)', '更多应用（系统分享菜单）')}</span>
-                  </button>
-                )}
-
-                {/* Compact Preview of Shared Text */}
-                <div className="mt-3.5 rounded-2xl border border-[#EFECE4] bg-[#FAF8F4] p-3">
-                  <div className="mb-1 text-[10px] font-bold tracking-wider text-[#9A7020] uppercase">
-                    {t('Message Preview', '分享内容预览')}
-                  </div>
-                  <pre className="max-h-28 overflow-y-auto whitespace-pre-wrap font-sans text-[11px] leading-relaxed text-gray-600">
-                    {text}
-                  </pre>
-                </div>
+                {/* Helpful WeChat note */}
+                <p className="mt-3 text-center text-[10px] leading-relaxed text-gray-400">
+                  {t(
+                    'Tip: On mobile, tap "WeChat" or "Send Snapshot" to send the PNG directly. On PC, it copies the HD image — just press Ctrl+V in WeChat or WhatsApp.',
+                    '提示：手机端点击「微信发图」或「直接发送高清图」可直接唤起系统分享发图；电脑端会自动复制高清图片，在微信/WhatsApp 按 Ctrl+V 即可发送。'
+                  )}
+                </p>
               </div>
             </div>
           </div>,
