@@ -270,21 +270,21 @@ export const DictionaryPage: React.FC = () => {
               return (
                 <div
                   key={src.key}
-                  className="flex flex-col justify-between rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/70 p-4"
+                  className="flex flex-col justify-between rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/70 p-3 sm:p-4"
                 >
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-bold text-[#4B5563]">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold whitespace-nowrap text-[#4B5563] sm:gap-1.5 sm:text-xs">
                       <img src={src.logo} alt={src.name} className="h-4 w-4 shrink-0 rounded object-contain" />
-                      <span className="truncate">{src.name}</span>
+                      <span>{src.name}</span>
                     </span>
                     {src.key === 'tpk' ? (
-                      <span className="font-mono-num rounded-md bg-white px-2 py-0.5 text-xs font-bold text-[#111827] ring-1 ring-[#E5DFD2]">
+                      <span className="font-mono-num shrink-0 rounded-md bg-white px-1.5 py-0.5 text-[11px] font-bold text-[#111827] ring-1 ring-[#E5DFD2] sm:px-2 sm:text-xs">
                         {num}
                       </span>
                     ) : (
                       <Link
                         to={toPath(`/4d-history/${num}`)}
-                        className="font-mono-num rounded-md bg-[#0F1218] px-2 py-0.5 text-xs font-bold text-[#E6B958] hover:bg-[#C89B3C] hover:text-[#0F1218]"
+                        className="font-mono-num shrink-0 rounded-md bg-[#0F1218] px-1.5 py-0.5 text-[11px] font-bold text-[#E6B958] hover:bg-[#C89B3C] hover:text-[#0F1218] sm:px-2 sm:text-xs"
                       >
                         {num}
                       </Link>
