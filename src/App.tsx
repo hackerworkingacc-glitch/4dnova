@@ -35,12 +35,16 @@ const AppShell: React.FC = () => {
 
   const renderLocaleRoutes = (prefix: string) => (
     <>
-      <Route path={`${prefix}/`} element={<LiveResultsPage region="west" />} />
-      {prefix !== '' && <Route path={prefix} element={<LiveResultsPage region="west" />} />}
+      <Route path={`${prefix}/`} element={<LiveResultsPage region="auto" />} />
+      {prefix !== '' && <Route path={prefix} element={<LiveResultsPage region="auto" />} />}
+      <Route path={`${prefix}/west-malaysia-4d-results`} element={<LiveResultsPage region="west" />} />
+      <Route path={`${prefix}/west-malaysia-4d-results/`} element={<LiveResultsPage region="west" />} />
       <Route path={`${prefix}/sabah-sarawak-4d-results`} element={<LiveResultsPage region="east" />} />
       <Route path={`${prefix}/sabah-sarawak-4d-results/`} element={<LiveResultsPage region="east" />} />
       <Route path={`${prefix}/singapore-4d-results`} element={<LiveResultsPage region="sg" />} />
       <Route path={`${prefix}/singapore-4d-results/`} element={<LiveResultsPage region="sg" />} />
+      <Route path={`${prefix}/cambodia-4d-results`} element={<LiveResultsPage region="cambodia" />} />
+      <Route path={`${prefix}/cambodia-4d-results/`} element={<LiveResultsPage region="cambodia" />} />
 
       <Route path={`${prefix}/past-results`} element={<PastResultsPage />} />
       <Route path={`${prefix}/past-results/:date`} element={<PastResultsPage />} />

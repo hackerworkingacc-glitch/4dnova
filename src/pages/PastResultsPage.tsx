@@ -142,7 +142,7 @@ export const PastResultsPage: React.FC = () => {
         a: Boolean(content.a || content.ops?.D || content.ops?.M || content.ops?.T),
         b: Boolean(content.b || content.ops?.K || content.ops?.B || content.ops?.W),
         c: Boolean(content.c || content.ops?.S),
-        kh: Boolean(content.g || content.n)
+        kh: Boolean(content.g || content.n || content.p || content.h)
       };
       // Always prefer user's chosen tab (default: West Malaysia 'a') whenever it has results on this date!
       // Only fall back temporarily to Cambodia ('kh') on Mon/Tue/Thu/Fri when MY/SG didn't draw.
@@ -206,9 +206,11 @@ export const PastResultsPage: React.FC = () => {
     setCalMonth(d.getMonth());
   };
 
-  const hasCambodia = Boolean(dayContent?.g || dayContent?.n);
+  const hasCambodia = Boolean(dayContent?.g || dayContent?.n || dayContent?.p || dayContent?.h);
   const gdFeed = useMemo(() => compactToFeed(selectedDate, dayContent?.g), [selectedDate, dayContent?.g]);
   const nineFeed = useMemo(() => compactToFeed(selectedDate, dayContent?.n), [selectedDate, dayContent?.n]);
+  const perdanaFeed = useMemo(() => compactToFeed(selectedDate, dayContent?.p), [selectedDate, dayContent?.p]);
+  const hariFeed = useMemo(() => compactToFeed(selectedDate, dayContent?.h), [selectedDate, dayContent?.h]);
 
   const hasWest = Boolean(dayContent?.a || dayContent?.ops?.D || dayContent?.ops?.M || dayContent?.ops?.T);
   const hasEast = Boolean(dayContent?.b || dayContent?.ops?.K || dayContent?.ops?.B || dayContent?.ops?.W);
@@ -336,7 +338,7 @@ export const PastResultsPage: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="inline-block h-3 w-3 shrink-0 rounded bg-[#FEF2F2] ring-1 ring-[#FCA5A5]/70" />
-                      <span>{t('Cambodia Daily (Grand Dragon · Nine Lotto)', '柬埔寨每日开彩（豪龙 · Nine Lotto）')}</span>
+                      <span>{t('Cambodia Daily (GD · Nine · Perdana · Hari Hari)', '柬埔寨每日开彩（豪龙 · 9Lotto · Perdana · 天天好运）')}</span>
                     </div>
                   </div>
                 </div>
@@ -396,7 +398,7 @@ export const PastResultsPage: React.FC = () => {
             { key: 'c' as const, label: t('Singapore', '新加坡'), hasData: hasSg },
             {
               key: 'kh' as const,
-              label: t('Cambodia (GD · Nine Lotto)', '柬埔寨 (豪龙 · Nine Lotto)'),
+              label: t('Cambodia', '柬埔寨'),
               hasData: hasCambodia
             }
           ].map((tab) => (
@@ -437,7 +439,7 @@ export const PastResultsPage: React.FC = () => {
         </div>
       ) : activeTab === 'kh' ? (
         hasCambodia ? (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {gdFeed && (
               <Standard4DCard
                 title={t('Grand Dragon 4D', '豪龙 4D')}
@@ -445,6 +447,7 @@ export const PastResultsPage: React.FC = () => {
                 headerBg="bg-[#DC2626]"
                 headerText="text-white"
                 data={gdFeed}
+                specialCount={13}
               />
             )}
             {nineFeed && (
@@ -454,14 +457,35 @@ export const PastResultsPage: React.FC = () => {
                 headerBg="bg-[#B43B0F]"
                 headerText="text-white"
                 data={nineFeed}
+                specialCount={13}
+              />
+            )}
+            {perdanaFeed && (
+              <Standard4DCard
+                title="Perdana 4D"
+                logo="/images/logo_perdana.jpg"
+                headerBg="bg-[#1D4ED8]"
+                headerText="text-white"
+                data={perdanaFeed}
+                specialCount={13}
+              />
+            )}
+            {hariFeed && (
+              <Standard4DCard
+                title={t('Lucky Hari Hari 4D', '天天好运 4D')}
+                logo="/images/logo_harihari.jpg"
+                headerBg="bg-[#0F766E]"
+                headerText="text-white"
+                data={hariFeed}
+                specialCount={13}
               />
             )}
           </div>
         ) : (
           <div className="rounded-2xl border border-[#E5DFD2] bg-white p-10 text-center text-sm text-gray-600">
             {t(
-              `No Cambodia 4D (Grand Dragon / Nine Lotto) draw archived for ${selectedDate}. Cambodia daily archives start from 2020-04-11.`,
-              `日期 ${selectedDate} 暂无柬埔寨万字（豪龙 / Nine Lotto）记录。柬埔寨每日开彩档案自 2020-04-11 起收录。`
+              `No Cambodia 4D (Grand Dragon / Nine Lotto / Perdana / Lucky Hari Hari) draw archived for ${selectedDate}. Cambodia daily archives start from 2018-12-16.`,
+              `日期 ${selectedDate} 暂无柬埔寨万字（豪龙 / Nine Lotto / Perdana / 天天好运）记录。柬埔寨每日开彩档案自 2018-12-16 起收录。`
             )}
           </div>
         )

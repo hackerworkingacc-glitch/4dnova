@@ -23,8 +23,10 @@ export function getFirebaseDb(): Firestore {
   return cachedDb;
 }
 
+export type LiveRegion = 'west' | 'east' | 'sg' | 'cambodia';
+
 export interface LiveDrawFirestoreDoc {
-  region?: 'west' | 'east' | 'sg';
+  region?: LiveRegion;
   payloadEn?: string;
   payloadZh?: string;
   updatedAt?: string;
@@ -37,7 +39,7 @@ export interface LiveDrawFirestoreDoc {
  * Zero polling traffic hits Apps Script — all online viewers share Firestore's persistent push stream!
  */
 export function subscribeLiveDraw(
-  region: 'west' | 'east' | 'sg',
+  region: LiveRegion,
   onUpdate: (docData: LiveDrawFirestoreDoc | null) => void,
   onError: (err: Error) => void
 ): Unsubscribe {

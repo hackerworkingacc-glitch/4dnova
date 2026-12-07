@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { openDatabase, parsePastResultsHtml, createUpsertHelpers, PUBLIC_DIR } from './core.mjs';
-import { parseGrandDragonCheck4d, parseNineLottoOfficial } from './backfill-daily.mjs';
+import { parseGrandDragonCheck4d, parseNineLottoOfficial, parse4dPredictOperator } from './backfill-daily.mjs';
 
 const FEEDS = [
   'feedwest.json',
@@ -194,7 +194,7 @@ async function main() {
       // ignore transient errors
     }
 
-    // Also append daily Grand Dragon 4D (G) & Nine Lotto (N)
+    // Also append daily Grand Dragon 4D (G), Nine Lotto (N), Perdana 4D (P) & Lucky Hari Hari 4D (H)
     try {
       const rG = await fetch(`https://www.check4d.org/past-results/${dt}/`, {
         headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' },
@@ -221,6 +221,71 @@ async function main() {
         }
       }
     } catch {}
+    try {
+      const rP = await fetch(`https://cambodia.4dpredict.app/perdana4d/?d=${dt}`, {
+        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' },
+        signal: AbortSignal.timeout(12000)
+      });
+      if (rP.ok) {
+        const pDraw = parse4dPredictOperator(dt, await rP.text(), 'P');
+        if (pDraw) {
+          saveParsedDay({ date: dt, westHtml: '', eastHtml: '', sgHtml: '', draws: [pDraw] });
+          totalAppendedDraws++;
+        }
+      }
+    } catch {}
+    try {
+      const rH = await fetch(`https://cambodia.4dpredict.app/hari4d/?d=${dt}`, {
+        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' },
+        signal: AbortSignal.timeout(12000)
+      });
+      if (rH.ok) {
+        const hDraw = parse4dPredictOperator(dt, await rH.text(), 'H');
+        if (hDraw) {
+          saveParsedDay({ date: dt, westHtml: '', eastHtml: '', sgHtml: '', draws: [hDraw] });
+          totalAppendedDraws++;
+        }
+      }
+    } catch {}
+  }
+
+  // 3b. Synthesize static fallback public/feedcambodia.json & public/zh-cn/feedcambodia.json from latest DB/live draws
+  try {
+    const makeStaticFeed = (row) => {
+      if (!row) return undefined;
+      const [y, m, d] = row.draw_date.split('-').map(Number);
+      const dtObj = new Date(Date.UTC(y, m - 1, d));
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const feed = {
+        DD: `(${days[dtObj.getUTCDay()]}) ${String(d).padStart(2, '0')}-${months[m - 1]}-${y}`,
+        DN: row.draw_no || '',
+        LS: '0',
+        P1: row.p1,
+        P2: row.p2,
+        P3: row.p3
+      };
+      const sp = JSON.parse(row.specials_json || '[]');
+      const co = JSON.parse(row.consolations_json || '[]');
+      sp.forEach((v, idx) => { feed[`S${idx + 1}`] = v; });
+      co.forEach((v, idx) => { feed[`C${idx + 1}`] = v; });
+      return feed;
+    };
+    const latestOf = (code) =>
+      db.prepare('SELECT draw_date, draw_no, p1, p2, p3, specials_json, consolations_json FROM draws WHERE operator_code = ? ORDER BY draw_date DESC LIMIT 1').get(code);
+    const cambodiaStatic = {
+      G: loadedFeeds['feedwest.json']?.G || makeStaticFeed(latestOf('G')),
+      N: loadedFeeds['feedwest.json']?.N || makeStaticFeed(latestOf('N')),
+      P: makeStaticFeed(latestOf('P')),
+      H: makeStaticFeed(latestOf('H'))
+    };
+    const cStr = JSON.stringify(cambodiaStatic);
+    fs.writeFileSync(path.join(PUBLIC_DIR, 'feedcambodia.json'), cStr, 'utf8');
+    fs.mkdirSync(path.join(PUBLIC_DIR, 'zh-cn'), { recursive: true });
+    fs.writeFileSync(path.join(PUBLIC_DIR, 'zh-cn', 'feedcambodia.json'), cStr, 'utf8');
+    console.log('Synthesized static live fallback: feedcambodia.json & zh-cn/feedcambodia.json');
+  } catch (e) {
+    console.warn('Could not synthesize feedcambodia.json:', e.message);
   }
 
   db.prepare(

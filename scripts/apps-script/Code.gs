@@ -52,17 +52,23 @@ function doGet(e) {
   var region = (params.region || 'west').toLowerCase();
   var lang = (params.lang || 'en').toLowerCase() === 'zh' ? 'zh' : 'en';
   var key = region + '_' + lang;
-  var upstreamUrl = FEED_MAP[key] || FEED_MAP.west_en;
 
   var cache = CacheService.getScriptCache();
-  var cacheKey = 'live_v3_' + key;
+  var cacheKey = 'live_v4_' + key;
   var cached = cache.get(cacheKey);
   if (cached) {
     return ContentService.createTextOutput(cached).setMimeType(ContentService.MimeType.JSON);
   }
 
   try {
-    var body = fetchFeedText(upstreamUrl);
+    var body = null;
+    if (region === 'cambodia') {
+      var cambObj = buildCambodiaLiveObject(lang);
+      if (cambObj) body = JSON.stringify(cambObj);
+    } else {
+      var upstreamUrl = FEED_MAP[key] || FEED_MAP.west_en;
+      body = fetchFeedText(upstreamUrl);
+    }
     if (body) {
       var ttl = isLiveDrawWindowMYT() ? 3 : 30;
       cache.put(cacheKey, body, ttl);
@@ -107,6 +113,133 @@ function fetchFeedText(url) {
 function fetchFeedJson(url) {
   var text = fetchFeedText(url);
   return text ? JSON.parse(text) : null;
+}
+
+function fetchRawHtml(url) {
+  try {
+    var resp = UrlFetchApp.fetch(url + (url.indexOf('?') === -1 ? '?_=' : '&_=') + Date.now(), {
+      muteHttpExceptions: true,
+      followRedirects: true,
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
+    });
+    if (resp.getResponseCode() !== 200) return null;
+    return resp.getContentText('UTF-8');
+  } catch (e) {
+    return null;
+  }
+}
+
+function formatIsoToFeedDD(isoDate) {
+  // "2026-12-06" -> "(Sun) 06-Dec-2026"
+  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '';
+  var parts = isoDate.split('-');
+  var y = Number(parts[0]);
+  var m = Number(parts[1]);
+  var d = Number(parts[2]);
+  var dt = new Date(Date.UTC(y, m - 1, d));
+  var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var ddStr = (d < 10 ? '0' : '') + d;
+  return '(' + days[dt.getUTCDay()] + ') ' + ddStr + '-' + MONTHS_SHORT[m - 1] + '-' + y;
+}
+
+function getTodayIsoMYT() {
+  var myt = getMYTNow();
+  var yyyy = myt.getUTCFullYear();
+  var mm = myt.getUTCMonth() + 1;
+  var dd = myt.getUTCDate();
+  return yyyy + '-' + (mm < 10 ? '0' : '') + mm + '-' + (dd < 10 ? '0' : '') + dd;
+}
+
+function extractTdCells(fragment) {
+  var out = [];
+  var re = /<td[^>]*>([\s\S]*?)<\/td>/gi;
+  var m;
+  while ((m = re.exec(fragment)) !== null) {
+    var val = m[1].replace(/<[^>]+>/g, '').replace(/&nbsp;/g, '').trim();
+    if (/^\d{4}$/.test(val) || /^-{2,4}$/.test(val)) {
+      out.push(/^\d{4}$/.test(val) ? val : '----');
+    }
+  }
+  return out;
+}
+
+/**
+ * Parses PERDANA 4D or LUCKY HARI HARI card directly from cambodia.4dpredict.app live HTML.
+ * Automatically sets LS='1' during live draws when today's draw has started and <23 valid numbers are drawn.
+ */
+function parse4dPredictLiveCard(html, marker) {
+  if (!html) return null;
+  var startIdx = html.indexOf(marker);
+  if (startIdx === -1) return null;
+  var endIdx = html.indexOf('More ', startIdx);
+  var chunk = html.slice(startIdx, endIdx > startIdx ? endIdx : startIdx + 3200);
+
+  var dateMatch = chunk.match(/(\d{4}-\d{2}-\d{2})/);
+  var isoDate = dateMatch ? dateMatch[1] : '';
+  var ddFormatted = formatIsoToFeedDD(isoDate);
+
+  var trTopMatch = chunk.match(/<tr class="is-size-2[^"]*">([\s\S]*?)<\/tr>/i);
+  var topCells = trTopMatch ? extractTdCells(trTopMatch[1]) : [];
+  var p1 = topCells[0] || '----';
+  var p2 = topCells[1] || '----';
+  var p3 = topCells[2] || '----';
+
+  var spIdx = chunk.indexOf('>SPECIAL<');
+  var coIdx = chunk.indexOf('>CONSOLATION<');
+  var spCells = spIdx !== -1 && coIdx > spIdx ? extractTdCells(chunk.slice(spIdx, coIdx)) : [];
+  var coCells = coIdx !== -1 ? extractTdCells(chunk.slice(coIdx)) : [];
+
+  var validTop = (isValid4D(p1) ? 1 : 0) + (isValid4D(p2) ? 1 : 0) + (isValid4D(p3) ? 1 : 0);
+  var validSpec = 0;
+  for (var i = 0; i < spCells.length && i < 13; i++) {
+    if (isValid4D(spCells[i])) validSpec++;
+  }
+  var validCons = 0;
+  for (var j = 0; j < coCells.length && j < 10; j++) {
+    if (isValid4D(coCells[j])) validCons++;
+  }
+
+  var isToday = isoDate === getTodayIsoMYT();
+  var totalValid = validTop + validSpec + validCons;
+  var isDrawingLive = isToday && isLiveDrawWindowMYT() && totalValid < 23;
+
+  var feed = {
+    DD: ddFormatted,
+    DN: '',
+    LS: isDrawingLive ? '1' : '0',
+    P1: p1,
+    P2: p2,
+    P3: p3
+  };
+  for (var si = 0; si < 13; si++) {
+    feed['S' + (si + 1)] = spCells[si] || '----';
+  }
+  for (var ci = 0; ci < 10; ci++) {
+    feed['C' + (ci + 1)] = coCells[ci] || '----';
+  }
+  return feed;
+}
+
+/**
+ * Builds the unified 4-operator Cambodia Live Feed:
+ *  - G: Grand Dragon 4D (from 4dmoon real-time feed)
+ *  - N: Nine Lotto      (from 4dmoon real-time feed)
+ *  - P: Perdana 4D      (from cambodia.4dpredict.app live page)
+ *  - H: Lucky Hari Hari (from cambodia.4dpredict.app live page)
+ */
+function buildCambodiaLiveObject(lang, preloadedWestObj) {
+  var westObj = preloadedWestObj || fetchFeedJson(lang === 'zh' ? FEED_MAP.west_zh : FEED_MAP.west_en) || {};
+  var html = fetchRawHtml('https://cambodia.4dpredict.app/');
+  var pFeed = parse4dPredictLiveCard(html, 'PERDANA 4D');
+  var hFeed = parse4dPredictLiveCard(html, 'LUCKY HARI HARI');
+
+  var out = {};
+  if (westObj.G) out.G = westObj.G;
+  if (westObj.N) out.N = westObj.N;
+  if (pFeed) out.P = pFeed;
+  if (hFeed) out.H = hFeed;
+
+  return Object.keys(out).length > 0 ? out : null;
 }
 
 function md5Hex(str) {
@@ -212,16 +345,27 @@ function writeLiveDocToFirestore(region, enBody, zhBody, isLive, hash) {
 /**
  * Syncs a single region to Firestore ONLY if its MD5 hash changed (or force=true).
  */
-function syncRegionIfChanged(region, force) {
-  var enBody = fetchFeedText(FEED_MAP[region + '_en']);
-  if (!enBody) return false;
+function syncRegionIfChanged(region, force, preloadedWestEn) {
+  var enBody = null;
+  var zhBody = null;
+  if (region === 'cambodia') {
+    var cambObj = buildCambodiaLiveObject('en', preloadedWestEn);
+    if (!cambObj) return false;
+    enBody = JSON.stringify(cambObj);
+    zhBody = enBody;
+  } else {
+    enBody = fetchFeedText(FEED_MAP[region + '_en']);
+    if (!enBody) return false;
+  }
   var hash = md5Hex(enBody);
   var cache = CacheService.getScriptCache();
-  var cacheKey = 'fs_hash_v3_' + region;
+  var cacheKey = 'fs_hash_v4_' + region;
   if (!force && cache.get(cacheKey) === hash) {
     return false; // Zero changes -> zero Firestore writes!
   }
-  var zhBody = fetchFeedText(FEED_MAP[region + '_zh']) || enBody;
+  if (!zhBody) {
+    zhBody = fetchFeedText(FEED_MAP[region + '_zh']) || enBody;
+  }
   var isLive = detectRegionLive(JSON.parse(enBody));
   var ok = writeLiveDocToFirestore(region, enBody, zhBody, isLive, hash);
   if (ok) {
@@ -233,14 +377,14 @@ function syncRegionIfChanged(region, force) {
 
 /**
  * One-click manual sync: run this ONCE in the Apps Script editor to authorize Firestore
- * access and immediately push current West / East / Singapore draws into Firestore!
+ * access and immediately push current West / East / Singapore / Cambodia draws into Firestore!
  */
 function forceSyncAllRegionsToFirestore() {
-  var regions = ['west', 'east', 'sg'];
+  var regions = ['west', 'east', 'sg', 'cambodia'];
   for (var i = 0; i < regions.length; i++) {
     syncRegionIfChanged(regions[i], true);
   }
-  Logger.log('Completed manual Firestore sync for west, east, sg.');
+  Logger.log('Completed manual Firestore sync for west, east, sg, cambodia.');
 }
 
 /**
@@ -261,7 +405,22 @@ function syncLiveToFirestore() {
 
   while (Date.now() - started < maxRunMs) {
     try {
-      syncRegionIfChanged('west', false);
+      var westRaw = fetchFeedText(FEED_MAP.west_en);
+      var westObj = westRaw ? JSON.parse(westRaw) : null;
+      if (westRaw) {
+        // Push West MY if changed
+        var wHash = md5Hex(westRaw);
+        var cache = CacheService.getScriptCache();
+        if (cache.get('fs_hash_v4_west') !== wHash) {
+          var westZh = fetchFeedText(FEED_MAP.west_zh) || westRaw;
+          var wLive = detectRegionLive(westObj);
+          if (writeLiveDocToFirestore('west', westRaw, westZh, wLive, wHash)) {
+            cache.put('fs_hash_v4_west', wHash, 21600);
+          }
+        }
+      }
+      // ALWAYS poll all 4 daily Cambodia operators (Grand Dragon, Nine Lotto, Perdana, Lucky Hari Hari)!
+      syncRegionIfChanged('cambodia', false, westObj);
       if (checkEastSg) {
         syncRegionIfChanged('east', false);
         syncRegionIfChanged('sg', false);
@@ -325,20 +484,23 @@ function checkAndArchiveIfComplete() {
   var west = fetchFeedJson(FEED_MAP.west_en) || {};
   var east = fetchFeedJson(FEED_MAP.east_en) || {};
   var sg = fetchFeedJson(FEED_MAP.sg_en) || {};
+  var camb = buildCambodiaLiveObject('en', west) || {};
 
   var allOps = {
     M: west.M,
     D: west.D,
     T: west.T,
-    G: west.G,
-    N: west.N,
+    G: camb.G || west.G,
+    N: camb.N || west.N,
+    P: camb.P,
+    H: camb.H,
     K: east.K,
     B: east.B,
     W: east.W,
     S: sg.S
   };
 
-  var expected = { G: true, N: true };
+  var expected = { G: true, N: true, P: true, H: true };
   if (dow === 0 || dow === 3 || dow === 6) {
     expected.M = true;
     expected.D = true;

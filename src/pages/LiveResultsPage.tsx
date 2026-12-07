@@ -4,8 +4,14 @@ import { RefreshCw, Volume2, VolumeX, Radio, Calendar } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { playRevealChime } from '../utils/liveChime';
-import { subscribeLiveDraw } from '../lib/firebase';
-import type { WestFeedData, EastFeedData, SgFeedData, Standard4DFeed } from '../types/lottery';
+import { subscribeLiveDraw, type LiveRegion } from '../lib/firebase';
+import type {
+  WestFeedData,
+  EastFeedData,
+  SgFeedData,
+  CambodiaFeedData,
+  Standard4DFeed
+} from '../types/lottery';
 import {
   Standard4DCard,
   SportsTotoFireballCard,
@@ -19,7 +25,24 @@ import {
   SingaporeTotoCard
 } from '../components/ResultCards';
 
-export type Region = 'west' | 'east' | 'sg';
+export type Region = LiveRegion;
+export type RouteRegion = Region | 'auto';
+
+function getMYTTodayInfo(): { dow: number; ddToken: string } {
+  const myt = new Date(Date.now() + 8 * 60 * 60 * 1000);
+  const dow = myt.getUTCDay(); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const dd = String(myt.getUTCDate()).padStart(2, '0');
+  const ddToken = `${dd}-${months[myt.getUTCMonth()]}-${myt.getUTCFullYear()}`;
+  return { dow, ddToken };
+}
+
+function getInitialAutoRegion(): Region {
+  const { dow } = getMYTTodayInfo();
+  // Wed (3), Sat (6), Sun (0) are standard West Malaysia draw days -> default West MY;
+  // Mon/Tue/Thu/Fri -> default Cambodia (daily draws), auto-switching to West MY if a Special Draw Tuesday is active!
+  return dow === 0 || dow === 3 || dow === 6 ? 'west' : 'cambodia';
+}
 
 interface LiveEvent {
   id: string;
@@ -32,7 +55,7 @@ interface LiveEvent {
 }
 
 interface LiveResultsPageProps {
-  region: Region;
+  region: RouteRegion;
 }
 
 const OP_LABELS: Record<string, { en: string; zh: string; dot: string }> = {
@@ -41,6 +64,8 @@ const OP_LABELS: Record<string, { en: string; zh: string; dot: string }> = {
   T: { en: 'SportsToto 4D', zh: '多多博彩', dot: 'bg-[#B91C1C]' },
   G: { en: 'Grand Dragon 4D', zh: '豪龙 4D', dot: 'bg-[#DC2626]' },
   N: { en: 'Nine Lotto', zh: 'Nine Lotto', dot: 'bg-[#B43B0F]' },
+  P: { en: 'Perdana 4D', zh: 'Perdana 4D', dot: 'bg-[#1D4ED8]' },
+  H: { en: 'Lucky Hari Hari 4D', zh: '天天好运 4D', dot: 'bg-[#0F766E]' },
   K: { en: 'Sandakan 4D', zh: '山打根', dot: 'bg-[#F59E0B]' },
   B: { en: 'Sabah 4D', zh: '沙巴 4D', dot: 'bg-[#2563EB]' },
   W: { en: 'CashSweep', zh: '砂劳越大万', dot: 'bg-[#15803D]' },
@@ -68,9 +93,12 @@ function getAppsScriptLiveUrl(): string {
   return (import.meta.env.VITE_APPS_SCRIPT_LIVE_URL || DEFAULT_APPS_SCRIPT_LIVE_URL).trim();
 }
 
-export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
+export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region: routeRegion }) => {
   const { isZh, t, toPath } = useLanguage();
   useWakeLock();
+
+  const [autoResolvedRegion, setAutoResolvedRegion] = useState<Region>(() => getInitialAutoRegion());
+  const region: Region = routeRegion === 'auto' ? autoResolvedRegion : routeRegion;
 
   const [westData, setWestData] = useState<WestFeedData | null>(null);
   const [prevWest, setPrevWest] = useState<WestFeedData | null>(null);
@@ -78,6 +106,8 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
   const [prevEast, setPrevEast] = useState<EastFeedData | null>(null);
   const [sgData, setSgData] = useState<SgFeedData | null>(null);
   const [prevSg, setPrevSg] = useState<SgFeedData | null>(null);
+  const [cambodiaData, setCambodiaData] = useState<CambodiaFeedData | null>(null);
+  const [prevCambodia, setPrevCambodia] = useState<CambodiaFeedData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -91,7 +121,39 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
   const westRef = useRef<WestFeedData | null>(null);
   const eastRef = useRef<EastFeedData | null>(null);
   const sgRef = useRef<SgFeedData | null>(null);
+  const cambodiaRef = useRef<CambodiaFeedData | null>(null);
   const soundRef = useRef(soundOn);
+
+  // On non-regular West MY days (e.g., Special Draw Tuesday), silently monitor live_draws/west when on routeRegion="auto"
+  // so if West MY draws today (DD matches today's MYT date or LS==='1'), default tab automatically switches to West Malaysia!
+  useEffect(() => {
+    if (routeRegion !== 'auto') return;
+    const { dow, ddToken } = getMYTTodayInfo();
+    if (dow === 0 || dow === 3 || dow === 6) {
+      setAutoResolvedRegion('west');
+      return;
+    }
+    setAutoResolvedRegion('cambodia');
+    const unsub = subscribeLiveDraw(
+      'west',
+      (docData) => {
+        const raw = docData?.payloadEn || docData?.payloadZh;
+        if (!raw) return;
+        try {
+          const parsed = JSON.parse(raw) as WestFeedData;
+          const myOps = [parsed.M, parsed.D, parsed.T];
+          const hasWestDrawToday = myOps.some(
+            (op) => op && (op.LS === '1' || (typeof op.DD === 'string' && op.DD.includes(ddToken)))
+          );
+          if (hasWestDrawToday) {
+            setAutoResolvedRegion('west');
+          }
+        } catch {}
+      },
+      () => {}
+    );
+    return () => unsub();
+  }, [routeRegion]);
 
   useEffect(() => {
     soundRef.current = soundOn;
@@ -185,7 +247,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
         diffFeeds(
           westRef.current as Record<string, Standard4DFeed | undefined> | null,
           next as Record<string, Standard4DFeed | undefined>,
-          ['D', 'M', 'T', 'G', 'N']
+          ['D', 'M', 'T']
         );
         if (westRef.current) setPrevWest(westRef.current);
         westRef.current = next;
@@ -200,7 +262,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
         if (eastRef.current) setPrevEast(eastRef.current);
         eastRef.current = next;
         setEastData(next);
-      } else {
+      } else if (region === 'sg') {
         const next = json as SgFeedData;
         diffFeeds(
           sgRef.current as Record<string, Standard4DFeed | undefined> | null,
@@ -210,6 +272,16 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
         if (sgRef.current) setPrevSg(sgRef.current);
         sgRef.current = next;
         setSgData(next);
+      } else {
+        const next = json as CambodiaFeedData;
+        diffFeeds(
+          cambodiaRef.current as Record<string, Standard4DFeed | undefined> | null,
+          next as Record<string, Standard4DFeed | undefined>,
+          ['G', 'N', 'P', 'H']
+        );
+        if (cambodiaRef.current) setPrevCambodia(cambodiaRef.current);
+        cambodiaRef.current = next;
+        setCambodiaData(next);
       }
       setLoading(false);
     },
@@ -224,7 +296,13 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
       const ts = Date.now();
       const gasUrl = getAppsScriptLiveUrl();
       const feedFile =
-        region === 'west' ? 'feedwest.json' : region === 'east' ? 'feedeast.json' : 'feedsg.json';
+        region === 'west'
+          ? 'feedwest.json'
+          : region === 'east'
+            ? 'feedeast.json'
+            : region === 'sg'
+              ? 'feedsg.json'
+              : 'feedcambodia.json';
 
       const loadJson = async (): Promise<unknown> => {
         if (gasUrl) {
@@ -269,20 +347,40 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
   }, [region]);
 
   const anyLiveActive =
-    westData?.D?.LS === '1' ||
-    westData?.M?.LS === '1' ||
-    westData?.T?.LS === '1' ||
-    westData?.G?.LS === '1' ||
-    westData?.N?.LS === '1' ||
-    eastData?.K?.LS === '1' ||
-    eastData?.B?.LS === '1' ||
-    eastData?.W?.LS === '1' ||
-    sgData?.S?.LS === '1';
+    (region === 'west' &&
+      (westData?.D?.LS === '1' || westData?.M?.LS === '1' || westData?.T?.LS === '1')) ||
+    (region === 'east' &&
+      (eastData?.K?.LS === '1' || eastData?.B?.LS === '1' || eastData?.W?.LS === '1')) ||
+    (region === 'sg' && sgData?.S?.LS === '1') ||
+    (region === 'cambodia' &&
+      (cambodiaData?.G?.LS === '1' ||
+        cambodiaData?.N?.LS === '1' ||
+        cambodiaData?.P?.LS === '1' ||
+        cambodiaData?.H?.LS === '1'));
 
   useEffect(() => {
     setLoading(true);
     setLiveEvents([]);
     firestoreActiveRef.current = false;
+
+    // Instant static-CDN warm paint (<80ms) so cards render immediately even before Firestore/GAS responds
+    const prefix = isZh ? '/zh-cn' : '';
+    const feedFile =
+      region === 'west'
+        ? 'feedwest.json'
+        : region === 'east'
+          ? 'feedeast.json'
+          : region === 'sg'
+            ? 'feedsg.json'
+            : 'feedcambodia.json';
+    fetch(`${prefix}/${feedFile}?_=${Date.now()}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((staticData) => {
+        if (staticData && !firestoreActiveRef.current) {
+          applyIncomingFeed(staticData);
+        }
+      })
+      .catch(() => {});
 
     // Real-time Firestore WebSocket push channel (silent under the hood)
     const unsubscribe = subscribeLiveDraw(
@@ -324,12 +422,15 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
       ? westData?.M?.DD || westData?.D?.DD
       : region === 'east'
         ? eastData?.K?.DD || eastData?.B?.DD
-        : sgData?.S?.DD;
+        : region === 'sg'
+          ? sgData?.S?.DD
+          : cambodiaData?.G?.DD || cambodiaData?.P?.DD || cambodiaData?.H?.DD || cambodiaData?.N?.DD;
 
   const tabs: { key: Region; label: string; path: string }[] = [
-    { key: 'west', label: t('West Malaysia', '西马'), path: '/' },
+    { key: 'west', label: t('West Malaysia', '西马'), path: '/west-malaysia-4d-results' },
     { key: 'east', label: t('East Malaysia', '东马'), path: '/sabah-sarawak-4d-results' },
-    { key: 'sg', label: t('Singapore', '新加坡'), path: '/singapore-4d-results' }
+    { key: 'sg', label: t('Singapore', '新加坡'), path: '/singapore-4d-results' },
+    { key: 'cambodia', label: t('Cambodia', '柬埔寨'), path: '/cambodia-4d-results' }
   ];
 
   return (
@@ -513,40 +614,20 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
             />
           </div>
 
-          {/* Row 2: Grand Dragon, Nine Lotto, Magnum Jackpot Gold & Life */}
+          {/* Row 2: Magnum Jackpot Gold & Life, SportsToto 5D/6D, Damacai 3+3D */}
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            <Standard4DCard
-              title={t('Grand Dragon 4D', '豪龙 4D')}
-              logo="/images/logo_gdlotto.jpg"
-              headerBg="bg-[#DC2626]"
-              data={westData?.G}
-              prevData={prevWest?.G}
-              flashKeys={flashMap.G}
-              specialCount={13}
-            />
-            <Standard4DCard
-              title={t('Nine Lotto', 'Nine Lotto')}
-              logo="/images/logo_9lotto.jpg"
-              headerBg="bg-[#B43B0F]"
-              data={westData?.N}
-              prevData={prevWest?.N}
-              flashKeys={flashMap.N}
-              specialCount={13}
-            />
             <div className="space-y-5">
               <MagnumJackpotGoldCard data={westData?.MJG} />
               <MagnumLifeCard data={westData?.M} />
             </div>
+            <SportsToto5D6DCard data={westData?.T} />
+            <Damacai3Plus3DCard data={westData?.D6} />
           </div>
 
-          {/* Row 3: SportsToto 5D/6D, SportsToto Lotto + Fireball, Damacai 3+3D */}
+          {/* Row 3: SportsToto Lotto + Fireball */}
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            <SportsToto5D6DCard data={westData?.T} />
-            <div className="space-y-5">
-              <SportsTotoLottoCard data={westData?.T} />
-              <SportsTotoFireballCard data={westData?.T} />
-            </div>
-            <Damacai3Plus3DCard data={westData?.D6} />
+            <SportsTotoLottoCard data={westData?.T} />
+            <SportsTotoFireballCard data={westData?.T} />
           </div>
         </div>
       ) : region === 'east' ? (
@@ -584,7 +665,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
             specialCount={10}
           />
         </div>
-      ) : (
+      ) : region === 'sg' ? (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           <Standard4DCard
             title={t('Singapore 4D', '新加坡万字')}
@@ -596,6 +677,45 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
             specialCount={10}
           />
           <SingaporeTotoCard data={sgData?.G} />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <Standard4DCard
+            title={t('Grand Dragon 4D', '豪龙 4D')}
+            logo="/images/logo_gdlotto.jpg"
+            headerBg="bg-[#DC2626]"
+            data={cambodiaData?.G}
+            prevData={prevCambodia?.G}
+            flashKeys={flashMap.G}
+            specialCount={13}
+          />
+          <Standard4DCard
+            title="Nine Lotto"
+            logo="/images/logo_9lotto.jpg"
+            headerBg="bg-[#B43B0F]"
+            data={cambodiaData?.N}
+            prevData={prevCambodia?.N}
+            flashKeys={flashMap.N}
+            specialCount={13}
+          />
+          <Standard4DCard
+            title="Perdana 4D"
+            logo="/images/logo_perdana.jpg"
+            headerBg="bg-[#1D4ED8]"
+            data={cambodiaData?.P}
+            prevData={prevCambodia?.P}
+            flashKeys={flashMap.P}
+            specialCount={13}
+          />
+          <Standard4DCard
+            title={t('Lucky Hari Hari 4D', '天天好运 4D')}
+            logo="/images/logo_harihari.jpg"
+            headerBg="bg-[#0F766E]"
+            data={cambodiaData?.H}
+            prevData={prevCambodia?.H}
+            flashKeys={flashMap.H}
+            specialCount={13}
+          />
         </div>
       )}
 

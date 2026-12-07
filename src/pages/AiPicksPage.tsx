@@ -92,7 +92,9 @@ const SCOPE_OPTIONS: { code: ScopeCode; en: string; zh: string }[] = [
   { code: 'K', en: 'STC 4D', zh: '山打根' },
   { code: 'W', en: 'CashSweep', zh: '砂劳越' },
   { code: 'G', en: 'Grand Dragon', zh: '豪龙' },
-  { code: 'N', en: 'Nine Lotto', zh: '9Lotto' }
+  { code: 'N', en: 'Nine Lotto', zh: '9Lotto' },
+  { code: 'P', en: 'Perdana 4D', zh: 'Perdana' },
+  { code: 'H', en: 'Lucky Hari Hari', zh: '天天好运' }
 ];
 
 const SOURCE_LABELS: Record<DictSourceKey, { en: string; zh: string; badge: string }> = {

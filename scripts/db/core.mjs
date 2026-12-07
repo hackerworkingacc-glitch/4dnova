@@ -7,7 +7,7 @@ export const DB_DIR = path.join(ROOT_DIR, 'database');
 export const DB_PATH = path.join(DB_DIR, '4dnova.db');
 export const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 
-export const OP_CODES = ['M', 'D', 'T', 'K', 'B', 'W', 'S', 'G', 'N'];
+export const OP_CODES = ['M', 'D', 'T', 'K', 'B', 'W', 'S', 'G', 'N', 'P', 'H'];
 export const PRIZE_TIERS = ['1st', '2nd', '3rd', 'Special', 'Consolation'];
 export const SHARD_COUNT = 64;
 

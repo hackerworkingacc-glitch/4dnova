@@ -43,8 +43,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
   const cleanPath = location.pathname.replace(/^\/zh-cn/, '') || '/';
   const isResultsActive =
     cleanPath === '/' ||
+    cleanPath.startsWith('/west-malaysia-4d-results') ||
     cleanPath.startsWith('/sabah-sarawak-4d-results') ||
-    cleanPath.startsWith('/singapore-4d-results');
+    cleanPath.startsWith('/singapore-4d-results') ||
+    cleanPath.startsWith('/cambodia-4d-results');
 
   const navItems = [
     { path: '/', label: t('4D Results', '万字成绩'), icon: Flame, active: isResultsActive },

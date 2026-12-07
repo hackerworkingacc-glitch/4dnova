@@ -1,13 +1,15 @@
 /**
- * Resumable Daily-Draw Historical Backfill for Grand Dragon 4D (G) & Nine Lotto (N)
- * - Grand Dragon 4D (G): 2020-03-01 -> today via check4d.org past-results archive
- * - Nine Lotto (N):      2022-06-01 -> today via 9lotto.com official past-results archive
+ * Resumable Daily-Draw Historical Backfill for Cambodia 4D (G, N, P, H)
+ * - Grand Dragon 4D (G):   2020-03-01 -> today via check4d.org past-results archive
+ * - Nine Lotto (N):        2022-06-01 -> today via 9lotto.com official past-results archive
+ * - Perdana 4D (P):        2018-12-16 -> today via cambodia.4dpredict.app/perdana4d/?d=
+ * - Lucky Hari Hari (H):   2019-01-01 -> today via cambodia.4dpredict.app/hari4d/?d=
  *
- * Uses separate checkpoint keys (`G:YYYY-MM-DD`, `N:YYYY-MM-DD`) in `backfill_checkpoints`
+ * Uses separate checkpoint keys (`G:YYYY-MM-DD`, `N:...`, `P:...`, `H:...`) in `backfill_checkpoints`
  * for full resumability (断点续传).
  *
  * Usage:
- *   node scripts/db/backfill-daily.mjs [--concurrency=16] [--only=G|N]
+ *   node scripts/db/backfill-daily.mjs [--concurrency=20] [--only=G|N|P|H|PH]
  */
 import { openDatabase, createUpsertHelpers } from './core.mjs';
 
@@ -17,6 +19,8 @@ function parseArgs(argv) {
     only: null,
     gdFrom: '2020-03-01',
     nFrom: '2022-06-01',
+    pFrom: '2018-12-16',
+    hFrom: '2019-01-01',
     to: new Date().toISOString().slice(0, 10)
   };
   for (const raw of argv.slice(2)) {
@@ -24,6 +28,8 @@ function parseArgs(argv) {
     else if (raw.startsWith('--only=')) args.only = raw.slice(7).toUpperCase();
     else if (raw.startsWith('--gd-from=')) args.gdFrom = raw.slice(10);
     else if (raw.startsWith('--n-from=')) args.nFrom = raw.slice(9);
+    else if (raw.startsWith('--p-from=')) args.pFrom = raw.slice(9);
+    else if (raw.startsWith('--h-from=')) args.hFrom = raw.slice(9);
     else if (raw.startsWith('--to=')) args.to = raw.slice(5);
   }
   return args;
@@ -108,6 +114,36 @@ export function parseNineLottoOfficial(dateStr, html) {
     zodiac: null,
     specials,
     consolations
+  };
+}
+
+export function parse4dPredictOperator(dateStr, html, opCode) {
+  if (!html || !html.includes(dateStr)) return null;
+  const trTop = html.match(/<tr class="is-size-2[^"]*">([\s\S]*?)<\/tr>/i);
+  const top3 = trTop ? trTop[1].match(/\d{4}/g) || [] : [];
+  if (top3.length < 3) return null;
+
+  const spIdx = html.indexOf('>SPECIAL<');
+  const coIdx = html.indexOf('>CONSOLATION<');
+  if (spIdx === -1 || coIdx === -1 || coIdx <= spIdx) return null;
+  const spHtml = html.slice(spIdx, coIdx);
+  const coEnd = html.indexOf('</table>', coIdx);
+  const coHtml = html.slice(coIdx, coEnd > coIdx ? coEnd : coIdx + 2000);
+
+  const specials = [...spHtml.matchAll(/<td[^>]*>\s*(\d{4})\s*<\/td>/gi)].map((m) => m[1]);
+  const consolations = [...coHtml.matchAll(/<td[^>]*>\s*(\d{4})\s*<\/td>/gi)].map((m) => m[1]);
+  if (specials.length === 0 && consolations.length === 0) return null;
+
+  return {
+    draw_date: dateStr,
+    operator_code: opCode,
+    draw_no: null,
+    p1: top3[0],
+    p2: top3[1],
+    p3: top3[2],
+    zodiac: null,
+    specials: specials.slice(0, 13),
+    consolations: consolations.slice(0, 10)
   };
 }
 
@@ -198,7 +234,9 @@ if (process.argv[1] && process.argv[1].endsWith('backfill-daily.mjs')) {
   let totalChecked = 0;
   let totalFound = 0;
 
-  if (!args.only || args.only === 'G') {
+  const shouldRun = (code) => !args.only || args.only.includes(code);
+
+  if (shouldRun('G')) {
     const rG = await runOperatorBackfill(
       db,
       helpers,
@@ -213,7 +251,7 @@ if (process.argv[1] && process.argv[1].endsWith('backfill-daily.mjs')) {
     totalFound += rG.found;
   }
 
-  if (!args.only || args.only === 'N') {
+  if (shouldRun('N')) {
     const rN = await runOperatorBackfill(
       db,
       helpers,
@@ -228,10 +266,40 @@ if (process.argv[1] && process.argv[1].endsWith('backfill-daily.mjs')) {
     totalFound += rN.found;
   }
 
+  if (shouldRun('P')) {
+    const rP = await runOperatorBackfill(
+      db,
+      helpers,
+      'P',
+      args.pFrom,
+      args.to,
+      args.concurrency,
+      (dt) => `https://cambodia.4dpredict.app/perdana4d/?d=${dt}`,
+      (dt, html) => parse4dPredictOperator(dt, html, 'P')
+    );
+    totalChecked += rP.checked;
+    totalFound += rP.found;
+  }
+
+  if (shouldRun('H')) {
+    const rH = await runOperatorBackfill(
+      db,
+      helpers,
+      'H',
+      args.hFrom,
+      args.to,
+      args.concurrency,
+      (dt) => `https://cambodia.4dpredict.app/hari4d/?d=${dt}`,
+      (dt, html) => parse4dPredictOperator(dt, html, 'H')
+    );
+    totalChecked += rH.checked;
+    totalFound += rH.found;
+  }
+
   db.prepare(
     'INSERT INTO sync_logs (run_type, started_at, finished_at, dates_checked, draws_saved, notes) VALUES (?, ?, ?, ?, ?, ?)'
-  ).run('backfill-daily', startedAt, new Date().toISOString(), totalChecked, totalFound, `G+N daily backfill`);
+  ).run('backfill-daily', startedAt, new Date().toISOString(), totalChecked, totalFound, `Cambodia G+N+P+H daily backfill`);
 
   db.close();
-  console.log(`\nDaily backfill done! Checked ${totalChecked} dates, saved ${totalFound} G/N draws.`);
+  console.log(`\nDaily backfill done! Checked ${totalChecked} dates, saved ${totalFound} Cambodia draws.`);
 }

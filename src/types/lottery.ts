@@ -35,7 +35,14 @@ export interface SgFeedData {
   G?: Standard4DFeed;
 }
 
-export type OperatorCode = 'M' | 'D' | 'T' | 'K' | 'B' | 'W' | 'S' | 'G' | 'N';
+export interface CambodiaFeedData {
+  G?: Standard4DFeed;
+  N?: Standard4DFeed;
+  P?: Standard4DFeed;
+  H?: Standard4DFeed;
+}
+
+export type OperatorCode = 'M' | 'D' | 'T' | 'K' | 'B' | 'W' | 'S' | 'G' | 'N' | 'P' | 'H';
 
 // Compact history draw record: [op, date, p1, p2, p3, specials[], consolations[]]
 export type HistoryDrawRecord = [
@@ -69,6 +76,8 @@ export interface PastDayContent {
   c?: string;
   g?: CompactDrawData;
   n?: CompactDrawData;
+  p?: CompactDrawData;
+  h?: CompactDrawData;
   ops?: Partial<Record<OperatorCode, CompactDrawData>>;
 }
 

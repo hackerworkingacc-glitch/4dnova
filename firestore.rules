@@ -7,10 +7,10 @@ rules_version = '2';
 // This security rules file assumes the following data structures:
 //
 // Collection: live_draws
-// Document ID: region — strictly restricted to 'west', 'east', or 'sg'
+// Document ID: region — strictly restricted to 'west', 'east', 'sg', or 'cambodia'
 // Access Model:
 //   - Public, unauthenticated single-document read access (`get` /
-//     `onSnapshot(doc(db, 'live_draws', region))`) for the 3 known region IDs.
+//     `onSnapshot(doc(db, 'live_draws', region))`) for the 4 known region IDs.
 //   - Collection listing (`list`) is explicitly denied to prevent enumeration
 //     and unnecessary collection queries.
 //   - All client-side writes (`create`, `update`, `delete`) are strictly
@@ -19,9 +19,17 @@ rules_version = '2';
 //     which bypasses client-side Firestore Security Rules.
 // Data Classification:
 //   - Contains ONLY public, non-PII live 4D lottery draw snapshots:
-//       * 'west': West Malaysia operators (D, D6, M, G, N, T, MJG) & metadata
-//       * 'east': East Malaysia operators (K, B, W) & metadata
-//       * 'sg':   Singapore operators (S, G) & metadata
+//       * 'west':     West Malaysia operators (D, D6, M, G, N, T, MJG) & metadata
+//       * 'east':     East Malaysia operators (K, B, W) & metadata
+//       * 'sg':       Singapore operators (S, G) & metadata
+//       * 'cambodia': Cambodia operators (G, N, etc.) & metadata
+//   - Fields (written exclusively by trusted backend automation):
+//       * region: string ('west' | 'east' | 'sg' | 'cambodia')
+//       * payloadEn: string (JSON-serialized public draw results, English)
+//       * payloadZh: string (JSON-serialized public draw results, Chinese)
+//       * updatedAt: string (ISO 8601 timestamp)
+//       * hash: string (MD5 content hash)
+//       * isLive: bool (whether draw is currently live)
 //   - No user accounts, credentials, or PII are stored in Firestore.
 //
 // ===============================================================
@@ -34,9 +42,9 @@ service cloud.firestore {
     // ===============================================================
 
     // Validates that the requested live_draws document ID is one of the
-    // three supported public lottery regions.
+    // four supported public lottery regions.
     function isValidRegion(region) {
-      return region is string && region in ['west', 'east', 'sg'];
+      return region is string && region in ['west', 'east', 'sg', 'cambodia'];
     }
 
     // ===============================================================
@@ -46,14 +54,14 @@ service cloud.firestore {
     // Public real-time live draw snapshots (single-document reads only)
     match /live_draws/{region} {
       // Allow public single-document reads (including real-time onSnapshot
-      // on doc(db, 'live_draws', region)) strictly for 'west', 'east', 'sg'.
+      // on doc(db, 'live_draws', region)) strictly for 'west', 'east', 'sg', 'cambodia'.
       allow get: if isValidRegion(region);
 
       // Disallow collection-level listing and queries.
       allow list: if false;
 
       // Deny all client-side mutations; backend IAM/Admin pushes bypass rules.
-      allow create, update, delete: if false;
+      allow write: if false;
     }
 
     // ===============================================================

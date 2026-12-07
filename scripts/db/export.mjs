@@ -52,7 +52,7 @@ function main() {
     };
   }
 
-  // Merge Cambodia daily draws (G, N) AND fallback structured draws for any recent MY/SG date lacking past_pages HTML (e.g. today!)
+  // Merge Cambodia daily draws (G, N, P, H) AND fallback structured draws for any recent MY/SG date lacking past_pages HTML (e.g. today!)
   const allDrawRows = db
     .prepare(
       'SELECT draw_date, operator_code, draw_no, p1, p2, p3, specials_json, consolations_json FROM draws ORDER BY draw_date DESC'
@@ -62,10 +62,10 @@ function main() {
   for (const r of allDrawRows) {
     const ym = r.draw_date.slice(0, 7);
     const code = r.operator_code;
-    if (code === 'G' || code === 'N') {
+    if (code === 'G' || code === 'N' || code === 'P' || code === 'H') {
       if (!byMonth[ym]) byMonth[ym] = {};
       if (!byMonth[ym][r.draw_date]) byMonth[ym][r.draw_date] = {};
-      const key = code === 'G' ? 'g' : 'n';
+      const key = code.toLowerCase();
       const entry = {
         p1: r.p1,
         p2: r.p2,
@@ -164,9 +164,9 @@ function main() {
   const legacyHist = path.join(DATA_DIR, 'history-draws.json');
   if (fs.existsSync(legacyHist)) fs.unlinkSync(legacyHist);
 
-  // 2b. Export compact G & N daily draws archive so CI hydration restores all 9 operators cleanly
+  // 2b. Export compact Cambodia daily draws archive (G, N, P, H) so CI hydration restores all 11 operators cleanly
   const gnRows = db
-    .prepare("SELECT draw_date, operator_code, p1, p2, p3, specials_json, consolations_json FROM draws WHERE operator_code IN ('G','N') ORDER BY draw_date DESC")
+    .prepare("SELECT draw_date, operator_code, p1, p2, p3, specials_json, consolations_json FROM draws WHERE operator_code IN ('G','N','P','H') ORDER BY draw_date DESC")
     .all()
     .map((r) => [r.operator_code, r.draw_date, r.p1, r.p2, r.p3, JSON.parse(r.specials_json), JSON.parse(r.consolations_json)]);
   fs.writeFileSync(path.join(DATA_DIR, 'daily-gn-archive.json'), JSON.stringify(gnRows));
@@ -358,7 +358,7 @@ function buildAiAnalytics(db, stats) {
       }));
 
     // Overdue numbers: historically frequent numbers with the longest gap since last draw
-    const minHistDefault = sc === 'ALL' ? 75 : sc === 'G' || sc === 'N' ? 5 : sc === 'K' || sc === 'B' || sc === 'W' ? 8 : 11;
+    const minHistDefault = sc === 'ALL' ? 80 : sc === 'G' || sc === 'N' || sc === 'P' || sc === 'H' ? 5 : sc === 'K' || sc === 'B' || sc === 'W' ? 8 : 11;
     let overduePool = entries.filter(([, r]) => r[0] >= minHistDefault);
     if (overduePool.length < 24) {
       const avgHits = entries.length > 0 ? st.totalRecords / entries.length : 1;
