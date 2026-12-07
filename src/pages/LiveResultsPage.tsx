@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { RefreshCw, Volume2, VolumeX, Radio, Calendar, Tv, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
+import { RefreshCw, Volume2, VolumeX, Radio, Calendar } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { playRevealChime } from '../utils/liveChime';
@@ -103,8 +103,6 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
   const [soundOn, setSoundOn] = useState(false);
   const [liveEvents, setLiveEvents] = useState<LiveEvent[]>([]);
   const [flashMap, setFlashMap] = useState<Record<string, Set<string>>>({});
-  // null = auto-expand when Grand Dragon 4D is actively live; boolean = manual user toggle
-  const [gdVideoOverride, setGdVideoOverride] = useState<boolean | null>(null);
 
   const firestoreActiveRef = useRef(false);
 
@@ -727,129 +725,43 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
           <SingaporeTotoCard data={sgData?.G} />
         </div>
       ) : (
-        <div className="space-y-5">
-          {/* Official Grand Dragon 4D YouTube Live Broadcast (auto-resolves active live stream via permanent channel ID!) */}
-          {(() => {
-            const gdIsLive = cambodiaData?.G?.LS === '1';
-            const showVideo = gdVideoOverride !== null ? gdVideoOverride : gdIsLive;
-            return (
-              <section className="overflow-hidden rounded-2xl border border-[#E5DFD2] bg-[#0F1218] text-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.18)]">
-                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5">
-                  <button
-                    type="button"
-                    onClick={() => setGdVideoOverride(!showVideo)}
-                    className="btn-tactile flex flex-1 items-center gap-2.5 text-left"
-                  >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white p-0.5">
-                      <img
-                        src="/images/logo_gdlotto.jpg"
-                        alt="Grand Dragon 4D"
-                        className="h-full w-full rounded object-contain"
-                      />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[15px] font-extrabold text-white sm:text-base">
-                          {t('Grand Dragon 4D Official Live Draw Video', '豪龙 4D 官方现场摇奖直播')}
-                        </span>
-                        {gdIsLive ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#DC2626] px-2 py-0.5 text-[11px] font-extrabold text-white">
-                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
-                            {t('LIVE NOW', '正在直播')}
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-gray-300">
-                            <Tv className="h-3 w-3 text-[#E6B958]" />
-                            {t('Daily 7:10 PM', '每日 19:10 开播')}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs text-gray-400">
-                        {t(
-                          'Official @GDLotto YouTube stream — tap to show or hide video',
-                          '官方 @GDLotto YouTube 实时信号 · 点击可随时展开或收起画面'
-                        )}
-                      </p>
-                    </div>
-                  </button>
-                  <div className="flex items-center gap-2">
-                    <a
-                      href="https://www.youtube.com/@GDLotto/live"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-tactile inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold text-[#E6B958] transition hover:bg-white/20"
-                    >
-                      <span>YouTube</span>
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => setGdVideoOverride(!showVideo)}
-                      className="btn-tactile inline-flex items-center gap-1 rounded-full bg-[#E6B958] px-3 py-1.5 text-xs font-extrabold text-[#0F1218] transition hover:bg-[#F2CA74]"
-                    >
-                      <span>{showVideo ? t('Hide', '收起') : t('Watch Live', '观看直播')}</span>
-                      {showVideo ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                    </button>
-                  </div>
-                </div>
-
-                {showVideo && (
-                  <div className="border-t border-white/10 bg-black">
-                    <div className="aspect-video w-full">
-                      <iframe
-                        className="h-full w-full"
-                        src="https://www.youtube.com/embed/live_stream?channel=UCmeKvlzTpH3Pt7QkXX1_bMA&rel=0&modestbranding=1"
-                        title="Grand Dragon 4D Official Live Draw"
-                        frameBorder="0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        referrerPolicy="strict-origin-when-cross-origin"
-                        allowFullScreen
-                      />
-                    </div>
-                  </div>
-                )}
-              </section>
-            );
-          })()}
-
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <Standard4DCard
-              title={t('Grand Dragon 4D', '豪龙 4D')}
-              logo="/images/logo_gdlotto.jpg"
-              headerBg="bg-[#DC2626]"
-              data={cambodiaData?.G}
-              prevData={prevCambodia?.G}
-              flashKeys={flashMap.G}
-              specialCount={13}
-            />
-            <Standard4DCard
-              title="Nine Lotto"
-              logo="/images/logo_9lotto.jpg"
-              headerBg="bg-[#B43B0F]"
-              data={cambodiaData?.N}
-              prevData={prevCambodia?.N}
-              flashKeys={flashMap.N}
-              specialCount={13}
-            />
-            <Standard4DCard
-              title="Perdana 4D"
-              logo="/images/logo_perdana.jpg"
-              headerBg="bg-[#1D4ED8]"
-              data={cambodiaData?.P}
-              prevData={prevCambodia?.P}
-              flashKeys={flashMap.P}
-              specialCount={13}
-            />
-            <Standard4DCard
-              title={t('Lucky Hari Hari 4D', '天天好运 4D')}
-              logo="/images/logo_harihari.jpg"
-              headerBg="bg-[#0F766E]"
-              data={cambodiaData?.H}
-              prevData={prevCambodia?.H}
-              flashKeys={flashMap.H}
-              specialCount={13}
-            />
-          </div>
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <Standard4DCard
+            title={t('Grand Dragon 4D', '豪龙 4D')}
+            logo="/images/logo_gdlotto.jpg"
+            headerBg="bg-[#DC2626]"
+            data={cambodiaData?.G}
+            prevData={prevCambodia?.G}
+            flashKeys={flashMap.G}
+            specialCount={13}
+          />
+          <Standard4DCard
+            title="Nine Lotto"
+            logo="/images/logo_9lotto.jpg"
+            headerBg="bg-[#B43B0F]"
+            data={cambodiaData?.N}
+            prevData={prevCambodia?.N}
+            flashKeys={flashMap.N}
+            specialCount={13}
+          />
+          <Standard4DCard
+            title="Perdana 4D"
+            logo="/images/logo_perdana.jpg"
+            headerBg="bg-[#1D4ED8]"
+            data={cambodiaData?.P}
+            prevData={prevCambodia?.P}
+            flashKeys={flashMap.P}
+            specialCount={13}
+          />
+          <Standard4DCard
+            title={t('Lucky Hari Hari 4D', '天天好运 4D')}
+            logo="/images/logo_harihari.jpg"
+            headerBg="bg-[#0F766E]"
+            data={cambodiaData?.H}
+            prevData={prevCambodia?.H}
+            flashKeys={flashMap.H}
+            specialCount={13}
+          />
         </div>
           )}
         </div>
