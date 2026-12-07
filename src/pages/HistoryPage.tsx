@@ -28,7 +28,7 @@ const OPERATORS: OperatorMeta[] = [
   { code: 'G', label: 'Grand Dragon', dotColor: 'bg-[#DC2626]', logo: '/images/logo_gdlotto.jpg', defaultChecked: false },
   { code: 'N', label: 'Nine Lotto', dotColor: 'bg-[#B43B0F]', logo: '/images/logo_9lotto.jpg', defaultChecked: false },
   { code: 'P', label: 'Perdana 4D', dotColor: 'bg-[#1D4ED8]', logo: '/images/logo_perdana.jpg', defaultChecked: false },
-  { code: 'H', label: 'Lucky Hari Hari', dotColor: 'bg-[#0F766E]', logo: '/images/logo_harihari.jpg', defaultChecked: false },
+  { code: 'H', label: 'Hari Hari', dotColor: 'bg-[#0F766E]', logo: '/images/logo_harihari.jpg', defaultChecked: false },
   { code: 'K', label: 'STC 4D', dotColor: 'bg-[#F59E0B]', logo: '/images/logo_stc4d.gif', defaultChecked: false },
   { code: 'B', label: 'Sabah 88', dotColor: 'bg-[#2563EB]', logo: '/images/logo_sabah88.gif', defaultChecked: false },
   { code: 'W', label: 'CashSweep', dotColor: 'bg-[#15803D]', logo: '/images/logo_cashsweep.gif', defaultChecked: false },

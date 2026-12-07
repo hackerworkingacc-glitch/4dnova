@@ -84,7 +84,7 @@ const SCOPE_OPTIONS: { code: ScopeCode; en: string; zh: string; logo?: string }[
   { code: 'G', en: 'Grand Dragon', zh: '豪龙', logo: '/images/logo_gdlotto.jpg' },
   { code: 'N', en: 'Nine Lotto', zh: '9Lotto', logo: '/images/logo_9lotto.jpg' },
   { code: 'P', en: 'Perdana 4D', zh: 'Perdana', logo: '/images/logo_perdana.jpg' },
-  { code: 'H', en: 'Lucky Hari Hari', zh: '天天好运', logo: '/images/logo_harihari.jpg' }
+  { code: 'H', en: 'Hari Hari', zh: '天天好运', logo: '/images/logo_harihari.jpg' }
 ];
 
 const SOURCE_LABELS: Record<DictSourceKey, { en: string; zh: string; badge: string }> = {

@@ -277,26 +277,26 @@ export const PastResultsPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="flex items-center justify-between gap-2 sm:justify-end">
-            {/* Prev Draw */}
-            <button
-              disabled={!prevDrawDate}
-              onClick={() => prevDrawDate && chooseDate(prevDrawDate)}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm font-bold text-[#374151] transition hover:border-[#C89B3C] disabled:opacity-40"
-            >
-              <ChevronLeft className="h-4 w-4" />
-              <span>{t('Older', '上一期')}</span>
-            </button>
-
-            {/* Calendar Popover Trigger */}
-            <div className="relative">
+            <div className="flex items-center justify-between gap-1.5 sm:justify-end sm:gap-2">
+              {/* Prev Draw */}
               <button
-                onClick={() => setCalendarOpen((v) => !v)}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#C89B3C] bg-[#FBF5E6] px-4 py-2 font-mono-num text-sm font-bold text-[#4A3C22] shadow-2xs transition hover:bg-[#F5E8C7]"
+                disabled={!prevDrawDate}
+                onClick={() => prevDrawDate && chooseDate(prevDrawDate)}
+                className="btn-tactile inline-flex shrink-0 items-center gap-0.5 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-2.5 text-sm font-bold whitespace-nowrap text-[#374151] transition hover:border-[#C89B3C] disabled:opacity-40 sm:gap-1 sm:px-3.5"
               >
-                <Calendar className="h-4 w-4 text-[#9A7020]" />
-                <span>{selectedDate || t('Select Date', '选择日期')}</span>
+                <ChevronLeft className="h-4 w-4" />
+                <span>{t('Older', '上一期')}</span>
               </button>
+
+              {/* Calendar Popover Trigger */}
+              <div className="relative shrink-0">
+                <button
+                  onClick={() => setCalendarOpen((v) => !v)}
+                  className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border border-[#C89B3C] bg-[#FBF5E6] px-3 py-2.5 font-mono-num text-sm font-bold whitespace-nowrap text-[#4A3C22] shadow-2xs transition hover:bg-[#F5E8C7] sm:gap-2 sm:px-4"
+                >
+                  <Calendar className="h-4 w-4 shrink-0 text-[#9A7020]" />
+                  <span>{selectedDate || t('Select Date', '选择日期')}</span>
+                </button>
 
               {calendarOpen && (
                 <div className="absolute right-0 z-30 mt-2 w-76 rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-2xl">
@@ -386,15 +386,15 @@ export const PastResultsPage: React.FC = () => {
               )}
             </div>
 
-            {/* Next Draw */}
-            <button
-              disabled={!nextDrawDate}
-              onClick={() => nextDrawDate && chooseDate(nextDrawDate)}
-              className="btn-tactile inline-flex items-center gap-1 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm font-bold text-[#374151] transition hover:border-[#C89B3C] disabled:opacity-40"
-            >
-              <span>{t('Newer', '下一期')}</span>
-              <ChevronRight className="h-4 w-4" />
-            </button>
+              {/* Next Draw */}
+              <button
+                disabled={!nextDrawDate}
+                onClick={() => nextDrawDate && chooseDate(nextDrawDate)}
+                className="btn-tactile inline-flex shrink-0 items-center gap-0.5 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-2.5 text-sm font-bold whitespace-nowrap text-[#374151] transition hover:border-[#C89B3C] disabled:opacity-40 sm:gap-1 sm:px-3.5"
+              >
+                <span>{t('Newer', '下一期')}</span>
+                <ChevronRight className="h-4 w-4" />
+              </button>
           </div>
         </div>
       </div>
