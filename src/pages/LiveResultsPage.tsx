@@ -103,6 +103,11 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
   const [soundOn, setSoundOn] = useState(false);
   const [liveEvents, setLiveEvents] = useState<LiveEvent[]>([]);
   const [flashMap, setFlashMap] = useState<Record<string, Set<string>>>({});
+  const activeTabRef = useRef<HTMLAnchorElement | null>(null);
+
+  useEffect(() => {
+    activeTabRef.current?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }, [region]);
 
   const firestoreActiveRef = useRef(false);
 
@@ -428,45 +433,101 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
   const otherLiveTabs = tabs.filter((tb) => tb.key !== region && liveRegions[tb.key]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-6 pb-8 sm:px-6">
-      {/* Sub-header Bar: Senior-Friendly Large Region Tabs (2x2 Grid on Mobile, Single Row on Desktop) */}
-      <div className="mb-4 flex flex-col items-stretch justify-between gap-3 lg:flex-row lg:items-center">
-        <div className="grid w-full grid-cols-2 gap-1.5 rounded-2xl border border-[#E5DFD2] bg-white p-1.5 shadow-2xs sm:inline-flex sm:w-auto sm:gap-1 sm:rounded-full sm:p-1.5">
-          {tabs.map((tab) => {
-            const active = region === tab.key;
-            const isTabLive = liveRegions[tab.key];
-            return (
-              <Link
-                key={tab.key}
-                to={toPath(tab.path)}
-                className={`btn-tactile relative flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-center text-[15px] font-extrabold whitespace-nowrap transition-all duration-200 sm:rounded-full sm:px-5 sm:py-2 sm:text-[15px] ${
-                  active
-                    ? 'bg-[#0F1218] text-[#E6B958] shadow-sm'
-                    : isTabLive
-                      ? 'bg-[#ECFDF5] text-[#065F46] ring-1 ring-[#10B981]/60 hover:bg-[#D1FAE5]'
-                      : 'text-[#374151] hover:bg-[#F7F5F0] hover:text-[#111827]'
-                }`}
-              >
-                <span>{tab.label}</span>
-                {isTabLive && (
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] leading-none font-extrabold tracking-wider uppercase ${
-                      active
-                        ? 'bg-[#10B981] text-white'
-                        : 'bg-[#DC2626] text-white shadow-xs'
-                    }`}
-                  >
-                    <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white" />
-                    <span>{t('LIVE', '直播')}</span>
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-        </div>
+    <div>
+      {/* Pro App-Grade Flush Sticky Region Sub-Navbar (attached seamlessly below top header, single row, 100% visible) */}
+      <div className="sticky top-16 z-30 border-b border-[#E5DFD2] bg-white/95 shadow-[0_2px_10px_-3px_rgba(15,18,24,0.06)] backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 sm:px-6">
+          <nav
+            aria-label={t('4D Regions', '开彩地区切换')}
+            className="no-scrollbar flex w-full flex-nowrap items-stretch overflow-x-auto lg:w-auto"
+          >
+            {tabs.map((tab) => {
+              const active = region === tab.key;
+              const isTabLive = liveRegions[tab.key];
+              return (
+                <Link
+                  key={tab.key}
+                  ref={active ? activeTabRef : undefined}
+                  to={toPath(tab.path)}
+                  className={`btn-tactile relative flex h-12 flex-1 shrink-0 items-center justify-center gap-1.5 px-2.5 text-[15px] whitespace-nowrap transition-colors duration-200 sm:h-[52px] sm:flex-none sm:px-5 sm:text-[16px] ${
+                    active
+                      ? 'font-extrabold text-[#0F1218]'
+                      : isTabLive
+                        ? 'font-bold text-[#065F46] hover:bg-[#ECFDF5]/60'
+                        : 'font-semibold text-[#4B5563] hover:bg-[#FAF8F4] hover:text-[#111827]'
+                  }`}
+                >
+                  <span className="sm:hidden">{tab.shortLabel}</span>
+                  <span className="hidden sm:inline">{tab.label}</span>
+                  {isTabLive && (
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] leading-none font-extrabold tracking-wider uppercase ${
+                        active ? 'bg-[#10B981] text-white' : 'bg-[#DC2626] text-white shadow-2xs'
+                      }`}
+                    >
+                      <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white" />
+                      <span>{t('LIVE', '直播')}</span>
+                    </span>
+                  )}
+                  {active && (
+                    <span className="absolute inset-x-2 bottom-0 h-[3px] rounded-t-full bg-[#C89B3C]" />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 lg:justify-end">
-          {/* Show LIVE badge + Sound toggle ONLY when an actual draw is live! */}
+          {/* Desktop Right Controls cleanly integrated into the same sticky sub-navbar */}
+          <div className="hidden shrink-0 items-center gap-2 lg:flex">
+            {anyLiveActive ? (
+              <>
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#10B981]/50 bg-[#ECFDF5] px-3.5 py-1.5 text-xs font-bold text-[#065F46]">
+                  <span className="h-2 w-2 animate-ping rounded-full bg-[#10B981]" />
+                  <span>
+                    {t('LIVE DRAW', '正在直播开彩')}
+                    {drawDateBanner ? ` · ${drawDateBanner}` : ''}
+                  </span>
+                </div>
+                <button
+                  onClick={() => {
+                    const next = !soundOn;
+                    setSoundOn(next);
+                    if (next) playRevealChime(false);
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                    soundOn
+                      ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
+                      : 'border-[#E5DFD2] bg-white text-[#4B5563] hover:border-[#C89B3C]'
+                  }`}
+                  title={t('Toggle sound chime on new number reveal', '开启/关闭新号码揭晓提示音')}
+                >
+                  {soundOn ? <Volume2 className="h-3.5 w-3.5 text-[#9A7020]" /> : <VolumeX className="h-3.5 w-3.5" />}
+                  <span>{soundOn ? t('Sound On', '音效开') : t('Sound', '音效')}</span>
+                </button>
+              </>
+            ) : (
+              drawDateBanner && (
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-3.5 py-1.5 text-sm font-bold text-[#1F2937]">
+                  <Calendar className="h-4 w-4 text-[#9A7020]" />
+                  <span>{drawDateBanner}</span>
+                </div>
+              )
+            )}
+            <button
+              onClick={() => void fetchFeed(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E5DFD2] bg-white px-3.5 py-1.5 text-sm font-bold text-[#111827] transition hover:border-[#C89B3C] hover:bg-[#FBF5E6]"
+            >
+              <RefreshCw className={`h-4 w-4 text-[#9A7020] ${refreshing ? 'animate-spin' : ''}`} />
+              <span>{t('Refresh', '刷新')}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Results Container */}
+      <div className="mx-auto max-w-7xl px-4 pt-4 pb-8 sm:px-6">
+        {/* Mobile-only compact status bar (Draw Date / Live / Sound / Refresh) */}
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 lg:hidden">
           {anyLiveActive ? (
             <>
               <div className="inline-flex items-center gap-2 rounded-full border border-[#10B981]/50 bg-[#ECFDF5] px-3.5 py-1.5 text-xs font-bold text-[#065F46] shadow-2xs">
@@ -512,7 +573,6 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
             <span>{t('Refresh', '刷新')}</span>
           </button>
         </div>
-      </div>
 
       {/* Eye-Catching Cross-Tab LIVE Banner (ONLY shown when another region — e.g. Cambodia tonight — is actively drawing LIVE!) */}
       {otherLiveTabs.length > 0 && (
@@ -776,6 +836,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
         <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
         <span>{t('Refresh', '刷新')}</span>
       </button>
+      </div>
     </div>
   );
 };
