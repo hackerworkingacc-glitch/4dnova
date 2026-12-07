@@ -105,22 +105,25 @@ function build4x4Prompt(sheet) {
     const c = i % 4;
     const it = sheet.items[i];
     const desc = it
-      ? [it.en, it.zh].filter(Boolean).join(' / ')
+      ? it.zh && it.en
+        ? `${it.en} (${it.zh})`
+        : it.zh || it.en
       : 'Lucky golden coin and red lantern on vintage wooden table';
-    rows[r].push(`${r + 1}.${c + 1} ${desc}`);
+    rows[r].push(`(${r + 1},${c + 1}) ${desc}`);
   }
 
   return [
-    'Create a STRICT 4x4 sixteen-panel square grid illustration sheet (16 equal square panels arranged 4 columns across by 4 rows down, separated ONLY by crisp thin 2px dark ink gridlines at exact 25%, 50%, 75% horizontal and vertical positions, with NO outer margins).',
-    'Art style for ALL 16 panels: warm nostalgic Malaysian Nanyang vintage hand-painted editorial gouache & ink-line storybook illustration, rich sunlit palette, authentic Southeast Asian shophouse everyday atmosphere.',
-    'CRITICAL RULES:',
-    '1. ABSOLUTELY NO TEXT, NO NUMBERS, NO LETTERS, NO CHINESE CHARACTERS, NO CAPTIONS, NO LABELS, NO WATERMARKS anywhere inside any panel (keep signs, tins, books and banners purely decorative with no readable words)!',
-    '2. Every single panel MUST match its exact row and column below, strictly 4 columns x 4 rows = 16 distinct square scenes.',
-    '3. Keep all subjects family-friendly, tasteful, and vividly recognizable at a glance (if any phrase mentions death/violence/illness, depict it gently and symbolically in a family-friendly vintage folk-art way).',
-    `Row 1 (left to right): ${rows[0].join(' | ')}`,
-    `Row 2 (left to right): ${rows[1].join(' | ')}`,
-    `Row 3 (left to right): ${rows[2].join(' | ')}`,
-    `Row 4 (left to right): ${rows[3].join(' | ')}`
+    'Create a STRICT 4x4 sixteen-panel square grid illustration sheet (16 equal full-bleed square paintings arranged 4 columns across by 4 rows down, separated ONLY by razor-thin 2px dark ink gridlines at exact 25%, 50%, 75% horizontal and vertical positions, with ZERO outer margins and ZERO caption bars).',
+    'MANDATORY FINE-ART STYLE FOR ALL 16 PANELS: lush, richly textured Malaysian Nanyang vintage hand-painted editorial gouache and delicate ink-line storybook painting — warm golden tropical sunlight, soft volumetric shading, layered brushstrokes, deep atmospheric perspective, and authentic Southeast Asian heritage shophouse details (weathered wooden louvered shutters, ornate iron window grilles, Peranakan ceramic tiles, porcelain bowls, rattan baskets, warm kopitiam wood & foliage textures wherever natural).',
+    'STRICT QUALITY & ANTI-TEXT RULES (NEVER VIOLATE):',
+    '1. NEVER use flat vector clipart, cheap comic-strip outlines, stick figures, or plain empty pastel backgrounds — EVERY single panel must look like a lovingly hand-painted miniature oil/gouache book illustration with rich lighting, depth, and fine brushwork!',
+    '2. WORDLESS PAINTINGS ONLY: ABSOLUTELY ZERO TEXT, ZERO TITLES, ZERO BANNERS WITH WORDS, ZERO SIGNBOARD LETTERING, ZERO NUMBERS, ZERO ENGLISH LETTERS, AND ZERO CHINESE CHARACTERS anywhere inside ANY panel! The scene descriptions below are private drawing instructions ONLY — NEVER print them as headers or labels inside the artwork! Leave all posters, books, shop signs, and papers blank or painted with unreadable decorative brush motifs.',
+    '3. For abstract, modern, or financial concepts, translate them into vivid, storytelling Nanyang everyday scenes (objects, gestures, architecture, warm lighting) instead of writing labels or diagrams.',
+    '4. Every panel MUST match its exact (row,col) position below, strictly 4 columns x 4 rows = 16 distinct full-bleed scenes, all family-friendly and tasteful.',
+    `Row 1 (L→R): ${rows[0].join(' ; ')}`,
+    `Row 2 (L→R): ${rows[1].join(' ; ')}`,
+    `Row 3 (L→R): ${rows[2].join(' ; ')}`,
+    `Row 4 (L→R): ${rows[3].join(' ; ')}`
   ].join('\n');
 }
 
@@ -131,7 +134,7 @@ async function generate4x4Sheet(prompt) {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
     generationConfig: {
       responseModalities: ['IMAGE'],
-      imageConfig: { aspectRatio: '1:1', imageSize: '2K' }
+      imageConfig: { aspectRatio: '1:1', imageSize: '4K' }
     }
   };
   const headers = {
@@ -198,7 +201,14 @@ function writeUnifiedManifest(existing2x2Map, q4) {
     : 0;
   const covered = Object.keys(map).length;
   fs.mkdirSync(path.dirname(MANIFEST_PATH), { recursive: true });
-  fs.writeFileSync(MANIFEST_PATH, JSON.stringify({ version: 2, sheetsCount: allSheetFiles, covered, map }));
+  const payload = JSON.stringify({ version: 2, sheetsCount: allSheetFiles, covered, map });
+  const tmpPath = `${MANIFEST_PATH}.tmp`;
+  try {
+    fs.writeFileSync(tmpPath, payload);
+    fs.renameSync(tmpPath, MANIFEST_PATH);
+  } catch {
+    fs.writeFileSync(MANIFEST_PATH, payload);
+  }
   return { sheetsCount: allSheetFiles, covered, gCount: existingG.size };
 }
 
@@ -237,8 +247,8 @@ async function main() {
     try {
       const rawBuf = await generate4x4Sheet(build4x4Prompt(s));
       await sharp(rawBuf)
-        .resize(1280, 1280, { fit: 'cover' })
-        .webp({ quality: 76, effort: 4 })
+        .resize(1600, 1600, { fit: 'cover' })
+        .webp({ quality: 82, effort: 4 })
         .toFile(outPath);
       done++;
       const mins = ((Date.now() - tStart) / 60000).toFixed(1);

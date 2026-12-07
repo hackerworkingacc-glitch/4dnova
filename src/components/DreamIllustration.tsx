@@ -60,7 +60,7 @@ let manifestPromise: Promise<DictArtManifest | null> | null = null;
 function loadArtManifest(): Promise<DictArtManifest | null> {
   if (manifestCache) return Promise.resolve(manifestCache);
   if (!manifestPromise) {
-    manifestPromise = fetch('/data/dict-art-manifest.json?v=2', { cache: 'no-cache' })
+    manifestPromise = fetch('/data/dict-art-manifest.json?v=3', { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null))
       .then((data: DictArtManifest | null) => {
         if (data && data.map) manifestCache = data;
