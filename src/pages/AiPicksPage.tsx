@@ -82,19 +82,19 @@ interface DreamMatchItem {
   score: number;
 }
 
-const SCOPE_OPTIONS: { code: ScopeCode; en: string; zh: string }[] = [
+const SCOPE_OPTIONS: { code: ScopeCode; en: string; zh: string; logo?: string }[] = [
   { code: 'ALL', en: 'All Operators', zh: '全部博彩' },
-  { code: 'M', en: 'Magnum', zh: '万能' },
-  { code: 'D', en: 'Damacai', zh: '大马彩' },
-  { code: 'T', en: 'SportsToto', zh: '多多' },
-  { code: 'S', en: 'Singapore', zh: '新加坡' },
-  { code: 'B', en: 'Sabah 88', zh: '沙巴88' },
-  { code: 'K', en: 'STC 4D', zh: '山打根' },
-  { code: 'W', en: 'CashSweep', zh: '砂劳越' },
-  { code: 'G', en: 'Grand Dragon', zh: '豪龙' },
-  { code: 'N', en: 'Nine Lotto', zh: '9Lotto' },
-  { code: 'P', en: 'Perdana 4D', zh: 'Perdana' },
-  { code: 'H', en: 'Lucky Hari Hari', zh: '天天好运' }
+  { code: 'M', en: 'Magnum', zh: '万能', logo: '/images/logo_magnum.gif' },
+  { code: 'D', en: 'Damacai', zh: '大马彩', logo: '/images/logo_damacai.gif' },
+  { code: 'T', en: 'SportsToto', zh: '多多', logo: '/images/logo_toto.gif' },
+  { code: 'S', en: 'Singapore', zh: '新加坡', logo: '/images/logo_sg4d.gif' },
+  { code: 'B', en: 'Sabah 88', zh: '沙巴88', logo: '/images/logo_sabah88.gif' },
+  { code: 'K', en: 'STC 4D', zh: '山打根', logo: '/images/logo_stc4d.gif' },
+  { code: 'W', en: 'CashSweep', zh: '砂劳越', logo: '/images/logo_cashsweep.gif' },
+  { code: 'G', en: 'Grand Dragon', zh: '豪龙', logo: '/images/logo_gdlotto.jpg' },
+  { code: 'N', en: 'Nine Lotto', zh: '9Lotto', logo: '/images/logo_9lotto.jpg' },
+  { code: 'P', en: 'Perdana 4D', zh: 'Perdana', logo: '/images/logo_perdana.jpg' },
+  { code: 'H', en: 'Lucky Hari Hari', zh: '天天好运', logo: '/images/logo_harihari.jpg' }
 ];
 
 const SOURCE_LABELS: Record<DictSourceKey, { en: string; zh: string; badge: string }> = {
@@ -895,13 +895,20 @@ export const AiPicksPage: React.FC = () => {
                   key={opt.code}
                   type="button"
                   onClick={() => setScope(opt.code)}
-                  className={`rounded-full px-4 py-2 text-sm font-bold transition ${
+                  className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-bold transition ${
                     active
                       ? 'bg-[#C89B3C] text-[#0F1218] shadow-sm'
-                      : 'border border-white/15 bg-white/5 text-gray-100 hover:border-[#C89B3C]/50 hover:bg-white/10'
+                      : 'border border-white/15 bg-white/8 text-gray-100 hover:border-[#C89B3C]/60 hover:bg-white/15'
                   }`}
                 >
-                  {isZh ? opt.zh : opt.en}
+                  {opt.logo ? (
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-0.5 shadow-2xs">
+                      <img src={opt.logo} alt={opt.en} className="h-full w-full object-contain" />
+                    </span>
+                  ) : (
+                    <Sparkles className="h-4 w-4 shrink-0" />
+                  )}
+                  <span>{isZh ? opt.zh : opt.en}</span>
                 </button>
               );
             })}
@@ -1020,44 +1027,46 @@ export const AiPicksPage: React.FC = () => {
             </div>
 
             {/* Generated Picks Grid */}
-            {strategy === 'jackpot' ? (
-              <div className="mt-5 grid gap-5 lg:grid-cols-2">
-                {activeNumbers.pairs.map((pair, pIdx) => (
-                  <div
-                    key={`pair-${pIdx}-${pair[0]}-${pair[1]}`}
-                    className="rounded-3xl border border-[#C89B3C]/35 bg-gradient-to-br from-[#FBF6E9] to-white p-4 shadow-xs"
-                  >
-                    <div className="mb-3 flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F1218] px-3 py-1 text-xs font-bold text-[#F0CB75]">
-                        <Trophy className="h-3.5 w-3.5" />
-                        <span>
-                          {t(`4D Jackpot Pair #${pIdx + 1}`, `4D 积宝双组配对 #${pIdx + 1}`)}
+            <div key={`${scope}-${strategy}`} className="animate-tab-enter">
+              {strategy === 'jackpot' ? (
+                <div className="mt-5 grid gap-5 lg:grid-cols-2">
+                  {activeNumbers.pairs.map((pair, pIdx) => (
+                    <div
+                      key={`pair-${pIdx}-${pair[0]}-${pair[1]}`}
+                      className="rounded-3xl border border-[#C89B3C]/35 bg-gradient-to-br from-[#FBF6E9] to-white p-4 shadow-xs"
+                    >
+                      <div className="mb-3 flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F1218] px-3 py-1 text-xs font-bold text-[#F0CB75]">
+                          <Trophy className="h-3.5 w-3.5" />
+                          <span>
+                            {t(`4D Jackpot Pair #${pIdx + 1}`, `4D 积宝双组配对 #${pIdx + 1}`)}
+                          </span>
                         </span>
-                      </span>
-                      <span className="font-mono-num text-xs font-bold text-[#8C6218]">
-                        {pair[0]} + {pair[1]}
-                      </span>
+                        <span className="font-mono-num text-xs font-bold text-[#8C6218]">
+                          {pair[0]} + {pair[1]}
+                        </span>
+                      </div>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {renderPickCard(
+                          pair[0],
+                          pIdx * 2,
+                          isZh ? '热号主力' : 'HOT ANCHOR'
+                        )}
+                        {renderPickCard(
+                          pair[1],
+                          pIdx * 2 + 1,
+                          isZh ? '冷号/均衡配对' : 'PARTNER'
+                        )}
+                      </div>
                     </div>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      {renderPickCard(
-                        pair[0],
-                        pIdx * 2,
-                        isZh ? '热号主力' : 'HOT ANCHOR'
-                      )}
-                      {renderPickCard(
-                        pair[1],
-                        pIdx * 2 + 1,
-                        isZh ? '冷号/均衡配对' : 'PARTNER'
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {activeNumbers.picks.map((num, idx) => renderPickCard(num, idx))}
-              </div>
-            )}
+                  ))}
+                </div>
+              ) : (
+                <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {activeNumbers.picks.map((num, idx) => renderPickCard(num, idx))}
+                </div>
+              )}
+            </div>
           </section>
 
           {/* SECTION 2: One-Sentence Dream & Inspiration Decoder */}

@@ -260,7 +260,7 @@ export const DictionaryPage: React.FC = () => {
         </div>
       ) : isExact4D ? (
         <section className="rounded-2xl border border-[#E5DFD2] bg-white p-5 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
-          <h2 className="mb-4 text-base font-bold text-[#111827]">
+          <h2 className="mb-4 text-lg font-extrabold text-[#111827] sm:text-xl">
             {t(`Number Dictionary for ${query}`, `${query} 万字图解`)}
           </h2>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -273,18 +273,18 @@ export const DictionaryPage: React.FC = () => {
                   className="flex flex-col justify-between rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/70 p-3 sm:p-4"
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold whitespace-nowrap text-[#4B5563] sm:gap-1.5 sm:text-xs">
-                      <img src={src.logo} alt={src.name} className="h-4 w-4 shrink-0 rounded object-contain" />
+                    <span className="inline-flex items-center gap-1.5 text-sm font-bold whitespace-nowrap text-[#374151] sm:text-[15px]">
+                      <img src={src.logo} alt={src.name} className="h-5 w-5 shrink-0 rounded object-contain" />
                       <span>{src.name}</span>
                     </span>
                     {src.key === 'tpk' ? (
-                      <span className="font-mono-num shrink-0 rounded-md bg-white px-1.5 py-0.5 text-[11px] font-bold text-[#111827] ring-1 ring-[#E5DFD2] sm:px-2 sm:text-xs">
+                      <span className="font-mono-num shrink-0 rounded-md bg-white px-2 py-0.5 text-sm font-extrabold text-[#111827] ring-1 ring-[#E5DFD2]">
                         {num}
                       </span>
                     ) : (
                       <Link
                         to={toPath(`/4d-history/${num}`)}
-                        className="font-mono-num shrink-0 rounded-md bg-[#0F1218] px-1.5 py-0.5 text-[11px] font-bold text-[#E6B958] hover:bg-[#C89B3C] hover:text-[#0F1218] sm:px-2 sm:text-xs"
+                        className="font-mono-num shrink-0 rounded-md bg-[#0F1218] px-2 py-0.5 text-sm font-extrabold text-[#E6B958] hover:bg-[#C89B3C] hover:text-[#0F1218]"
                       >
                         {num}
                       </Link>
@@ -295,8 +295,8 @@ export const DictionaryPage: React.FC = () => {
                       <DreamIllustration en={entry?.[0]} zh={entry?.[1]} num={num} source={src.key} />
                     </div>
                   )}
-                  <div className="border-t border-[#EFECE4] pt-2.5 text-center">
-                    <div className="text-[15px] leading-snug font-bold text-[#111827] break-words">
+                  <div className="border-t border-[#EFECE4] pt-3 text-center">
+                    <div className="text-[19px] leading-relaxed font-semibold tracking-wide text-[#111827] break-words sm:text-[20px]">
                       {isZh ? entry?.[1] || entry?.[0] || '—' : entry?.[0] || entry?.[1] || '—'}
                     </div>
                   </div>
@@ -359,8 +359,8 @@ export const DictionaryPage: React.FC = () => {
                       </div>
                     )}
 
-                    <div className="border-t border-[#F3F0E8] pt-2.5 text-center">
-                      <div className="text-[15px] leading-snug font-bold text-[#111827] break-words">
+                    <div className="border-t border-[#F3F0E8] pt-3 text-center">
+                      <div className="text-[19px] leading-relaxed font-semibold tracking-wide text-[#111827] break-words sm:text-[20px]">
                         {isZh ? item.zh || item.en || '—' : item.en || item.zh || '—'}
                       </div>
                     </div>

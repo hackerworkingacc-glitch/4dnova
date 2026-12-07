@@ -3,7 +3,6 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { Standard4DCard } from '../components/ResultCards';
-import { ShareMenuButton } from '../components/ShareBar';
 import type { PastDayContent, CompactDrawData, Standard4DFeed } from '../types/lottery';
 
 function localizePastHtml(html: string, isZh: boolean): string {
@@ -390,7 +389,7 @@ export const PastResultsPage: React.FC = () => {
       </div>
 
       {/* Region Tabs */}
-      <div className="mb-5 flex flex-col items-stretch justify-between gap-2.5 sm:flex-row sm:items-center">
+      <div className="mb-5 flex flex-col items-stretch sm:flex-row sm:items-center">
         <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#E5DFD2] bg-white p-1.5 shadow-2xs sm:inline-flex sm:gap-1 sm:rounded-full">
           {[
             { key: 'a' as const, label: t('West Malaysia', '西马'), hasData: hasWest },
@@ -408,9 +407,9 @@ export const PastResultsPage: React.FC = () => {
                 preferredTabRef.current = tab.key;
                 setActiveTab(tab.key);
               }}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-[15px] font-extrabold whitespace-nowrap transition sm:rounded-full sm:py-2 ${
+              className={`btn-tactile inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-[15px] font-extrabold whitespace-nowrap transition-all duration-200 sm:rounded-full sm:py-2 ${
                 activeTab === tab.key
-                  ? 'bg-[#0F1218] text-[#E6B958]'
+                  ? 'bg-[#0F1218] text-[#E6B958] shadow-sm'
                   : 'text-[#374151] hover:bg-[#F7F5F0] hover:text-[#111827]'
               }`}
             >
@@ -421,15 +420,6 @@ export const PastResultsPage: React.FC = () => {
             </button>
           ))}
         </div>
-        <ShareMenuButton
-          variant="pill"
-          title={t(`4DNova Past 4D Results (${selectedDate})`, `4D星耀 过往开彩成绩 (${selectedDate})`)}
-          text={
-            isZh
-              ? `4D星耀 过往万字开彩成绩 (${selectedDate || '历年开彩'}) — 查看马新柬 9 大博彩完整开彩记录：`
-              : `4DNova Past 4D Results (${selectedDate || 'Archive'}) — Full Malaysia, Singapore & Cambodia draw results:`
-          }
-        />
       </div>
 
       {/* Results Output */}
@@ -437,7 +427,9 @@ export const PastResultsPage: React.FC = () => {
         <div className="rounded-2xl border border-[#E5DFD2] bg-white p-12 text-center text-sm text-gray-500">
           {t('Loading archived draw results...', '正在加载过往开彩成绩...')}
         </div>
-      ) : activeTab === 'kh' ? (
+      ) : (
+        <div key={`${activeTab}-${selectedDate}`} className="animate-tab-enter">
+          {activeTab === 'kh' ? (
         hasCambodia ? (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {gdFeed && (
@@ -571,10 +563,10 @@ export const PastResultsPage: React.FC = () => {
           {activeTab === 'a' && hasCambodia && (
             <div className="space-y-3 pt-2">
               <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-[#9A7020] uppercase">
-                <span>{t('Cambodia Daily 4D (Same Date)', '同日柬埔寨开彩（豪龙 · Nine Lotto）')}</span>
+                <span>{t('Cambodia Daily 4D (Same Date)', '同日柬埔寨开彩（豪龙 · Nine Lotto · Perdana · 天天好运）')}</span>
                 <span className="h-px flex-1 bg-[#E5DFD2]" />
               </div>
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                 {gdFeed && (
                   <Standard4DCard
                     title={t('Grand Dragon 4D', '豪龙 4D')}
@@ -582,6 +574,7 @@ export const PastResultsPage: React.FC = () => {
                     headerBg="bg-[#DC2626]"
                     headerText="text-white"
                     data={gdFeed}
+                    specialCount={13}
                   />
                 )}
                 {nineFeed && (
@@ -591,6 +584,27 @@ export const PastResultsPage: React.FC = () => {
                     headerBg="bg-[#B43B0F]"
                     headerText="text-white"
                     data={nineFeed}
+                    specialCount={13}
+                  />
+                )}
+                {perdanaFeed && (
+                  <Standard4DCard
+                    title="Perdana 4D"
+                    logo="/images/logo_perdana.jpg"
+                    headerBg="bg-[#1D4ED8]"
+                    headerText="text-white"
+                    data={perdanaFeed}
+                    specialCount={13}
+                  />
+                )}
+                {hariFeed && (
+                  <Standard4DCard
+                    title={t('Lucky Hari Hari 4D', '天天好运 4D')}
+                    logo="/images/logo_harihari.jpg"
+                    headerBg="bg-[#0F766E]"
+                    headerText="text-white"
+                    data={hariFeed}
+                    specialCount={13}
                   />
                 )}
               </div>
@@ -609,10 +623,12 @@ export const PastResultsPage: React.FC = () => {
                 onClick={() => setActiveTab('kh')}
                 className="rounded-full bg-[#0F1218] px-4 py-2 text-xs font-bold text-[#E6B958] hover:bg-[#1D2330]"
               >
-                {t('View Cambodia 4D Results for this date', '查看本日柬埔寨（豪龙 / Nine Lotto）成绩')}
+                {t('View Cambodia 4D Results for this date', '查看本日柬埔寨（豪龙 · 9Lotto · Perdana · 天天好运）成绩')}
               </button>
             </div>
           )}
+        </div>
+      )}
         </div>
       )}
     </div>

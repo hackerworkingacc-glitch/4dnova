@@ -58,6 +58,45 @@
   50% { opacity: 0.72; }
 }
 
+@keyframes tab-panel-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-tab-enter {
+  animation: tab-panel-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Tactile spring click micro-animation across all buttons & interactive pills */
+button:not(:disabled),
+a[role="button"],
+.btn-tactile {
+  transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button:not(:disabled):active,
+.btn-tactile:active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tab-enter {
+    animation: none;
+  }
+  button:not(:disabled):active,
+  .btn-tactile:active {
+    transform: none;
+  }
+}
+
 .animate-nova-flash {
   animation: nova-flash 1.2s ease-out 5;
 }

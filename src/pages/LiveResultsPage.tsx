@@ -423,9 +423,9 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
               <Link
                 key={tab.key}
                 to={toPath(tab.path)}
-                className={`relative flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-center text-[15px] font-extrabold whitespace-nowrap transition sm:rounded-full sm:px-5 sm:py-2 sm:text-[15px] ${
+                className={`btn-tactile relative flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-center text-[15px] font-extrabold whitespace-nowrap transition-all duration-200 sm:rounded-full sm:px-5 sm:py-2 sm:text-[15px] ${
                   active
-                    ? 'bg-[#0F1218] text-[#E6B958] shadow-xs'
+                    ? 'bg-[#0F1218] text-[#E6B958] shadow-sm'
                     : isTabLive
                       ? 'bg-[#ECFDF5] text-[#065F46] ring-1 ring-[#10B981]/60 hover:bg-[#D1FAE5]'
                       : 'text-[#374151] hover:bg-[#F7F5F0] hover:text-[#111827]'
@@ -595,8 +595,10 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
             <div key={n} className="h-96 animate-pulse rounded-2xl border border-[#E5DFD2] bg-white p-5" />
           ))}
         </div>
-      ) : region === 'west' ? (
-        <div className="space-y-6">
+      ) : (
+        <div key={region} className="animate-tab-enter">
+          {region === 'west' ? (
+            <div className="space-y-6">
           {/* Row 1: Big 3 West MY Operators */}
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             <Standard4DCard
@@ -744,6 +746,8 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
             flashKeys={flashMap.H}
             specialCount={13}
           />
+        </div>
+          )}
         </div>
       )}
 

@@ -534,22 +534,22 @@ export const HistoryPage: React.FC = () => {
                 return (
                   <div
                     key={s.key}
-                    className="flex flex-col justify-between rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/60 p-4"
+                    className="flex flex-col justify-between rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/60 p-3.5 sm:p-4"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4B5563]">
-                        <span className={`h-2 w-2 rounded-full ${s.dot}`} />
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#374151]">
+                        <span className={`h-2.5 w-2.5 rounded-full ${s.dot}`} />
                         {s.name}
                       </span>
-                      <span className="font-mono-num rounded-md border border-[#E5DFD2] bg-white px-2 py-0.5 text-xs font-bold text-[#111827]">
+                      <span className="font-mono-num rounded-md border border-[#E5DFD2] bg-white px-2 py-0.5 text-sm font-extrabold text-[#111827]">
                         {s.num}
                       </span>
                     </div>
                     <div className="my-4 flex items-center justify-center">
                       <DreamIllustration en={entry?.[0]} zh={entry?.[1]} num={s.num} source={s.key} compact />
                     </div>
-                    <div className="border-t border-[#EFECE4] pt-2.5 text-center">
-                      <div className="text-xs leading-snug font-bold text-[#111827] break-words">
+                    <div className="border-t border-[#EFECE4] pt-3 text-center">
+                      <div className="text-[18px] leading-relaxed font-semibold tracking-wide text-[#111827] break-words sm:text-[19px]">
                         {isZh ? entry?.[1] || entry?.[0] || '—' : entry?.[0] || entry?.[1] || '—'}
                       </div>
                     </div>
