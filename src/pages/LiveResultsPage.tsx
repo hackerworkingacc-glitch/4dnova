@@ -26,23 +26,6 @@ import {
 } from '../components/ResultCards';
 
 export type Region = LiveRegion;
-export type RouteRegion = Region | 'auto';
-
-function getMYTTodayInfo(): { dow: number; ddToken: string } {
-  const myt = new Date(Date.now() + 8 * 60 * 60 * 1000);
-  const dow = myt.getUTCDay(); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const dd = String(myt.getUTCDate()).padStart(2, '0');
-  const ddToken = `${dd}-${months[myt.getUTCMonth()]}-${myt.getUTCFullYear()}`;
-  return { dow, ddToken };
-}
-
-function getInitialAutoRegion(): Region {
-  const { dow } = getMYTTodayInfo();
-  // Wed (3), Sat (6), Sun (0) are standard West Malaysia draw days -> default West MY;
-  // Mon/Tue/Thu/Fri -> default Cambodia (daily draws), auto-switching to West MY if a Special Draw Tuesday is active!
-  return dow === 0 || dow === 3 || dow === 6 ? 'west' : 'cambodia';
-}
 
 interface LiveEvent {
   id: string;
@@ -55,7 +38,7 @@ interface LiveEvent {
 }
 
 interface LiveResultsPageProps {
-  region: RouteRegion;
+  region: Region;
 }
 
 const OP_LABELS: Record<string, { en: string; zh: string; dot: string }> = {
@@ -93,12 +76,9 @@ function getAppsScriptLiveUrl(): string {
   return (import.meta.env.VITE_APPS_SCRIPT_LIVE_URL || DEFAULT_APPS_SCRIPT_LIVE_URL).trim();
 }
 
-export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region: routeRegion }) => {
+export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
   const { isZh, t, toPath } = useLanguage();
   useWakeLock();
-
-  const [autoResolvedRegion, setAutoResolvedRegion] = useState<Region>(() => getInitialAutoRegion());
-  const region: Region = routeRegion === 'auto' ? autoResolvedRegion : routeRegion;
 
   const [westData, setWestData] = useState<WestFeedData | null>(null);
   const [prevWest, setPrevWest] = useState<WestFeedData | null>(null);
@@ -110,6 +90,14 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region: routeR
   const [prevCambodia, setPrevCambodia] = useState<CambodiaFeedData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+
+  // Track which regions currently have active live draws (for eye-catching LIVE badge on Cambodia/other tabs!)
+  const [liveRegions, setLiveRegions] = useState<Record<Region, boolean>>({
+    west: false,
+    east: false,
+    sg: false,
+    cambodia: false
+  });
 
   // Live Draw Scoreboard states (shown only during active live draws)
   const [soundOn, setSoundOn] = useState(false);
@@ -124,36 +112,24 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region: routeR
   const cambodiaRef = useRef<CambodiaFeedData | null>(null);
   const soundRef = useRef(soundOn);
 
-  // On non-regular West MY days (e.g., Special Draw Tuesday), silently monitor live_draws/west when on routeRegion="auto"
-  // so if West MY draws today (DD matches today's MYT date or LS==='1'), default tab automatically switches to West Malaysia!
+  // Subscribe to `isLive` status of all 4 regions so if Cambodia (or any tab) is drawing live tonight,
+  // users on West Malaysia immediately see an eye-catching pulsing LIVE badge & banner on the Cambodia tab!
   useEffect(() => {
-    if (routeRegion !== 'auto') return;
-    const { dow, ddToken } = getMYTTodayInfo();
-    if (dow === 0 || dow === 3 || dow === 6) {
-      setAutoResolvedRegion('west');
-      return;
-    }
-    setAutoResolvedRegion('cambodia');
-    const unsub = subscribeLiveDraw(
-      'west',
-      (docData) => {
-        const raw = docData?.payloadEn || docData?.payloadZh;
-        if (!raw) return;
-        try {
-          const parsed = JSON.parse(raw) as WestFeedData;
-          const myOps = [parsed.M, parsed.D, parsed.T];
-          const hasWestDrawToday = myOps.some(
-            (op) => op && (op.LS === '1' || (typeof op.DD === 'string' && op.DD.includes(ddToken)))
-          );
-          if (hasWestDrawToday) {
-            setAutoResolvedRegion('west');
-          }
-        } catch {}
-      },
-      () => {}
+    const regions: Region[] = ['west', 'east', 'sg', 'cambodia'];
+    const unsubs = regions.map((r) =>
+      subscribeLiveDraw(
+        r,
+        (docData) => {
+          const active = Boolean(docData?.isLive);
+          setLiveRegions((prev) => (prev[r] === active ? prev : { ...prev, [r]: active }));
+        },
+        () => {}
+      )
     );
-    return () => unsub();
-  }, [routeRegion]);
+    return () => {
+      unsubs.forEach((u) => u());
+    };
+  }, []);
 
   useEffect(() => {
     soundRef.current = soundOn;
@@ -426,31 +402,49 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region: routeR
           ? sgData?.S?.DD
           : cambodiaData?.G?.DD || cambodiaData?.P?.DD || cambodiaData?.H?.DD || cambodiaData?.N?.DD;
 
-  const tabs: { key: Region; label: string; path: string }[] = [
-    { key: 'west', label: t('West Malaysia', '西马'), path: '/west-malaysia-4d-results' },
-    { key: 'east', label: t('East Malaysia', '东马'), path: '/sabah-sarawak-4d-results' },
-    { key: 'sg', label: t('Singapore', '新加坡'), path: '/singapore-4d-results' },
-    { key: 'cambodia', label: t('Cambodia', '柬埔寨'), path: '/cambodia-4d-results' }
+  const tabs: { key: Region; label: string; shortLabel: string; path: string }[] = [
+    { key: 'west', label: t('West Malaysia', '西马'), shortLabel: t('West MY', '西马'), path: '/' },
+    { key: 'east', label: t('East Malaysia', '东马'), shortLabel: t('East MY', '东马'), path: '/sabah-sarawak-4d-results' },
+    { key: 'sg', label: t('Singapore', '新加坡'), shortLabel: t('Singapore', '新加坡'), path: '/singapore-4d-results' },
+    { key: 'cambodia', label: t('Cambodia', '柬埔寨'), shortLabel: t('Cambodia', '柬埔寨'), path: '/cambodia-4d-results' }
   ];
+
+  const otherLiveTabs = tabs.filter((tb) => tb.key !== region && liveRegions[tb.key]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-6 pb-8 sm:px-6">
-      {/* Sub-header Bar: Region Tabs + Football Live Scoreboard Controls */}
+      {/* Sub-header Bar: Single-Row Region Tabs + Live Draw Controls */}
       <div className="mb-4 flex flex-col items-stretch justify-between gap-3 lg:flex-row lg:items-center">
-        <div className="inline-flex rounded-full border border-[#E5DFD2] bg-white p-1 shadow-2xs">
+        <div className="flex w-full items-center rounded-full border border-[#E5DFD2] bg-white p-1 shadow-2xs lg:w-auto">
           {tabs.map((tab) => {
             const active = region === tab.key;
+            const isTabLive = liveRegions[tab.key];
             return (
               <Link
                 key={tab.key}
                 to={toPath(tab.path)}
-                className={`flex-1 rounded-full px-4 py-2 text-center text-xs font-bold transition sm:flex-none sm:text-sm ${
+                className={`relative flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-2 text-center text-[11px] font-bold whitespace-nowrap transition sm:px-4 sm:text-sm lg:flex-none ${
                   active
                     ? 'bg-[#0F1218] text-[#E6B958] shadow-xs'
-                    : 'text-[#4B5563] hover:text-[#111827]'
+                    : isTabLive
+                      ? 'bg-[#ECFDF5] text-[#065F46] ring-1 ring-[#10B981]/60 hover:bg-[#D1FAE5]'
+                      : 'text-[#4B5563] hover:text-[#111827]'
                 }`}
               >
-                {tab.label}
+                <span className="sm:hidden">{tab.shortLabel}</span>
+                <span className="hidden sm:inline">{tab.label}</span>
+                {isTabLive && (
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] leading-none font-extrabold tracking-wider uppercase ${
+                      active
+                        ? 'bg-[#10B981] text-white'
+                        : 'bg-[#DC2626] text-white shadow-xs'
+                    }`}
+                  >
+                    <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white" />
+                    <span>{t('LIVE', '直播')}</span>
+                  </span>
+                )}
               </Link>
             );
           })}
@@ -504,6 +498,41 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region: routeR
           </button>
         </div>
       </div>
+
+      {/* Eye-Catching Cross-Tab LIVE Banner (ONLY shown when another region — e.g. Cambodia tonight — is actively drawing LIVE!) */}
+      {otherLiveTabs.length > 0 && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#10B981]/50 bg-gradient-to-r from-[#0F1218] via-[#13221D] to-[#0F1218] px-4 py-2.5 text-white shadow-md">
+          <div className="flex items-center gap-2.5 text-xs font-semibold sm:text-sm">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#DC2626] px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-white uppercase">
+              <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white" />
+              {t('LIVE NOW', '正在直播')}
+            </span>
+            <span className="text-gray-100">
+              {otherLiveTabs.some((tb) => tb.key === 'cambodia')
+                ? t(
+                    'Cambodia 4D (Grand Dragon · Nine Lotto · Perdana · Lucky Hari Hari) is drawing LIVE now!',
+                    '柬埔寨 4D（豪龙 · Nine Lotto · Perdana · 天天好运）正在实时直播开彩！'
+                  )
+                : t(
+                    `${otherLiveTabs.map((tb) => tb.label).join(' · ')} is drawing LIVE now!`,
+                    `${otherLiveTabs.map((tb) => tb.label).join(' · ')} 正在实时直播开彩！`
+                  )}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {otherLiveTabs.map((tb) => (
+              <Link
+                key={tb.key}
+                to={toPath(tb.path)}
+                className="inline-flex items-center gap-1 rounded-full bg-[#E6B958] px-3.5 py-1 text-xs font-extrabold text-[#0F1218] shadow-xs transition hover:bg-[#F0CB75]"
+              >
+                <span>{t(`Watch ${tb.label}`, `点击查看${tb.label}`)}</span>
+                <span>→</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Football-Scoreboard Style Live Reveal Ticker Strip (ONLY visible during real live draws!) */}
       {anyLiveActive && (

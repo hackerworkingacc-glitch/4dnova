@@ -17,7 +17,7 @@ interface SourceMeta {
 
 const SOURCES: SourceMeta[] = [
   { key: 'magnum', name: 'Magnum', titleEn: "Magnum's Dictionary", titleZh: '万能万字图', dot: 'bg-[#FACC15]', logo: '/images/logo_magnum.gif' },
-  { key: 'sportstoto', name: 'SportsToto', titleEn: "SportsToto's Dictionary", titleZh: '多多万字图', dot: 'bg-[#B91C1C]', logo: '/images/logo_toto.gif' },
+  { key: 'sportstoto', name: 'Toto', titleEn: "Toto's Dictionary", titleZh: '多多万字图', dot: 'bg-[#B91C1C]', logo: '/images/logo_toto.gif' },
   { key: 'damacai', name: 'Damacai', titleEn: "Damacai's Dictionary", titleZh: '大马彩万字图', dot: 'bg-[#14247B]', logo: '/images/logo_damacai.gif' },
   { key: 'tpk', name: '大伯公 3D', titleEn: '大伯公 3D', titleZh: '大伯公 3D', dot: 'bg-[#C89B3C]', logo: '/images/tpk.jpg' }
 ];
@@ -272,10 +272,10 @@ export const DictionaryPage: React.FC = () => {
                   key={src.key}
                   className="flex flex-col justify-between rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/70 p-4"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4B5563]">
-                      <img src={src.logo} alt={src.name} className="h-4 w-4 rounded object-contain" />
-                      {src.name}
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-bold text-[#4B5563]">
+                      <img src={src.logo} alt={src.name} className="h-4 w-4 shrink-0 rounded object-contain" />
+                      <span className="truncate">{src.name}</span>
                     </span>
                     {src.key === 'tpk' ? (
                       <span className="font-mono-num rounded-md bg-white px-2 py-0.5 text-xs font-bold text-[#111827] ring-1 ring-[#E5DFD2]">

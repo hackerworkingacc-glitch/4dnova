@@ -525,7 +525,7 @@ export const HistoryPage: React.FC = () => {
               {(
                 [
                   { key: 'magnum' as DictSourceKey, name: 'Magnum', dot: 'bg-[#FACC15]', num: searchedNum },
-                  { key: 'sportstoto' as DictSourceKey, name: 'SportsToto', dot: 'bg-[#B91C1C]', num: searchedNum },
+                  { key: 'sportstoto' as DictSourceKey, name: 'Toto', dot: 'bg-[#B91C1C]', num: searchedNum },
                   { key: 'damacai' as DictSourceKey, name: 'Damacai', dot: 'bg-[#14247B]', num: searchedNum },
                   { key: 'tpk' as DictSourceKey, name: '大伯公 3D', dot: 'bg-[#C89B3C]', num: searchedNum.slice(1) }
                 ] as const

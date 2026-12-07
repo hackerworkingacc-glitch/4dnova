@@ -35,8 +35,8 @@ const AppShell: React.FC = () => {
 
   const renderLocaleRoutes = (prefix: string) => (
     <>
-      <Route path={`${prefix}/`} element={<LiveResultsPage region="auto" />} />
-      {prefix !== '' && <Route path={prefix} element={<LiveResultsPage region="auto" />} />}
+      <Route path={`${prefix}/`} element={<LiveResultsPage region="west" />} />
+      {prefix !== '' && <Route path={prefix} element={<LiveResultsPage region="west" />} />}
       <Route path={`${prefix}/west-malaysia-4d-results`} element={<LiveResultsPage region="west" />} />
       <Route path={`${prefix}/west-malaysia-4d-results/`} element={<LiveResultsPage region="west" />} />
       <Route path={`${prefix}/sabah-sarawak-4d-results`} element={<LiveResultsPage region="east" />} />
