@@ -3,6 +3,7 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { Search, Check, Image as ImageIcon, Sparkles } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { DreamIllustration } from '../components/DreamIllustration';
+import { ShareBar } from '../components/ShareBar';
 import type { DictionaryDatabase, DictSourceKey } from '../types/lottery';
 
 interface SourceMeta {
@@ -223,6 +224,24 @@ export const DictionaryPage: React.FC = () => {
           </button>
         </div>
       </form>
+
+      {/* Multi-Platform Share Bar */}
+      <ShareBar
+        title={
+          query
+            ? t(`4DNova 4D Dictionary: ${query}`, `4D星耀 万字图解：「${query}」`)
+            : t('4DNova — Illustrated 4D Dream Dictionary', '4D星耀 — 南洋手绘万字图与大伯公解梦')
+        }
+        text={
+          query
+            ? isZh
+              ? `4D星耀 万字图梦境解析：「${query}」对应的万能、多多、大马彩与大伯公万字号码：`
+              : `4DNova 4D Dream Dictionary for "${query}" — Magnum, SportsToto, Damacai & Tua Pek Kong numbers:`
+            : isZh
+              ? '4D星耀 南洋手绘万字图 — 收录 19,149 条马新万字图与大伯公梦境词条：'
+              : '4DNova Illustrated 4D Dream Dictionary — 19,149 bilingual Malaysian 4D & Tua Pek Kong entries:'
+        }
+      />
 
       {/* Results Area */}
       {loading ? (

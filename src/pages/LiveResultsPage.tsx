@@ -5,6 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { playRevealChime } from '../utils/liveChime';
 import { subscribeLiveDraw } from '../lib/firebase';
+import { ShareBar } from '../components/ShareBar';
 import type { WestFeedData, EastFeedData, SgFeedData, Standard4DFeed } from '../types/lottery';
 import {
   Standard4DCard,
@@ -451,6 +452,42 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
           </div>
         </div>
       )}
+
+      {/* Multi-Platform Share Bar */}
+      <ShareBar
+        className="mb-4"
+        title={t('4DNova — Live 4D Results', '4D星耀 — 实时万字成绩')}
+        text={(() => {
+          const regionName =
+            region === 'west'
+              ? t('West Malaysia 4D', '西马万字')
+              : region === 'east'
+                ? t('East Malaysia 4D', '东马万字')
+                : t('Singapore 4D', '新加坡万字');
+          const lines: string[] = [
+            isZh
+              ? `4D星耀 ${regionName}开彩成绩${drawDateBanner ? ` (${drawDateBanner})` : ''}`
+              : `4DNova ${regionName} Results${drawDateBanner ? ` (${drawDateBanner})` : ''}`
+          ];
+          const addOp = (label: string, f?: Standard4DFeed) => {
+            if (f?.P1 && /\d{4}/.test(f.P1)) {
+              lines.push(`${label}: 1st ${f.P1} | 2nd ${f.P2 || '----'} | 3rd ${f.P3 || '----'}`);
+            }
+          };
+          if (region === 'west') {
+            addOp(t('Damacai', '大马彩'), westData?.D);
+            addOp(t('Magnum', '万能'), westData?.M);
+            addOp(t('Toto', '多多'), westData?.T);
+          } else if (region === 'east') {
+            addOp(t('STC', '山打根'), eastData?.K);
+            addOp(t('Sabah 88', '沙巴88'), eastData?.B);
+            addOp(t('CashSweep', '砂劳越'), eastData?.W);
+          } else {
+            addOp(t('Singapore 4D', '新加坡万字'), sgData?.S);
+          }
+          return lines.join('\n');
+        })()}
+      />
 
       {/* Hint bar */}
       <p className="mb-4 text-xs text-[#6B7280]">

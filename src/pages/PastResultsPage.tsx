@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { Standard4DCard } from '../components/ResultCards';
+import { ShareBar } from '../components/ShareBar';
 import type { PastDayContent, CompactDrawData, Standard4DFeed } from '../types/lottery';
 
 function localizePastHtml(html: string, isZh: boolean): string {
@@ -419,6 +420,17 @@ export const PastResultsPage: React.FC = () => {
           ))}
         </div>
       </div>
+
+      {/* Multi-Platform Share Bar */}
+      <ShareBar
+        className="mb-5"
+        title={t(`4DNova Past 4D Results (${selectedDate})`, `4D星耀 过往开彩成绩 (${selectedDate})`)}
+        text={
+          isZh
+            ? `4D星耀 过往万字开彩成绩 (${selectedDate || '历年开彩'}) — 查看马新柬 9 大博彩完整开彩记录：`
+            : `4DNova Past 4D Results (${selectedDate || 'Archive'}) — Full Malaysia, Singapore & Cambodia draw results:`
+        }
+      />
 
       {/* Results Output */}
       {loading ? (

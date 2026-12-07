@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { DreamIllustration } from '../components/DreamIllustration';
+import { ShareBar } from '../components/ShareBar';
 import { loadHistoryMeta, loadHistoryShardForNumber } from '../utils/historyShard';
 import type { DictionaryDatabase, DictSourceKey, OperatorCode } from '../types/lottery';
 
@@ -905,6 +906,21 @@ export const AiPicksPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Multi-Platform Share Bar */}
+      <ShareBar
+        className="mt-5"
+        title={t('4DNova AI Picks & 42-Year Trend Radar', '4D星耀 AI 推荐与热冷数据雷达')}
+        text={(() => {
+          const picksStr =
+            strategy === 'jackpot'
+              ? activeNumbers.pairs.map((p) => `${p[0]}+${p[1]}`).join(' | ')
+              : activeNumbers.picks.join(' · ');
+          return isZh
+            ? `4D星耀 AI 推荐 (${activeScopeObj.zh} · ${activeStrategyObj.zh})${picksStr ? `：${picksStr}` : ''}`
+            : `4DNova AI Picks (${activeScopeObj.en} · ${activeStrategyObj.en})${picksStr ? `: ${picksStr}` : ''}`;
+        })()}
+      />
 
       {loading || !opData ? (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

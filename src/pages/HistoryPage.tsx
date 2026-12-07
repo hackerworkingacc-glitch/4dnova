@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Search, Check, BookOpen, ArrowRight, Target, Shuffle, ShieldCheck, Database, Loader2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { DreamIllustration } from '../components/DreamIllustration';
+import { ShareBar } from '../components/ShareBar';
 import type { OperatorCode, DictionaryDatabase, DictSourceKey } from '../types/lottery';
 import {
   loadHistoryMeta,
@@ -480,6 +481,24 @@ export const HistoryPage: React.FC = () => {
 
         {errorMsg && <p className="mt-3 text-xs font-semibold text-[#C81E1E]">{errorMsg}</p>}
       </form>
+
+      {/* Multi-Platform Share Bar */}
+      <ShareBar
+        title={
+          searchedNum
+            ? t(`4DNova — 4D History for ${searchedNum}`, `4D星耀 — ${searchedNum} 万字历年中奖记录`)
+            : t('4DNova — 42-Year 4D History & Statistics', '4D星耀 — 42 年万字数据与统计')
+        }
+        text={
+          searchedNum && /^\d{4}$/.test(searchedNum)
+            ? isZh
+              ? `4D星耀 万字数据统计：${searchedNum} 历年正字开出 ${straightRows.length} 次（跳字共 ${permRows.length} 次）`
+              : `4DNova 4D History for ${searchedNum}: ${straightRows.length} exact hits (${permRows.length} permutation hits)`
+            : isZh
+              ? '4D星耀 1985–2026 万字数据与统计 — 一键查询任意号码 42 年中奖记录与跳字次数：'
+              : '4DNova 1985–2026 4D History — Check 42-year winning records & permutations for any 4D number:'
+        }
+      />
 
       {/* Results Section */}
       {searchedNum && /^\d{4}$/.test(searchedNum) && (
