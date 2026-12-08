@@ -641,94 +641,52 @@ export const AiPicksPage: React.FC = () => {
     </div>
   );
 
-  const renderPickCard = (num: string, idx: number, badgeText?: string) => {
+  const renderPickCard = (
+    num: string,
+    idx: number,
+    badgeText?: string,
+    options?: { flat?: boolean; className?: string }
+  ) => {
     const shownNum = rolling && rollingDisplay[idx] ? rollingDisplay[idx] : num;
     const dictHit = lookupDictFor4D(dict, shownNum, activeOps);
     const dictLabel = dictHit ? formatSingleLangLabel(dictHit.en, dictHit.zh, isZh) : '';
     const stat = numStats[`${activeOpsKey}:${shownNum}`];
     const traits = describeNumberTraits(shownNum, isZh);
+    const isFlat = options?.flat ?? false;
 
-    return (
-      <div
-        key={`${idx}-${num}`}
-        className="group relative overflow-hidden rounded-xl border border-[#E5DFD2] bg-white p-3.5 shadow-2xs transition hover:-translate-y-0.5 hover:border-[#C89B3C]/60 hover:shadow-md sm:p-4"
-      >
-        <div className="flex items-stretch gap-3 sm:gap-4">
-          {/* Left Column: Badges, Number, Meaning, Stats & Trait Pills */}
-          <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
-            <div>
-              <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center rounded-md bg-[#0F1218] px-2.5 py-0.5 text-xs font-bold tracking-wider text-[#E6B958] uppercase">
-                  {badgeText || (isZh ? `心水 #${idx + 1}` : `PICK #${idx + 1}`)}
-                </span>
-                <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#E5DFD2] bg-[#FAF8F4] px-2 py-0.5 text-xs font-bold text-[#4A3C22]">
-                  {scopeBadgeInfo.logo && (
-                    <img
-                      src={scopeBadgeInfo.logo}
-                      alt={scopeBadgeInfo.en}
-                      className="h-3.5 w-3.5 shrink-0 rounded-xs object-contain"
-                    />
-                  )}
-                  <span className="truncate">{isZh ? scopeBadgeInfo.zh : scopeBadgeInfo.en}</span>
-                </span>
-              </div>
-
-              <Link
-                to={toPath(`/4d-history/${shownNum}`)}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={t(`Open 4D history for ${shownNum} in new tab`, `在新分页查看 ${shownNum} 历年开彩记录`)}
-                className={`font-mono-num inline-flex items-center gap-1 text-[26px] leading-tight font-extrabold tracking-[0.08em] text-[#0F1218] transition group-hover:text-[#9A7020] sm:text-[30px] ${
-                  rolling ? 'opacity-70 blur-[0.5px]' : ''
-                }`}
-              >
-                <span>{shownNum}</span>
-                <ArrowUpRight className="h-4 w-4 text-[#C89B3C] opacity-80 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
-              </Link>
-
-              <div className="mt-1">
-                {dictLabel ? (
-                  <p className="text-base leading-snug font-bold break-words text-[#2A241A] sm:text-[17px]">{dictLabel}</p>
-                ) : (
-                  <p className="text-sm leading-snug text-[#4B5563]">
-                    {t('Tap number to inspect 42-year history', '点击号码查看 42 年历年记录')}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 rounded-lg bg-[#F9F6EE] px-2.5 py-1.5 text-xs">
-                {stat ? (
-                  <>
-                    <span className="font-semibold text-[#5C461B]">
-                      {stat.totalHits > 0
-                        ? t(`${stat.totalHits} hits (${stat.top3Hits} Top 3)`, `开出 ${stat.totalHits} 次 (头二三奖 ${stat.top3Hits})`)
-                        : t('No straight hits yet', '历年未曾正字开出')}
-                    </span>
-                    {stat.lastDate && (
-                      <span className="font-mono-num text-xs text-[#4B5563]">
-                        {t(`Last ${stat.lastDate}`, `最近 ${stat.lastDate}`)}
-                      </span>
-                    )}
-                  </>
-                ) : (
-                  <span className="text-[#4B5563]">{t('Checking 42-year archive…', '读取 42 年历史数据…')}</span>
-                )}
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {traits.map((tr) => (
-                  <span key={tr} className="rounded-md bg-[#F3F4F6] px-2 py-0.5 text-xs font-semibold text-[#374151]">
-                    {tr}
-                  </span>
-                ))}
-              </div>
-            </div>
+    const innerContent = (
+      <div className="flex h-full flex-col justify-between gap-2.5">
+        <div className="flex flex-col items-start">
+          <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center rounded-md bg-[#0F1218] px-2 py-0.5 text-xs font-bold tracking-wider text-[#E6B958] uppercase">
+              {badgeText || (isZh ? `心水 #${idx + 1}` : `PICK #${idx + 1}`)}
+            </span>
+            <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#E5DFD2] bg-[#FAF8F4] px-2 py-0.5 text-xs font-bold text-[#4A3C22]">
+              {scopeBadgeInfo.logo && (
+                <img
+                  src={scopeBadgeInfo.logo}
+                  alt={scopeBadgeInfo.en}
+                  className="h-3.5 w-3.5 shrink-0 rounded-xs object-contain"
+                />
+              )}
+              <span className="truncate">{isZh ? scopeBadgeInfo.zh : scopeBadgeInfo.en}</span>
+            </span>
           </div>
 
-          {/* Vertical Dashed Divider + Centered Illustration */}
-          <div className="flex shrink-0 items-center border-l border-dashed border-[#D6CDBB] pl-3 sm:pl-4">
+          <Link
+            to={toPath(`/4d-history/${shownNum}`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={t(`Open 4D history for ${shownNum} in new tab`, `在新分页查看 ${shownNum} 历年开彩记录`)}
+            className={`font-mono-num inline-flex items-center gap-1 text-2xl leading-tight font-extrabold tracking-[0.06em] text-[#0F1218] transition group-hover:text-[#9A7020] sm:text-[28px] ${
+              rolling ? 'opacity-70 blur-[0.5px]' : ''
+            }`}
+          >
+            <span>{shownNum}</span>
+            <ArrowUpRight className="h-4 w-4 text-[#C89B3C] opacity-80 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+          </Link>
+
+          <div className="my-2.5 flex w-full justify-center">
             <DreamIllustration
               en={dictHit?.en || ''}
               zh={dictHit?.zh || ''}
@@ -737,7 +695,66 @@ export const AiPicksPage: React.FC = () => {
               size="large"
             />
           </div>
+
+          <div className="w-full">
+            {dictLabel ? (
+              <p className="text-base leading-snug font-bold break-words text-[#2A241A] sm:text-[17px]">{dictLabel}</p>
+            ) : (
+              <p className="text-xs leading-snug text-[#4B5563]">
+                {t('Tap number for 42-year history', '点击号码查看 42 年历年记录')}
+              </p>
+            )}
+          </div>
         </div>
+
+        <div className="space-y-1.5">
+          <div className="flex flex-col gap-0.5 rounded-lg bg-[#F9F6EE] px-2.5 py-1.5 text-xs">
+            {stat ? (
+              <>
+                <span className="font-semibold text-[#5C461B]">
+                  {stat.totalHits > 0
+                    ? t(`${stat.totalHits} hits (${stat.top3Hits} Top 3)`, `开出 ${stat.totalHits} 次 (头二三奖 ${stat.top3Hits})`)
+                    : t('No straight hits yet', '历年未曾正字开出')}
+                </span>
+                {stat.lastDate && (
+                  <span className="font-mono-num text-xs text-[#4B5563]">
+                    {t(`Last ${stat.lastDate}`, `最近 ${stat.lastDate}`)}
+                  </span>
+                )}
+              </>
+            ) : (
+              <span className="text-[#4B5563]">{t('Checking 42-year archive…', '读取 42 年历史数据…')}</span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-1">
+            {traits.map((tr) => (
+              <span key={tr} className="rounded-md bg-[#F3F4F6] px-1.5 py-0.5 text-xs font-semibold text-[#374151] sm:px-2">
+                {tr}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+
+    if (isFlat) {
+      return (
+        <div
+          key={`${idx}-${num}`}
+          className={`group flex min-w-0 flex-col ${options?.className || ''}`}
+        >
+          {innerContent}
+        </div>
+      );
+    }
+
+    return (
+      <div
+        key={`${idx}-${num}`}
+        className={`group relative overflow-hidden rounded-xl border border-[#E5DFD2] bg-white p-3 shadow-2xs transition hover:-translate-y-0.5 hover:border-[#C89B3C]/60 hover:shadow-md sm:p-4 ${options?.className || ''}`}
+      >
+        {innerContent}
       </div>
     );
   };
@@ -893,9 +910,9 @@ export const AiPicksPage: React.FC = () => {
                       {activeNumbers.pairs.map((pair, pIdx) => (
                         <div
                           key={`pair-${pIdx}-${pair[0]}-${pair[1]}`}
-                          className="rounded-xl border border-[#C89B3C]/40 bg-[#FAF6EC]/65 p-3.5 sm:p-4"
+                          className="rounded-xl border border-[#C89B3C]/40 bg-[#FAF6EC]/65 p-2.5 sm:p-4"
                         >
-                          <div className="mb-3 flex items-center justify-between">
+                          <div className="mb-2.5 flex items-center justify-between gap-2 sm:mb-3">
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F1218] px-3 py-1 text-xs font-bold text-[#F0CB75]">
                               <Trophy className="h-3.5 w-3.5" />
                               <span>{t(`4D Jackpot Pair #${pIdx + 1}`, `4D 积宝双组 #${pIdx + 1}`)}</span>
@@ -904,9 +921,15 @@ export const AiPicksPage: React.FC = () => {
                               {pair[0]} + {pair[1]}
                             </span>
                           </div>
-                          <div className="grid grid-cols-1 gap-3">
-                            {renderPickCard(pair[0], pIdx * 2, isZh ? '心水红字' : 'HOT ANCHOR')}
-                            {renderPickCard(pair[1], pIdx * 2 + 1, isZh ? '配对号码' : 'PARTNER')}
+                          <div className="grid grid-cols-2 divide-x divide-dashed divide-[#D6CDBB] rounded-xl border border-[#E5DFD2] bg-white p-2 shadow-2xs sm:p-4">
+                            {renderPickCard(pair[0], pIdx * 2, isZh ? '心水红字' : 'HOT ANCHOR', {
+                              flat: true,
+                              className: 'pr-2 sm:pr-4',
+                            })}
+                            {renderPickCard(pair[1], pIdx * 2 + 1, isZh ? '配对号码' : 'PARTNER', {
+                              flat: true,
+                              className: 'pl-2 sm:pl-4',
+                            })}
                           </div>
                         </div>
                       ))}
@@ -992,7 +1015,7 @@ export const AiPicksPage: React.FC = () => {
                     <div key={`${trendSubTab}-${activeOpsKey}`} className="animate-tab-enter space-y-6">
                       {trendSubTab === 'hot' && (
                         <>
-                          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                          <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
                             {activeNumbers.picks.map((num, idx) => renderPickCard(num, idx))}
                           </div>
 
@@ -1065,7 +1088,7 @@ export const AiPicksPage: React.FC = () => {
 
                       {trendSubTab === 'balanced' && (
                         <>
-                          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                          <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
                             {activeNumbers.picks.map((num, idx) => renderPickCard(num, idx))}
                           </div>
 
@@ -1129,7 +1152,7 @@ export const AiPicksPage: React.FC = () => {
 
                       {trendSubTab === 'cold' && (
                         <>
-                          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                          <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
                             {activeNumbers.picks.map((num, idx) => renderPickCard(num, idx))}
                           </div>
 
