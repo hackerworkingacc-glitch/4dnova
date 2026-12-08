@@ -685,7 +685,7 @@ export const AiPicksPage: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               title={t(`Open 4D history for ${shownNum} in new tab`, `在新分页查看 ${shownNum} 历年开彩记录`)}
-              className={`font-mono-num inline-flex items-center gap-1 text-3xl font-extrabold tracking-[0.14em] text-[#0F1218] transition group-hover:text-[#9A7020] sm:text-[34px] ${
+              className={`font-mono-num inline-flex items-center gap-1 text-[26px] font-extrabold tracking-[0.08em] text-[#0F1218] transition group-hover:text-[#9A7020] sm:text-[28px] ${
                 rolling ? 'opacity-70 blur-[0.5px]' : ''
               }`}
             >
