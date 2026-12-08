@@ -11,14 +11,15 @@ import {
   Loader2,
   BarChart3,
   Calendar,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Check,
   X
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { DreamIllustration } from '../components/DreamIllustration';
 import { MultiSelectLogoDropdown } from '../components/MultiSelectLogoDropdown';
-import { ShareMenuButton } from '../components/ShareBar';
 import { OPERATORS, OP_META_MAP, DICT_SOURCES, WEST_MY_OPS, ALL_OP_CODES } from '../constants/operators';
 import { loadDbStats, loadDictShardFor4D, type Dict4DShard } from '../utils/staticData';
 import type { OperatorCode } from '../types/lottery';
@@ -300,6 +301,90 @@ const HistoryDatePicker: React.FC<HistoryDatePickerProps> = ({
               {t('Today', '今天')}
             </button>
           </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+interface TimeframeDropdownProps {
+  value: number;
+  options: { years: number; label: string }[];
+  onChange: (years: number) => void;
+  ariaLabel: string;
+}
+
+const TimeframeDropdown: React.FC<TimeframeDropdownProps> = ({ value, options, onChange, ariaLabel }) => {
+  const [open, setOpen] = useState(false);
+  const popRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onOutside = (e: MouseEvent) => {
+      if (popRef.current && !popRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const activeLabel = options.find((o) => o.years === value)?.label || options[0]?.label || '';
+
+  return (
+    <div ref={popRef} className="relative inline-block">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={ariaLabel}
+        className={`btn-tactile inline-flex h-9 min-w-[126px] items-center justify-between gap-2.5 rounded-xl border px-3.5 text-xs font-bold whitespace-nowrap transition sm:text-sm ${
+          open
+            ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22] ring-2 ring-[#C89B3C]/20'
+            : 'border-[#E5DFD2] bg-[#FAF8F4] text-[#111827] hover:border-[#C89B3C] hover:bg-[#FBF5E6]'
+        }`}
+      >
+        <span className="inline-flex items-center gap-1.5">
+          <Calendar className="h-3.5 w-3.5 shrink-0 text-[#9A7020]" />
+          <span>{activeLabel}</span>
+        </span>
+        <ChevronDown className={`h-4 w-4 shrink-0 text-[#6B7280] transition-transform ${open ? 'rotate-180 text-[#9A7020]' : ''}`} />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          className="absolute right-0 z-30 mt-1.5 w-44 overflow-hidden rounded-xl border border-[#E5DFD2] bg-white p-1.5 shadow-xl"
+        >
+          {options.map((opt) => {
+            const selected = opt.years === value;
+            return (
+              <button
+                key={opt.years}
+                type="button"
+                role="option"
+                aria-selected={selected}
+                onClick={() => {
+                  onChange(opt.years);
+                  setOpen(false);
+                }}
+                className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold transition sm:text-sm ${
+                  selected
+                    ? 'bg-[#FBF5E6] font-bold text-[#4A3C22]'
+                    : 'text-[#374151] hover:bg-[#FAF8F4] hover:text-[#111827]'
+                }`}
+              >
+                <span>{opt.label}</span>
+                {selected && <Check className="h-3.5 w-3.5 shrink-0 text-[#C89B3C]" />}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>
@@ -934,7 +1019,7 @@ export const HistoryPage: React.FC = () => {
                 </Link>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
                 {DICT_SOURCES.map((s) => {
                   const num = s.key === 'tpk' ? searchedNum.slice(1) : searchedNum;
                   const entry = dictShard?.[s.key]?.[num];
@@ -942,11 +1027,11 @@ export const HistoryPage: React.FC = () => {
                   return (
                     <div
                       key={s.key}
-                      className="flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/60 p-2.5 sm:p-3.5"
+                      className="flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/60 p-3.5"
                     >
-                      <div className="flex min-w-0 items-center justify-between gap-1">
-                        <span className="inline-flex min-w-0 items-center gap-1 text-xs font-bold text-[#374151] sm:gap-1.5 sm:text-sm">
-                          <img src={s.logo} alt={label} className="h-4 w-4 shrink-0 rounded object-contain sm:h-5 sm:w-5" />
+                      <div className="flex min-w-0 items-center justify-between gap-2">
+                        <span className="inline-flex min-w-0 items-center gap-1.5 text-sm font-bold text-[#374151]">
+                          <img src={s.logo} alt={label} className="h-5 w-5 shrink-0 rounded object-contain" />
                           <span className="truncate whitespace-nowrap">{label}</span>
                         </span>
                         <span
@@ -959,11 +1044,11 @@ export const HistoryPage: React.FC = () => {
                           )}
                         </span>
                       </div>
-                      <div className="my-2 flex items-center justify-center sm:my-3">
+                      <div className="mx-auto my-3 w-full max-w-[210px] sm:max-w-none">
                         <DreamIllustration en={entry?.[0]} zh={entry?.[1]} num={num} source={s.key} />
                       </div>
-                      <div className="border-t border-[#EFECE4] pt-2 text-center sm:pt-2.5">
-                        <div className="text-[15px] leading-snug font-semibold tracking-wide text-[#111827] break-words sm:text-base sm:leading-relaxed">
+                      <div className="border-t border-[#EFECE4] pt-2.5 text-center">
+                        <div className="text-base leading-relaxed font-semibold tracking-wide text-[#111827] break-words">
                           {isZh ? entry?.[1] || entry?.[0] || '—' : entry?.[0] || entry?.[1] || '—'}
                         </div>
                       </div>
@@ -974,8 +1059,8 @@ export const HistoryPage: React.FC = () => {
             </section>
           )}
 
-          {/* Per-Operator Winning Summary Stacked Bar Chart + Lookback Dropdown */}
-          <section className="overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
+          {/* Per-Operator Winning Summary — Editorial SVG Donut + Axis Chart */}
+          <section className="rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
             <div className="border-b border-[#EFECE4] px-4 py-3.5 sm:px-5 sm:py-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
@@ -985,18 +1070,9 @@ export const HistoryPage: React.FC = () => {
                     <span className="hidden sm:inline">{t(`Winning Summary · ${searchedNum}`, `${searchedNum} 中奖次数统计`)}</span>
                   </h2>
                 </div>
-                <ShareMenuButton
-                  variant="pill"
-                  title={t(`4DNova — 4D History for ${searchedNum}`, `4D星耀 — ${searchedNum} 万字历年中奖记录`)}
-                  text={
-                    isZh
-                      ? `4D星耀 万字数据统计：${searchedNum} 历年正字开出 ${straightRows.length} 次（跳字共 ${permRows.length} 次）`
-                      : `4DNova 4D History for ${searchedNum}: ${straightRows.length} exact hits (${permRows.length} permutation hits)`
-                  }
-                />
               </div>
 
-              {/* Left: Straight | Box tabs  <--->  Right: Lookback Period Dropdown */}
+              {/* Left: Straight | Box tabs  <--->  Right: Styled Lookback Dropdown */}
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                 {permutation ? (
                   <div
@@ -1037,18 +1113,12 @@ export const HistoryPage: React.FC = () => {
                   </span>
                 )}
 
-                <select
-                  aria-label={t('Summary timeframe', '统计年份范围')}
+                <TimeframeDropdown
                   value={summaryYears}
-                  onChange={(e) => setSummaryYears(Number(e.target.value))}
-                  className="h-9 rounded-xl border border-[#C89B3C]/60 bg-[#FAF8F4] px-3 py-1.5 text-xs leading-tight font-bold text-[#111827] focus:border-[#C89B3C] focus:bg-white focus:outline-none sm:text-sm"
-                >
-                  {lookbackOptions.map((opt) => (
-                    <option key={opt.years} value={opt.years}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                  options={lookbackOptions}
+                  onChange={setSummaryYears}
+                  ariaLabel={t('Summary timeframe', '统计年份范围')}
+                />
               </div>
             </div>
 
@@ -1058,131 +1128,218 @@ export const HistoryPage: React.FC = () => {
               </div>
             ) : (
               <div className="p-4 sm:p-5">
-                {/* 3-Color Stacked Bar Legend */}
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#374151] sm:text-sm">
-                  <div className="flex flex-wrap items-center gap-3.5 sm:gap-5">
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="h-3 w-3 rounded-sm bg-[#DC2626]" />
-                      <span>{t('Top 3', '头二三奖')}</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="h-3 w-3 rounded-sm bg-[#D97706]" />
-                      <span>{t('Special', '特别奖')}</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="h-3 w-3 rounded-sm bg-[#2563EB]" />
-                      <span>{t('Consolation', '安慰奖')}</span>
-                    </span>
-                  </div>
-                  <span className="text-xs font-semibold text-[#6B7280]">{t('Total hits on right', '总次数见最右')}</span>
-                </div>
-
-                {/* Stacked Horizontal Bars Per Operator */}
                 {(() => {
-                  const maxOpTotal = Math.max(...summaryRows.map((r) => r.total), 1);
-                  const renderStackedSegments = (top3: number, special: number, consolation: number, total: number, widthPct: number) => {
-                    if (total === 0) {
-                      return (
-                        <div className="flex h-7 w-full items-center rounded-lg bg-[#F1EDE4]/70 px-2.5 text-xs font-medium text-[#6B7280] sm:h-8">
-                          —
-                        </div>
-                      );
+                  const totalSum = summaryTotals.total;
+                  const r = 64;
+                  const circ = 2 * Math.PI * r;
+                  const gap = totalSum > 0 ? 4 : 0;
+                  const tiers = [
+                    {
+                      key: 'top3',
+                      label: t('Top 3', '头二三奖'),
+                      count: summaryTotals.top3,
+                      color: '#B91C1C',
+                      dotCls: 'bg-[#B91C1C]',
+                      textCls: 'text-[#B91C1C]'
+                    },
+                    {
+                      key: 'special',
+                      label: t('Special', '特别奖'),
+                      count: summaryTotals.special,
+                      color: '#C89B3C',
+                      dotCls: 'bg-[#C89B3C]',
+                      textCls: 'text-[#9A7020]'
+                    },
+                    {
+                      key: 'consolation',
+                      label: t('Consolation', '安慰奖'),
+                      count: summaryTotals.consolation,
+                      color: '#334155',
+                      dotCls: 'bg-[#334155]',
+                      textCls: 'text-[#334155]'
                     }
-                    const nonZeroCount = (top3 > 0 ? 1 : 0) + (special > 0 ? 1 : 0) + (consolation > 0 ? 1 : 0);
-                    return (
-                      <div className="flex h-7 w-full items-center rounded-lg bg-[#FAF8F4] sm:h-8">
-                        <div
-                          className="flex h-full max-w-full overflow-hidden rounded-lg shadow-2xs transition-all duration-300"
-                          style={{
-                            width: `${Math.max(28, widthPct)}%`,
-                            minWidth: `${nonZeroCount * 24}px`
-                          }}
-                        >
-                          {top3 > 0 && (
-                            <div
-                              title={`${t('Top 3', '头二三奖')}: ${top3}`}
-                              style={{ flexGrow: top3 }}
-                              className="flex min-w-[24px] items-center justify-center bg-[#DC2626] px-1 font-mono-num text-xs font-extrabold text-white"
-                            >
-                              {top3}
-                            </div>
-                          )}
-                          {special > 0 && (
-                            <div
-                              title={`${t('Special', '特别奖')}: ${special}`}
-                              style={{ flexGrow: special }}
-                              className="flex min-w-[24px] items-center justify-center bg-[#D97706] px-1 font-mono-num text-xs font-extrabold text-white"
-                            >
-                              {special}
-                            </div>
-                          )}
-                          {consolation > 0 && (
-                            <div
-                              title={`${t('Consolation', '安慰奖')}: ${consolation}`}
-                              style={{ flexGrow: consolation }}
-                              className="flex min-w-[24px] items-center justify-center bg-[#2563EB] px-1 font-mono-num text-xs font-extrabold text-white"
-                            >
-                              {consolation}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  };
+                  ];
+
+                  let accOffset = 0;
+                  const arcs = tiers
+                    .filter((tr) => tr.count > 0 && totalSum > 0)
+                    .map((tr) => {
+                      const rawLen = (tr.count / totalSum) * circ;
+                      const segLen = Math.max(4, rawLen - gap);
+                      const arc = {
+                        ...tr,
+                        dashArray: `${segLen.toFixed(2)} ${(circ - segLen).toFixed(2)}`,
+                        dashOffset: (-accOffset).toFixed(2)
+                      };
+                      accOffset += rawLen;
+                      return arc;
+                    });
+
+                  // Clean round max scale for axis ticks
+                  const rawMax = Math.max(...summaryRows.map((row) => row.total), 1);
+                  const step = rawMax <= 8 ? 2 : rawMax <= 20 ? 5 : rawMax <= 40 ? 10 : Math.ceil(rawMax / 4 / 5) * 5;
+                  const axisMax = Math.max(step * 4, Math.ceil(rawMax / step) * step);
+                  const ticks = [0, 1, 2, 3, 4].map((i) => Math.round((axisMax / 4) * i));
 
                   return (
-                    <div className="space-y-3">
-                      {summaryRows.map((row) => {
-                        const metaOp = OP_META_MAP[row.op];
-                        const widthPct = Math.round((row.total / maxOpTotal) * 100);
-                        return (
-                          <div key={row.op} className="flex items-center gap-2 sm:gap-3.5">
-                            <div className="flex w-24 shrink-0 items-center gap-1.5 sm:w-44 sm:gap-2">
-                              <img
-                                src={metaOp.logo}
-                                alt={metaOp.shortEn}
-                                className="h-6 w-6 shrink-0 rounded border border-[#E5DFD2] bg-white object-contain p-0.5 sm:h-7 sm:w-7"
+                    <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-12">
+                      {/* Left Visual Focal Point: SVG Radial Donut Breakdown */}
+                      <div className="flex flex-col items-center gap-4 rounded-xl border border-[#EFECE4] bg-[#FAF8F4]/75 p-4 sm:flex-row sm:justify-around lg:col-span-5 lg:flex-col">
+                        <div className="relative flex h-40 w-40 shrink-0 items-center justify-center">
+                          <svg viewBox="0 0 164 164" className="h-full w-full" aria-hidden="true">
+                            <circle
+                              cx="82"
+                              cy="82"
+                              r={r}
+                              fill="none"
+                              stroke="#E8E1D3"
+                              strokeWidth="18"
+                            />
+                            {arcs.map((arc) => (
+                              <circle
+                                key={arc.key}
+                                cx="82"
+                                cy="82"
+                                r={r}
+                                fill="none"
+                                stroke={arc.color}
+                                strokeWidth="18"
+                                strokeDasharray={arc.dashArray}
+                                strokeDashoffset={arc.dashOffset}
+                                strokeLinecap="butt"
+                                transform="rotate(-90 82 82)"
                               />
-                              <span className="truncate text-xs font-bold text-[#111827] sm:hidden">
-                                {isZh ? metaOp.shortZh : metaOp.shortEn}
-                              </span>
-                              <span className="hidden truncate text-sm font-bold text-[#111827] sm:inline">
-                                {isZh ? metaOp.labelZh : metaOp.label}
-                              </span>
-                            </div>
-
-                            <div className="min-w-0 flex-1">
-                              {renderStackedSegments(row.top3, row.special, row.consolation, row.total, widthPct)}
-                            </div>
-
-                            <div className="font-mono-num w-8 shrink-0 text-right text-sm font-extrabold text-[#111827] sm:w-12 sm:text-base">
-                              {row.total}
-                            </div>
+                            ))}
+                          </svg>
+                          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                            <span className="font-mono-num text-2xl leading-none font-extrabold text-[#111827] sm:text-3xl">
+                              {totalSum}
+                            </span>
+                            <span className="mt-1 text-xs font-bold text-[#6B7280]">
+                              {t('Total Hits', '累计开出')}
+                            </span>
                           </div>
-                        );
-                      })}
-
-                      {/* Combined Total Row */}
-                      <div className="mt-2 flex items-center gap-2 border-t border-[#E5DFD2] pt-3 sm:gap-3.5">
-                        <div className="flex w-24 shrink-0 items-center gap-1.5 text-xs font-extrabold text-[#111827] sm:w-44 sm:gap-2 sm:text-sm">
-                          <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-[#C89B3C]/50 bg-[#FBF5E6] text-xs font-extrabold text-[#9A7020] sm:h-7 sm:w-7">
-                            Σ
-                          </span>
-                          <span>{t('Total', '合计')}</span>
                         </div>
 
-                        <div className="min-w-0 flex-1">
-                          {renderStackedSegments(
-                            summaryTotals.top3,
-                            summaryTotals.special,
-                            summaryTotals.consolation,
-                            summaryTotals.total,
-                            100
-                          )}
+                        <div className="w-full space-y-2 sm:max-w-[230px] lg:max-w-none">
+                          {tiers.map((tr) => {
+                            const pct = totalSum > 0 ? Math.round((tr.count / totalSum) * 100) : 0;
+                            return (
+                              <div
+                                key={tr.key}
+                                className="flex items-center justify-between gap-2 rounded-lg border border-[#E5DFD2]/80 bg-white px-3 py-2 text-xs sm:text-sm"
+                              >
+                                <span className="inline-flex items-center gap-2 font-bold text-[#374151]">
+                                  <span className={`h-2.5 w-2.5 rounded-full ${tr.dotCls}`} />
+                                  <span>{tr.label}</span>
+                                </span>
+                                <span className="font-mono-num flex items-baseline gap-1.5 font-extrabold">
+                                  <span className={tr.textCls}>{tr.count}</span>
+                                  <span className="text-xs font-semibold text-[#6B7280]">({pct}%)</span>
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Right Panel: Axis-Anchored Stacked Comparison Chart */}
+                      <div className="rounded-xl border border-[#EFECE4] bg-[#FAF8F4]/55 p-3.5 sm:p-4 lg:col-span-7">
+                        {/* Scale Axis Header */}
+                        <div className="mb-2.5 flex items-center gap-2 sm:gap-3">
+                          <div className="w-24 shrink-0 text-xs font-extrabold tracking-wider text-[#6B7280] uppercase sm:w-36">
+                            {t('Operator', '万字公司')}
+                          </div>
+                          <div className="relative flex flex-1 justify-between font-mono-num text-xs font-semibold text-[#6B7280]">
+                            {ticks.map((tk, idx) => (
+                              <span key={idx}>{tk}</span>
+                            ))}
+                          </div>
+                          <div className="w-9 shrink-0 text-right text-xs font-extrabold tracking-wider text-[#6B7280] uppercase">
+                            {t('Hits', '总计')}
+                          </div>
                         </div>
 
-                        <div className="font-mono-num w-8 shrink-0 text-right text-base font-extrabold text-[#9A7020] sm:w-12 sm:text-lg">
-                          {summaryTotals.total}
+                        <div className="space-y-3">
+                          {summaryRows.map((row) => {
+                            const metaOp = OP_META_MAP[row.op];
+                            const nonZeroCount =
+                              (row.top3 > 0 ? 1 : 0) + (row.special > 0 ? 1 : 0) + (row.consolation > 0 ? 1 : 0);
+                            const barPct = row.total > 0 ? Math.min(100, Math.round((row.total / axisMax) * 100)) : 0;
+
+                            return (
+                              <div key={row.op} className="flex items-center gap-2 sm:gap-3">
+                                <div className="flex w-24 shrink-0 items-center gap-1.5 sm:w-36 sm:gap-2">
+                                  <img
+                                    src={metaOp.logo}
+                                    alt={metaOp.shortEn}
+                                    className="h-6 w-6 shrink-0 rounded-md border border-[#E5DFD2] bg-white object-contain p-0.5 sm:h-7 sm:w-7"
+                                  />
+                                  <span className="truncate text-xs font-bold text-[#111827] sm:hidden">
+                                    {isZh ? metaOp.shortZh : metaOp.shortEn}
+                                  </span>
+                                  <span className="hidden truncate text-sm font-bold text-[#111827] sm:inline">
+                                    {isZh ? metaOp.labelZh : metaOp.label}
+                                  </span>
+                                </div>
+
+                                <div className="relative min-w-0 flex-1 py-0.5">
+                                  {/* Vertical Dashed Gridlines */}
+                                  <div className="pointer-events-none absolute inset-0 flex justify-between">
+                                    {ticks.map((_, i) => (
+                                      <span key={i} className="h-full border-l border-dashed border-[#DFD7C8]" />
+                                    ))}
+                                  </div>
+
+                                  <div className="relative flex h-7 w-full items-center sm:h-8">
+                                    {row.total === 0 ? (
+                                      <span className="font-mono-num pl-2 text-xs font-semibold text-[#6B7280]">—</span>
+                                    ) : (
+                                      <div
+                                        className="flex h-full max-w-full overflow-hidden rounded-md shadow-xs ring-1 ring-black/5 transition-all duration-300"
+                                        style={{
+                                          width: `${Math.max(18, barPct)}%`,
+                                          minWidth: `${nonZeroCount * 24}px`
+                                        }}
+                                      >
+                                        {row.top3 > 0 && (
+                                          <div
+                                            title={`${t('Top 3', '头二三奖')}: ${row.top3}`}
+                                            style={{ flexGrow: row.top3 }}
+                                            className="flex min-w-[24px] items-center justify-center border-r border-white/75 bg-[#B91C1C] px-1 font-mono-num text-xs font-extrabold text-white last:border-r-0"
+                                          >
+                                            {row.top3}
+                                          </div>
+                                        )}
+                                        {row.special > 0 && (
+                                          <div
+                                            title={`${t('Special', '特别奖')}: ${row.special}`}
+                                            style={{ flexGrow: row.special }}
+                                            className="flex min-w-[24px] items-center justify-center border-r border-white/75 bg-[#C89B3C] px-1 font-mono-num text-xs font-extrabold text-white last:border-r-0"
+                                          >
+                                            {row.special}
+                                          </div>
+                                        )}
+                                        {row.consolation > 0 && (
+                                          <div
+                                            title={`${t('Consolation', '安慰奖')}: ${row.consolation}`}
+                                            style={{ flexGrow: row.consolation }}
+                                            className="flex min-w-[24px] items-center justify-center bg-[#334155] px-1 font-mono-num text-xs font-extrabold text-white"
+                                          >
+                                            {row.consolation}
+                                          </div>
+                                        )}
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className="font-mono-num w-9 shrink-0 text-right text-sm font-extrabold text-[#111827] sm:text-base">
+                                  {row.total}
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>

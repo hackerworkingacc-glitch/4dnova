@@ -111,6 +111,11 @@ See `DESIGN.md` for full design tokens (Warm Alabaster `#F7F5F0`, White `#FFFFFF
 
 ## 5. Recent Change Log (Latest First)
 
+- **2026-12-09 (Editorial Data Visualization, AI Picks Split Layout & Dictionary 1x1 Polish)**:
+  - **Global `Share` / `Copy` Cleanup**: Removed all misplaced toolbar `ShareMenuButton` and `Copy` buttons from `DictionaryPage.tsx`, `HistoryPage.tsx`, and `AiPicksPage.tsx` so `ShareMenuButton` renders strictly in the top-right corner of draw result cards (`ResultCards.tsx`).
+  - **4D Dictionary (`DictionaryPage.tsx`)**: Updated EN example #3 to `Dream of God of Wealth` (to hint free-form dream phrase search alongside ZH `梦见财神`); changed results grids from `2x2` to clean `1x1` stacked cards on mobile (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-4`); removed the redundant `Images` toggle switch.
+  - **4D History (`HistoryPage.tsx`)**: Replaced raw native `<select>` with custom styled `TimeframeDropdown` popover matching `HistoryDatePicker` & `MultiSelectLogoDropdown`; replaced plain bars with a 2-panel Editorial Visualization featuring a left **SVG Radial Donut Breakdown** (`#B91C1C` Top 3, `#C89B3C` Special, `#334155` Consolation + center Total Hits) and a right **Axis-Anchored Stacked Comparison Chart** with round scale ticks & dashed gridlines; switched optional dictionary grid to `1x1` on mobile.
+  - **AI Picks (`AiPicksPage.tsx`, `DreamIllustration.tsx`)**: Standardized into the unified **2 White Card container structure** (Card #1 Form/Controls + Card #2 Results Container) matching Past Results, History, and Dictionary; redesigned Pick Cards into a wide **Left (`badges / number / meaning / stats / traits`) | Vertical Dashed Divider | Right (`DreamIllustration` centered vertically)** split layout.
 - **2026-12-08 (Latest 23:00 polish & 12px Typography Enforcement)**:
   - **Site-wide `12px` Minimum Font Standard**: Replaced every `9px`/`10px`/`11px` Tailwind class across all components and pages with `>= 12px` (`text-xs`+), synced into `DESIGN.md`.
   - **AI Picks (`AiPicksPage.tsx`, `DreamIllustration.tsx`)**: Added `size="large"` (`h-28 w-28 sm:h-32 sm:w-32`), moved `West MY` / `西马三大` scope badge down to Row 2 beneath the 4D number, removed outer nested workbench & disclaimer card boxes, and opened pick `↗` history links in a new tab (`target="_blank"`) to preserve generated picks.

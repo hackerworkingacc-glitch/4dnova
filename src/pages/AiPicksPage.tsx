@@ -1,14 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Sparkles,
   Flame,
   Snowflake,
   Scale,
   Trophy,
   RefreshCw,
-  Copy,
-  Check,
   ArrowUpRight,
   BarChart3,
   Clock,
@@ -18,7 +15,6 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { DreamIllustration } from '../components/DreamIllustration';
 import { MultiSelectLogoDropdown } from '../components/MultiSelectLogoDropdown';
-import { ShareMenuButton } from '../components/ShareBar';
 import { ALL_OP_CODES, OPERATORS, OP_META_MAP, WEST_MY_OPS } from '../constants/operators';
 import { loadAiAnalytics, loadDictShardFor4D, type Dict4DShard } from '../utils/staticData';
 import { loadHistoryMeta, loadHistoryShardForNumber } from '../utils/historyShard';
@@ -364,7 +360,6 @@ export const AiPicksPage: React.FC = () => {
   const [customPicks, setCustomPicks] = useState<{ picks: string[]; pairs: [string, string][] } | null>(null);
   const [rolling, setRolling] = useState(false);
   const [rollingDisplay, setRollingDisplay] = useState<string[]>([]);
-  const [copied, setCopied] = useState(false);
   const [numStats, setNumStats] = useState<Record<string, LiveNumStat>>({});
 
   const rollTimerRef = useRef<number | null>(null);
@@ -575,25 +570,10 @@ export const AiPicksPage: React.FC = () => {
     }, 55);
   };
 
-  const handleCopyPicks = () => {
-    const scopeTitle = isZh ? scopeBadgeInfo.zh : scopeBadgeInfo.en;
-    const title = isZh
-      ? `4D星耀 AI 灵感号 (${scopeTitle})`
-      : `4DNova AI Picks (${scopeTitle})`;
-    const body =
-      activeStrategy === 'jackpot'
-        ? activeNumbers.pairs.map((p, idx) => `#${idx + 1}: ${p[0]} + ${p[1]}`).join('\n')
-        : activeNumbers.picks.join(' · ');
-    navigator.clipboard?.writeText(`${title}\n${body}`).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    });
-  };
-
   const renderOperatorDropdown = (isJackpotTab: boolean) => {
     const opsList = isJackpotTab ? JACKPOT_OPERATORS : OPERATORS;
     return (
-      <div className="mt-4 mb-5 border-b border-[#E5DFD2] pb-4">
+      <div className="mt-4 border-t border-[#EFECE4] pt-3.5">
         <div className="mb-2 flex items-center justify-between gap-2">
           <span className="text-xs font-extrabold tracking-wider text-[#4B5563] uppercase">
             {isJackpotTab
@@ -661,7 +641,7 @@ export const AiPicksPage: React.FC = () => {
     </div>
   );
 
-  const renderPickCard = (num: string, idx: number, badgeText?: string, nested = false) => {
+  const renderPickCard = (num: string, idx: number, badgeText?: string) => {
     const shownNum = rolling && rollingDisplay[idx] ? rollingDisplay[idx] : num;
     const dictHit = lookupDictFor4D(dict, shownNum, activeOps);
     const dictLabel = dictHit ? formatSingleLangLabel(dictHit.en, dictHit.zh, isZh) : '';
@@ -671,42 +651,84 @@ export const AiPicksPage: React.FC = () => {
     return (
       <div
         key={`${idx}-${num}`}
-        className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-[#E5DFD2] bg-white p-3.5 shadow-xs transition hover:-translate-y-0.5 hover:border-[#C89B3C]/60 hover:shadow-md sm:p-4"
+        className="group relative overflow-hidden rounded-xl border border-[#E5DFD2] bg-white p-3.5 shadow-2xs transition hover:-translate-y-0.5 hover:border-[#C89B3C]/60 hover:shadow-md sm:p-4"
       >
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="mb-1.5">
-              <span className="inline-flex items-center rounded-md bg-[#0F1218] px-2.5 py-0.5 text-xs font-bold tracking-wider text-[#E6B958] uppercase">
-                {badgeText || (isZh ? `心水 #${idx + 1}` : `PICK #${idx + 1}`)}
-              </span>
-            </div>
-            <Link
-              to={toPath(`/4d-history/${shownNum}`)}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={t(`Open 4D history for ${shownNum} in new tab`, `在新分页查看 ${shownNum} 历年开彩记录`)}
-              className={`font-mono-num inline-flex items-center gap-1 text-[26px] font-extrabold tracking-[0.08em] text-[#0F1218] transition group-hover:text-[#9A7020] sm:text-[28px] ${
-                rolling ? 'opacity-70 blur-[0.5px]' : ''
-              }`}
-            >
-              <span>{shownNum}</span>
-              <ArrowUpRight className="h-4 w-4 text-[#C89B3C] opacity-80 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
-            </Link>
-            <div className="mt-2">
-              <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-[#E5DFD2] bg-[#FAF8F4] px-2 py-1 text-xs font-bold text-[#4A3C22]">
-                {scopeBadgeInfo.logo && (
-                  <img
-                    src={scopeBadgeInfo.logo}
-                    alt={scopeBadgeInfo.en}
-                    className="h-4 w-4 shrink-0 rounded-xs object-contain"
-                  />
+        <div className="flex items-stretch gap-3 sm:gap-4">
+          {/* Left Column: Badges, Number, Meaning, Stats & Trait Pills */}
+          <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
+            <div>
+              <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center rounded-md bg-[#0F1218] px-2.5 py-0.5 text-xs font-bold tracking-wider text-[#E6B958] uppercase">
+                  {badgeText || (isZh ? `心水 #${idx + 1}` : `PICK #${idx + 1}`)}
+                </span>
+                <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#E5DFD2] bg-[#FAF8F4] px-2 py-0.5 text-xs font-bold text-[#4A3C22]">
+                  {scopeBadgeInfo.logo && (
+                    <img
+                      src={scopeBadgeInfo.logo}
+                      alt={scopeBadgeInfo.en}
+                      className="h-3.5 w-3.5 shrink-0 rounded-xs object-contain"
+                    />
+                  )}
+                  <span className="truncate">{isZh ? scopeBadgeInfo.zh : scopeBadgeInfo.en}</span>
+                </span>
+              </div>
+
+              <Link
+                to={toPath(`/4d-history/${shownNum}`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={t(`Open 4D history for ${shownNum} in new tab`, `在新分页查看 ${shownNum} 历年开彩记录`)}
+                className={`font-mono-num inline-flex items-center gap-1 text-[26px] leading-tight font-extrabold tracking-[0.08em] text-[#0F1218] transition group-hover:text-[#9A7020] sm:text-[30px] ${
+                  rolling ? 'opacity-70 blur-[0.5px]' : ''
+                }`}
+              >
+                <span>{shownNum}</span>
+                <ArrowUpRight className="h-4 w-4 text-[#C89B3C] opacity-80 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+              </Link>
+
+              <div className="mt-1">
+                {dictLabel ? (
+                  <p className="text-base leading-snug font-bold break-words text-[#2A241A] sm:text-[17px]">{dictLabel}</p>
+                ) : (
+                  <p className="text-sm leading-snug text-[#4B5563]">
+                    {t('Tap number to inspect 42-year history', '点击号码查看 42 年历年记录')}
+                  </p>
                 )}
-                <span className="truncate">{isZh ? scopeBadgeInfo.zh : scopeBadgeInfo.en}</span>
-              </span>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 rounded-lg bg-[#F9F6EE] px-2.5 py-1.5 text-xs">
+                {stat ? (
+                  <>
+                    <span className="font-semibold text-[#5C461B]">
+                      {stat.totalHits > 0
+                        ? t(`${stat.totalHits} hits (${stat.top3Hits} Top 3)`, `开出 ${stat.totalHits} 次 (头二三奖 ${stat.top3Hits})`)
+                        : t('No straight hits yet', '历年未曾正字开出')}
+                    </span>
+                    {stat.lastDate && (
+                      <span className="font-mono-num text-xs text-[#4B5563]">
+                        {t(`Last ${stat.lastDate}`, `最近 ${stat.lastDate}`)}
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span className="text-[#4B5563]">{t('Checking 42-year archive…', '读取 42 年历史数据…')}</span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {traits.map((tr) => (
+                  <span key={tr} className="rounded-md bg-[#F3F4F6] px-2 py-0.5 text-xs font-semibold text-[#374151]">
+                    {tr}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
 
-          <div className="shrink-0">
+          {/* Vertical Dashed Divider + Centered Illustration */}
+          <div className="flex shrink-0 items-center border-l border-dashed border-[#D6CDBB] pl-3 sm:pl-4">
             <DreamIllustration
               en={dictHit?.en || ''}
               zh={dictHit?.zh || ''}
@@ -715,43 +737,6 @@ export const AiPicksPage: React.FC = () => {
               size="large"
             />
           </div>
-        </div>
-
-        <div className="mt-3 min-h-[2.5rem] border-t border-[#F1ECE1] pt-2.5">
-          {dictLabel ? (
-            <p className="text-base leading-snug font-bold break-words text-[#2A241A] sm:text-[17px]">{dictLabel}</p>
-          ) : (
-            <p className="text-sm leading-snug text-[#4B5563]">
-              {t('Tap number to inspect 42-year draw history', '点击号码在新分页查看 42 年历年开彩记录')}
-            </p>
-          )}
-        </div>
-
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 rounded-xl bg-[#F9F6EE] px-3 py-2 text-xs">
-          {stat ? (
-            <>
-              <span className="font-semibold text-[#5C461B]">
-                {stat.totalHits > 0
-                  ? t(`${stat.totalHits} hits (${stat.top3Hits} Top 3)`, `开出 ${stat.totalHits} 次 (头二三奖 ${stat.top3Hits})`)
-                  : t('No straight hits yet', '历年未曾正字开出')}
-              </span>
-              {stat.lastDate && (
-                <span className="font-mono-num text-xs text-[#4B5563]">
-                  {t(`Last ${stat.lastDate}`, `最近 ${stat.lastDate}`)}
-                </span>
-              )}
-            </>
-          ) : (
-            <span className="text-[#4B5563]">{t('Checking 42-year archive…', '读取 42 年历史数据…')}</span>
-          )}
-        </div>
-
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
-          {traits.map((tr) => (
-            <span key={tr} className="rounded-md bg-[#F3F4F6] px-2 py-1 text-xs font-semibold text-[#374151]">
-              {tr}
-            </span>
-          ))}
         </div>
       </div>
     );
@@ -769,7 +754,7 @@ export const AiPicksPage: React.FC = () => {
             </span>
           </h1>
           {analytics && (
-            <span className="font-mono-num inline-flex shrink-0 items-center rounded-full border border-[#E5DFD2] bg-white px-2.5 py-0.5 text-xs font-bold text-[#4B5563]">
+            <span className="font-mono-num inline-flex shrink-0 items-center rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-0.5 text-xs font-bold text-[#4B5563]">
               {analytics.earliestDate.slice(0, 4)}–{analytics.latestDate.slice(0, 4)} · {analytics.totalDraws.toLocaleString()}{' '}
               {t('draws', '期')}
             </span>
@@ -783,7 +768,7 @@ export const AiPicksPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setCustomPicks(null)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E5DFD2] bg-white px-3 text-xs font-semibold whitespace-nowrap text-gray-700 transition hover:bg-[#FBF5E6]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3 text-xs font-semibold whitespace-nowrap text-gray-700 transition hover:bg-[#FBF5E6]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>{t("Today's Featured", '今日精选')}</span>
@@ -791,29 +776,9 @@ export const AiPicksPage: React.FC = () => {
         )}
         <button
           type="button"
-          onClick={handleCopyPicks}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E5DFD2] bg-white px-3 text-xs font-semibold whitespace-nowrap text-gray-800 transition hover:border-[#C89B3C]/60 hover:bg-[#FBF5E6]"
-        >
-          {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-          <span>{copied ? t('Copied!', '已复制') : t('Copy', '复制')}</span>
-        </button>
-        <ShareMenuButton
-          variant="pill"
-          title={titleText}
-          text={(() => {
-            const scopeLabel = isZh ? scopeBadgeInfo.zh : scopeBadgeInfo.en;
-            const picksStr =
-              activeStrategy === 'jackpot'
-                ? activeNumbers.pairs.map((p) => `${p[0]}+${p[1]}`).join(' | ')
-                : activeNumbers.picks.join(' · ');
-            return `${titleText} (${scopeLabel})${picksStr ? `: ${picksStr}` : ''}`;
-          })()}
-        />
-        <button
-          type="button"
           onClick={handleReroll}
           disabled={rolling}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#0F1218] px-3.5 text-xs font-bold whitespace-nowrap text-[#F0CB75] shadow-sm transition hover:bg-[#1E2433] disabled:opacity-60"
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#0F1218] px-4 text-xs font-bold whitespace-nowrap text-[#F0CB75] shadow-sm transition hover:bg-[#1E2433] disabled:opacity-60"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${rolling ? 'animate-spin' : ''}`} />
           <span>{rerollLabel}</span>
@@ -904,337 +869,347 @@ export const AiPicksPage: React.FC = () => {
           <div key={activeTab} className="animate-tab-enter space-y-5">
             {/* MAIN TAB 1: Dedicated 4D Jackpot Pair Workbench (West MY Jackpot Operators Only) */}
             {activeTab === 'jackpot' && (
-              <div>
-                {renderActionHeader(
-                  t('4D Jackpot Pair Generator', '4D 积宝双组配对'),
-                  t(
-                    'Pairs a 12-month hot momentum 4D with an overdue/balanced partner across West MY 4D Jackpot operators (Magnum, Damacai & SportsToto).',
-                    '结合近一年热门趋势号与冷号/均衡配对号，专为西马三大 4D 积宝玩法（万能、大马彩、多多）组合推荐。'
-                  ),
-                  <Trophy className="h-4 w-4 shrink-0 text-[#C89B3C] sm:h-5 sm:w-5" />,
-                  t('Generate New Pairs', '换一批双组')
-                )}
+              <div className="space-y-4 sm:space-y-5">
+                {/* Form / Controls White Card */}
+                <section className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
+                  {renderActionHeader(
+                    t('4D Jackpot Pair Generator', '4D 积宝双组配对'),
+                    t(
+                      'Pairs a 12-month hot momentum 4D with an overdue/balanced partner across West MY 4D Jackpot operators (Magnum, Damacai & SportsToto).',
+                      '结合近一年热门趋势号与冷号/均衡配对号，专为西马三大 4D 积宝玩法（万能、大马彩、多多）组合推荐。'
+                    ),
+                    <Trophy className="h-4 w-4 shrink-0 text-[#C89B3C] sm:h-5 sm:w-5" />,
+                    t('Generate New Pairs', '换一批双组')
+                  )}
+                  {renderOperatorDropdown(true)}
+                </section>
 
-                {renderOperatorDropdown(true)}
-
+                {/* Results Response White Card */}
                 {!opData ? (
                   renderEmptyOpsPrompt(true)
                 ) : (
-                  <div key={activeOpsKey} className="animate-tab-enter grid gap-5 lg:grid-cols-2">
-                    {activeNumbers.pairs.map((pair, pIdx) => (
-                      <div
-                        key={`pair-${pIdx}-${pair[0]}-${pair[1]}`}
-                        className="rounded-2xl border border-[#C89B3C]/40 bg-gradient-to-br from-[#FBF6E9] to-white p-3.5 shadow-[0_4px_18px_-6px_rgba(17,24,39,0.08)] sm:p-4"
-                      >
-                        <div className="mb-3 flex items-center justify-between">
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F1218] px-3 py-1 text-xs font-bold text-[#F0CB75]">
-                            <Trophy className="h-3.5 w-3.5" />
-                            <span>{t(`4D Jackpot Pair #${pIdx + 1}`, `4D 积宝双组 #${pIdx + 1}`)}</span>
-                          </span>
-                          <span className="font-mono-num text-sm font-bold text-[#8C6218]">
-                            {pair[0]} + {pair[1]}
-                          </span>
+                  <section className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
+                    <div key={activeOpsKey} className="animate-tab-enter grid gap-5 lg:grid-cols-2">
+                      {activeNumbers.pairs.map((pair, pIdx) => (
+                        <div
+                          key={`pair-${pIdx}-${pair[0]}-${pair[1]}`}
+                          className="rounded-xl border border-[#C89B3C]/40 bg-[#FAF6EC]/65 p-3.5 sm:p-4"
+                        >
+                          <div className="mb-3 flex items-center justify-between">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F1218] px-3 py-1 text-xs font-bold text-[#F0CB75]">
+                              <Trophy className="h-3.5 w-3.5" />
+                              <span>{t(`4D Jackpot Pair #${pIdx + 1}`, `4D 积宝双组 #${pIdx + 1}`)}</span>
+                            </span>
+                            <span className="font-mono-num text-sm font-bold text-[#8C6218]">
+                              {pair[0]} + {pair[1]}
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-1 gap-3">
+                            {renderPickCard(pair[0], pIdx * 2, isZh ? '心水红字' : 'HOT ANCHOR')}
+                            {renderPickCard(pair[1], pIdx * 2 + 1, isZh ? '配对号码' : 'PARTNER')}
+                          </div>
                         </div>
-                        <div className="grid gap-3 sm:grid-cols-2">
-                          {renderPickCard(pair[0], pIdx * 2, isZh ? '心水红字' : 'HOT ANCHOR')}
-                          {renderPickCard(pair[1], pIdx * 2 + 1, isZh ? '配对号码' : 'PARTNER')}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  </section>
                 )}
               </div>
             )}
 
             {/* MAIN TAB 2: Trend Radar (Hot / Balanced / Cold Sub-Tabs) */}
             {activeTab === 'trends' && (
-              <div>
-                {/* Unified 3 Sub-Tabs: Hot | Balanced | Cold */}
-                <div
-                  role="tablist"
-                  aria-label={t('Trend Radar Sub-Tabs', '冷热均衡切换')}
-                  className="mb-5 grid grid-cols-3 gap-1.5 rounded-xl border border-[#E5DFD2] bg-white p-1 shadow-2xs"
-                >
-                  {trendSubTabs.map((sub) => {
-                    const SubIcon = sub.icon;
-                    const active = trendSubTab === sub.id;
-                    return (
-                      <button
-                        key={sub.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setTrendSubTab(sub.id)}
-                        className={`btn-tactile flex items-center justify-center gap-1.5 rounded-lg px-2 py-2.5 text-sm font-bold whitespace-nowrap transition sm:text-base ${
-                          active
-                            ? 'bg-[#0F1218] text-[#F0CB75] shadow-xs'
-                            : 'text-[#4B5563] hover:bg-[#FAF8F4] hover:text-[#111827]'
-                        }`}
-                      >
-                        <SubIcon className={`h-4 w-4 shrink-0 ${active ? 'text-[#E6B958]' : 'text-[#6B7280]'}`} />
-                        <span>{isZh ? sub.zh : sub.en}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+              <div className="space-y-4 sm:space-y-5">
+                {/* Form / Controls White Card */}
+                <section className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
+                  {/* Unified 3 Sub-Tabs: Hot | Balanced | Cold */}
+                  <div
+                    role="tablist"
+                    aria-label={t('Trend Radar Sub-Tabs', '冷热均衡切换')}
+                    className="mb-4 grid grid-cols-3 gap-1.5 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] p-1"
+                  >
+                    {trendSubTabs.map((sub) => {
+                      const SubIcon = sub.icon;
+                      const active = trendSubTab === sub.id;
+                      return (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setTrendSubTab(sub.id)}
+                          className={`btn-tactile flex items-center justify-center gap-1.5 rounded-lg px-2 py-2.5 text-sm font-bold whitespace-nowrap transition sm:text-base ${
+                            active
+                              ? 'bg-[#0F1218] text-[#F0CB75] shadow-xs'
+                              : 'text-[#4B5563] hover:bg-white hover:text-[#111827]'
+                          }`}
+                        >
+                          <SubIcon className={`h-4 w-4 shrink-0 ${active ? 'text-[#E6B958]' : 'text-[#6B7280]'}`} />
+                          <span>{isZh ? sub.zh : sub.en}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                {/* Sub-Tab Header & Description ALWAYS above Operator Dropdown */}
-                {trendSubTab === 'hot' &&
-                  renderActionHeader(
-                    t('Hot 4D Picks', '热门红字选号'),
-                    t(
-                      'Prioritizes 12-month hot numbers & high-momentum positional digits.',
-                      '结合近一年高频红字与千百十个位最旺数字组合推荐。'
-                    ),
-                    <Flame className="h-4 w-4 shrink-0 text-rose-600 sm:h-5 sm:w-5" />,
-                    t('Generate New Hot Picks', '换一批红字')
-                  )}
-                {trendSubTab === 'balanced' &&
-                  renderActionHeader(
-                    t('Balanced Matrix 4D Picks', '单双大小均衡选号'),
-                    t(
-                      'Enforces 2 Odd : 2 Even, 2 High : 2 Low (5–9) & optimal digit sum (15–22).',
-                      '严格筛选 2单2双、2大2小(5-9) 及四位总和（15–22）均衡号码。'
-                    ),
-                    <Scale className="h-4 w-4 shrink-0 text-[#C89B3C] sm:h-5 sm:w-5" />,
-                    t('Generate Balanced Picks', '换一批均衡号')
-                  )}
-                {trendSubTab === 'cold' &&
-                  renderActionHeader(
-                    t('Overdue Rebound 4D Picks', '超长遗漏追冷选号'),
-                    t(
-                      'Targets historically frequent numbers overdue for the longest gap.',
-                      '筛选历年常开但近期长期未开出的超长遗漏回补号码。'
-                    ),
-                    <Snowflake className="h-4 w-4 shrink-0 text-sky-600 sm:h-5 sm:w-5" />,
-                    t('Generate Cold Picks', '换一批追冷')
-                  )}
+                  {trendSubTab === 'hot' &&
+                    renderActionHeader(
+                      t('Hot 4D Picks', '热门红字选号'),
+                      t(
+                        'Prioritizes 12-month hot numbers & high-momentum positional digits.',
+                        '结合近一年高频红字与千百十个位最旺数字组合推荐。'
+                      ),
+                      <Flame className="h-4 w-4 shrink-0 text-rose-600 sm:h-5 sm:w-5" />,
+                      t('Generate New Hot Picks', '换一批红字')
+                    )}
+                  {trendSubTab === 'balanced' &&
+                    renderActionHeader(
+                      t('Balanced Matrix 4D Picks', '单双大小均衡选号'),
+                      t(
+                        'Enforces 2 Odd : 2 Even, 2 High : 2 Low (5–9) & optimal digit sum (15–22).',
+                        '严格筛选 2单2双、2大2小(5-9) 及四位总和（15–22）均衡号码。'
+                      ),
+                      <Scale className="h-4 w-4 shrink-0 text-[#C89B3C] sm:h-5 sm:w-5" />,
+                      t('Generate Balanced Picks', '换一批均衡号')
+                    )}
+                  {trendSubTab === 'cold' &&
+                    renderActionHeader(
+                      t('Overdue Rebound 4D Picks', '超长遗漏追冷选号'),
+                      t(
+                        'Targets historically frequent numbers overdue for the longest gap.',
+                        '筛选历年常开但近期长期未开出的超长遗漏回补号码。'
+                      ),
+                      <Snowflake className="h-4 w-4 shrink-0 text-sky-600 sm:h-5 sm:w-5" />,
+                      t('Generate Cold Picks', '换一批追冷')
+                    )}
 
-                {renderOperatorDropdown(false)}
+                  {renderOperatorDropdown(false)}
+                </section>
 
+                {/* Results Response White Card */}
                 {!opData ? (
                   renderEmptyOpsPrompt(false)
                 ) : (
-                  <div key={`${trendSubTab}-${activeOpsKey}`} className="animate-tab-enter space-y-6">
-                    {/* Sub-Tab Content: Consistent Format across Hot, Balanced & Cold */}
-                    {trendSubTab === 'hot' && (
-                      <>
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                          {activeNumbers.picks.map((num, idx) => renderPickCard(num, idx))}
-                        </div>
-
-                        <div className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
-                          <div className="mb-3.5 flex items-center justify-between gap-2">
-                            <div className="min-w-0">
-                              <h3 className="flex items-center gap-1.5 text-[16px] font-extrabold text-[#111827] sm:text-lg">
-                                <Flame className="h-4 w-4 shrink-0 text-rose-600" />
-                                <span>{t('12-Month Hot 4D Top 12', '近 12 个月热门红字 Top 12')}</span>
-                              </h3>
-                              <p className="mt-1 text-sm leading-relaxed text-[#4B5563]">
-                                {t(
-                                  `Most frequently drawn in ${scopeBadgeInfo.en} over the last 365 days`,
-                                  `${scopeBadgeInfo.zh} 近一年内开出次数最多的号码`
-                                )}
-                              </p>
-                            </div>
-                            <span className="shrink-0 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700">
-                              {t('Hot', '热门')}
-                            </span>
+                  <section className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
+                    <div key={`${trendSubTab}-${activeOpsKey}`} className="animate-tab-enter space-y-6">
+                      {trendSubTab === 'hot' && (
+                        <>
+                          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                            {activeNumbers.picks.map((num, idx) => renderPickCard(num, idx))}
                           </div>
 
-                          <div className="divide-y divide-[#F2EDE3]">
-                            {opData.hotNumbers.map((item, idx) => {
-                              const dHit = lookupDictFor4D(dict, item.num, activeOps);
-                              const dLabel = dHit ? formatSingleLangLabel(dHit.en, dHit.zh, isZh) : '';
-                              return (
-                                <Link
-                                  key={item.num}
-                                  to={toPath(`/4d-history/${item.num}`)}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="flex items-center justify-between gap-3 py-2.5 transition hover:bg-[#FCF9F2]"
-                                >
-                                  <div className="flex min-w-0 items-center gap-3">
-                                    <span
-                                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold ${
-                                        idx < 3 ? 'bg-rose-600 text-white' : 'bg-[#F3EFE6] text-gray-600'
-                                      }`}
-                                    >
-                                      {idx + 1}
-                                    </span>
-                                    <span className="font-mono-num text-lg font-extrabold tracking-[0.12em] text-[#0F1218]">
-                                      {item.num}
-                                    </span>
-                                    {dLabel && (
-                                      <span className="text-sm leading-snug font-medium break-words text-gray-700">
-                                        {dLabel}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <div className="shrink-0 text-right">
-                                    <div className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-700">
-                                      {t(`${item.recentHits}× / 1yr`, `近一年 ${item.recentHits} 次`)}
-                                    </div>
-                                    <div className="mt-0.5 text-xs text-[#4B5563]">
-                                      {t(
-                                        `All-time ${item.allTimeHits} · Top3 ${item.top3Hits}`,
-                                        `历年 ${item.allTimeHits} 次 · 头二三奖 ${item.top3Hits}`
-                                      )}
-                                    </div>
-                                  </div>
-                                </Link>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </>
-                    )}
-
-                    {trendSubTab === 'balanced' && (
-                      <>
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                          {activeNumbers.picks.map((num, idx) => renderPickCard(num, idx))}
-                        </div>
-
-                        <div className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
-                          <div className="mb-3.5 flex items-center justify-between gap-2">
-                            <div>
-                              <h3 className="flex items-center gap-1.5 text-[16px] font-extrabold text-[#111827] sm:text-lg">
-                                <Scale className="h-4 w-4 shrink-0 text-[#C89B3C]" />
-                                <span>{t('Balanced Matrix Filter Criteria', '均衡矩阵 4 大核心筛选条件')}</span>
-                              </h3>
-                              <p className="mt-1 text-sm leading-relaxed text-[#4B5563]">
-                                {t(
-                                  'Every generated Balanced pick satisfies all four distribution guards weighted by operator digit frequency.',
-                                  '每组均衡号码均结合所选公司的千百十个位热度，并同时通过以下 4 项平衡分布校验。'
-                                )}
-                              </p>
-                            </div>
-                            <span className="shrink-0 rounded-full bg-[#FBF5E6] px-2.5 py-1 text-xs font-bold text-[#9A7020]">
-                              {t('Balanced', '均衡')}
-                            </span>
-                          </div>
-
-                          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                            {[
-                              {
-                                label: t('Odd / Even Ratio', '单双比例'),
-                                val: t('2 Odd : 2 Even', '2 单 : 2 双'),
-                                desc: t('Avoids all-odd / all-even extremes', '避开全单或全双极端偏态')
-                              },
-                              {
-                                label: t('High / Low (5–9)', '大小分布 (5-9)'),
-                                val: t('2 High : 2 Low', '2 大 : 2 小'),
-                                desc: t('Balances digits 5–9 with 0–4', '平衡 5–9 大号与 0–4 小号')
-                              },
-                              {
-                                label: t('Golden Sum Range', '四位总和区间'),
-                                val: '15 – 22',
-                                desc: t('Sweet spot of historical Top-3 combinations', '历年常见头二三奖四位总和中心区')
-                              },
-                              {
-                                label: t('Digit Diversity', '数字离散度'),
-                                val: t('3+ Unique Digits', '至少 3 个不同数字'),
-                                desc: t('Filters excessive duplicate repeats', '过滤过多重号，提升排列覆盖')
-                              }
-                            ].map((rule) => (
-                              <div
-                                key={rule.label}
-                                className="rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/80 p-3.5"
-                              >
-                                <div className="text-xs font-bold tracking-wider text-[#4B5563] uppercase">
-                                  {rule.label}
-                                </div>
-                                <div className="mt-1 text-sm font-extrabold text-[#111827]">{rule.val}</div>
-                                <p className="mt-1 text-xs text-[#4B5563]">{rule.desc}</p>
+                          <div className="border-t border-[#EFECE4] pt-5">
+                            <div className="mb-3.5 flex items-center justify-between gap-2">
+                              <div className="min-w-0">
+                                <h3 className="flex items-center gap-1.5 text-[16px] font-extrabold text-[#111827] sm:text-lg">
+                                  <Flame className="h-4 w-4 shrink-0 text-rose-600" />
+                                  <span>{t('12-Month Hot 4D Top 12', '近 12 个月热门红字 Top 12')}</span>
+                                </h3>
+                                <p className="mt-1 text-sm leading-relaxed text-[#4B5563]">
+                                  {t(
+                                    `Most frequently drawn in ${scopeBadgeInfo.en} over the last 365 days`,
+                                    `${scopeBadgeInfo.zh} 近一年内开出次数最多的号码`
+                                  )}
+                                </p>
                               </div>
-                            ))}
-                          </div>
-                        </div>
-                      </>
-                    )}
-
-                    {trendSubTab === 'cold' && (
-                      <>
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                          {activeNumbers.picks.map((num, idx) => renderPickCard(num, idx))}
-                        </div>
-
-                        <div className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
-                          <div className="mb-3.5 flex items-center justify-between gap-2">
-                            <div className="min-w-0">
-                              <h3 className="flex items-center gap-1.5 text-[16px] font-extrabold text-[#111827] sm:text-lg">
-                                <Clock className="h-4 w-4 shrink-0 text-sky-600" />
-                                <span>{t('Overdue Cold 4D Top 12', '历年高频超长遗漏 Top 12')}</span>
-                              </h3>
-                              <p className="mt-1 text-sm leading-relaxed text-[#4B5563]">
-                                {t(
-                                  `Historically strong ${scopeBadgeInfo.en} numbers with the longest absence`,
-                                  `${scopeBadgeInfo.zh} 历史常开但近期最久未现身的号码`
-                                )}
-                              </p>
+                              <span className="shrink-0 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700">
+                                {t('Hot', '热门')}
+                              </span>
                             </div>
-                            <span className="shrink-0 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-bold text-sky-700">
-                              {t('Overdue', '超长遗漏')}
-                            </span>
-                          </div>
 
-                          <div className="divide-y divide-[#F2EDE3]">
-                            {opData.overdueNumbers.map((item, idx) => {
-                              const dHit = lookupDictFor4D(dict, item.num, activeOps);
-                              const dLabel = dHit ? formatSingleLangLabel(dHit.en, dHit.zh, isZh) : '';
-                              return (
-                                <Link
-                                  key={item.num}
-                                  to={toPath(`/4d-history/${item.num}`)}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="flex items-center justify-between gap-3 py-2.5 transition hover:bg-[#FCF9F2]"
-                                >
-                                  <div className="flex min-w-0 items-center gap-3">
-                                    <span
-                                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold ${
-                                        idx < 3 ? 'bg-sky-600 text-white' : 'bg-[#F3EFE6] text-gray-600'
-                                      }`}
-                                    >
-                                      {idx + 1}
-                                    </span>
-                                    <span className="font-mono-num text-lg font-extrabold tracking-[0.12em] text-[#0F1218]">
-                                      {item.num}
-                                    </span>
-                                    {dLabel && (
-                                      <span className="text-sm leading-snug font-medium break-words text-gray-700">
-                                        {dLabel}
+                            <div className="divide-y divide-[#F2EDE3]">
+                              {opData.hotNumbers.map((item, idx) => {
+                                const dHit = lookupDictFor4D(dict, item.num, activeOps);
+                                const dLabel = dHit ? formatSingleLangLabel(dHit.en, dHit.zh, isZh) : '';
+                                return (
+                                  <Link
+                                    key={item.num}
+                                    to={toPath(`/4d-history/${item.num}`)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center justify-between gap-3 py-2.5 transition hover:bg-[#FCF9F2]"
+                                  >
+                                    <div className="flex min-w-0 items-center gap-3">
+                                      <span
+                                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold ${
+                                          idx < 3 ? 'bg-rose-600 text-white' : 'bg-[#F3EFE6] text-gray-600'
+                                        }`}
+                                      >
+                                        {idx + 1}
                                       </span>
-                                    )}
-                                  </div>
-                                  <div className="shrink-0 text-right">
-                                    <div className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-xs font-bold text-sky-700">
-                                      {t(`${item.daysSince.toLocaleString()}d overdue`, `已 ${item.daysSince.toLocaleString()} 天未开`)}
-                                    </div>
-                                    <div className="mt-0.5 text-xs text-[#4B5563]">
-                                      {t(
-                                        `All-time ${item.allTimeHits} · Last ${item.lastDate}`,
-                                        `历年 ${item.allTimeHits} 次 · ${item.lastDate}`
+                                      <span className="font-mono-num text-lg font-extrabold tracking-[0.12em] text-[#0F1218]">
+                                        {item.num}
+                                      </span>
+                                      {dLabel && (
+                                        <span className="text-sm leading-snug font-medium break-words text-gray-700">
+                                          {dLabel}
+                                        </span>
                                       )}
                                     </div>
-                                  </div>
-                                </Link>
-                              );
-                            })}
+                                    <div className="shrink-0 text-right">
+                                      <div className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-700">
+                                        {t(`${item.recentHits}× / 1yr`, `近一年 ${item.recentHits} 次`)}
+                                      </div>
+                                      <div className="mt-0.5 text-xs text-[#4B5563]">
+                                        {t(
+                                          `All-time ${item.allTimeHits} · Top3 ${item.top3Hits}`,
+                                          `历年 ${item.allTimeHits} 次 · 头二三奖 ${item.top3Hits}`
+                                        )}
+                                      </div>
+                                    </div>
+                                  </Link>
+                                );
+                              })}
+                            </div>
                           </div>
-                        </div>
-                      </>
-                    )}
-                  </div>
+                        </>
+                      )}
+
+                      {trendSubTab === 'balanced' && (
+                        <>
+                          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                            {activeNumbers.picks.map((num, idx) => renderPickCard(num, idx))}
+                          </div>
+
+                          <div className="border-t border-[#EFECE4] pt-5">
+                            <div className="mb-3.5 flex items-center justify-between gap-2">
+                              <div>
+                                <h3 className="flex items-center gap-1.5 text-[16px] font-extrabold text-[#111827] sm:text-lg">
+                                  <Scale className="h-4 w-4 shrink-0 text-[#C89B3C]" />
+                                  <span>{t('Balanced Matrix Filter Criteria', '均衡矩阵 4 大核心筛选条件')}</span>
+                                </h3>
+                                <p className="mt-1 text-sm leading-relaxed text-[#4B5563]">
+                                  {t(
+                                    'Every generated Balanced pick satisfies all four distribution guards weighted by operator digit frequency.',
+                                    '每组均衡号码均结合所选公司的千百十个位热度，并同时通过以下 4 项平衡分布校验。'
+                                  )}
+                                </p>
+                              </div>
+                              <span className="shrink-0 rounded-full bg-[#FBF5E6] px-2.5 py-1 text-xs font-bold text-[#9A7020]">
+                                {t('Balanced', '均衡')}
+                              </span>
+                            </div>
+
+                            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                              {[
+                                {
+                                  label: t('Odd / Even Ratio', '单双比例'),
+                                  val: t('2 Odd : 2 Even', '2 单 : 2 双'),
+                                  desc: t('Avoids all-odd / all-even extremes', '避开全单或全双极端偏态')
+                                },
+                                {
+                                  label: t('High / Low (5–9)', '大小分布 (5-9)'),
+                                  val: t('2 High : 2 Low', '2 大 : 2 小'),
+                                  desc: t('Balances digits 5–9 with 0–4', '平衡 5–9 大号与 0–4 小号')
+                                },
+                                {
+                                  label: t('Golden Sum Range', '四位总和区间'),
+                                  val: '15 – 22',
+                                  desc: t('Sweet spot of historical Top-3 combinations', '历年常见头二三奖四位总和中心区')
+                                },
+                                {
+                                  label: t('Digit Diversity', '数字离散度'),
+                                  val: t('3+ Unique Digits', '至少 3 个不同数字'),
+                                  desc: t('Filters excessive duplicate repeats', '过滤过多重号，提升排列覆盖')
+                                }
+                              ].map((rule) => (
+                                <div
+                                  key={rule.label}
+                                  className="rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/80 p-3.5"
+                                >
+                                  <div className="text-xs font-bold tracking-wider text-[#4B5563] uppercase">
+                                    {rule.label}
+                                  </div>
+                                  <div className="mt-1 text-sm font-extrabold text-[#111827]">{rule.val}</div>
+                                  <p className="mt-1 text-xs text-[#4B5563]">{rule.desc}</p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </>
+                      )}
+
+                      {trendSubTab === 'cold' && (
+                        <>
+                          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                            {activeNumbers.picks.map((num, idx) => renderPickCard(num, idx))}
+                          </div>
+
+                          <div className="border-t border-[#EFECE4] pt-5">
+                            <div className="mb-3.5 flex items-center justify-between gap-2">
+                              <div className="min-w-0">
+                                <h3 className="flex items-center gap-1.5 text-[16px] font-extrabold text-[#111827] sm:text-lg">
+                                  <Clock className="h-4 w-4 shrink-0 text-sky-600" />
+                                  <span>{t('Overdue Cold 4D Top 12', '历年高频超长遗漏 Top 12')}</span>
+                                </h3>
+                                <p className="mt-1 text-sm leading-relaxed text-[#4B5563]">
+                                  {t(
+                                    `Historically strong ${scopeBadgeInfo.en} numbers with the longest absence`,
+                                    `${scopeBadgeInfo.zh} 历史常开但近期最久未现身的号码`
+                                  )}
+                                </p>
+                              </div>
+                              <span className="shrink-0 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-bold text-sky-700">
+                                {t('Overdue', '超长遗漏')}
+                              </span>
+                            </div>
+
+                            <div className="divide-y divide-[#F2EDE3]">
+                              {opData.overdueNumbers.map((item, idx) => {
+                                const dHit = lookupDictFor4D(dict, item.num, activeOps);
+                                const dLabel = dHit ? formatSingleLangLabel(dHit.en, dHit.zh, isZh) : '';
+                                return (
+                                  <Link
+                                    key={item.num}
+                                    to={toPath(`/4d-history/${item.num}`)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center justify-between gap-3 py-2.5 transition hover:bg-[#FCF9F2]"
+                                  >
+                                    <div className="flex min-w-0 items-center gap-3">
+                                      <span
+                                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold ${
+                                          idx < 3 ? 'bg-sky-600 text-white' : 'bg-[#F3EFE6] text-gray-600'
+                                        }`}
+                                      >
+                                        {idx + 1}
+                                      </span>
+                                      <span className="font-mono-num text-lg font-extrabold tracking-[0.12em] text-[#0F1218]">
+                                        {item.num}
+                                      </span>
+                                      {dLabel && (
+                                        <span className="text-sm leading-snug font-medium break-words text-gray-700">
+                                          {dLabel}
+                                        </span>
+                                      )}
+                                    </div>
+                                    <div className="shrink-0 text-right">
+                                      <div className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-xs font-bold text-sky-700">
+                                        {t(`${item.daysSince.toLocaleString()}d overdue`, `已 ${item.daysSince.toLocaleString()} 天未开`)}
+                                      </div>
+                                      <div className="mt-0.5 text-xs text-[#4B5563]">
+                                        {t(
+                                          `All-time ${item.allTimeHits} · Last ${item.lastDate}`,
+                                          `历年 ${item.allTimeHits} 次 · ${item.lastDate}`
+                                        )}
+                                      </div>
+                                    </div>
+                                  </Link>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </section>
                 )}
               </div>
             )}
 
             {/* MAIN TAB 3: 0-9 Positional Digit Momentum */}
             {activeTab === 'digits' && (
-              <div>
-                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+              <div className="space-y-4 sm:space-y-5">
+                {/* Form / Controls White Card */}
+                <section className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h1 className="flex items-center gap-1.5 text-[18px] leading-snug font-extrabold tracking-tight text-[#111827] sm:gap-2 sm:text-2xl">
@@ -1242,7 +1217,7 @@ export const AiPicksPage: React.FC = () => {
                         <span>{t('0–9 Positional Digit Trend', '千百十个位 0–9 热度图')}</span>
                       </h1>
                       {analytics && (
-                        <span className="font-mono-num inline-flex shrink-0 items-center rounded-full border border-[#E5DFD2] bg-white px-2.5 py-0.5 text-xs font-bold text-[#4B5563]">
+                        <span className="font-mono-num inline-flex shrink-0 items-center rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-0.5 text-xs font-bold text-[#4B5563]">
                           {analytics.earliestDate.slice(0, 4)}–{analytics.latestDate.slice(0, 4)} ·{' '}
                           {analytics.totalDraws.toLocaleString()} {t('draws', '期')}
                         </span>
@@ -1259,71 +1234,63 @@ export const AiPicksPage: React.FC = () => {
                       )}
                     </p>
                   </div>
-                  <div className="shrink-0">
-                    <ShareMenuButton
-                      variant="pill"
-                      title={t('4DNova 0–9 Digit Trend', '4D星耀 千百十个位热度图')}
-                      text={
-                        opData
-                          ? `${t('0–9 Digit Trend', '千百十个位热度图')} (${isZh ? scopeBadgeInfo.zh : scopeBadgeInfo.en})`
-                          : t('0–9 Digit Trend', '千百十个位热度图')
-                      }
-                    />
-                  </div>
-                </div>
 
-                {renderOperatorDropdown(false)}
+                  {renderOperatorDropdown(false)}
+                </section>
 
+                {/* Results Response White Card */}
                 {!opData ? (
                   renderEmptyOpsPrompt(false)
                 ) : (
-                  <div key={activeOpsKey} className="animate-tab-enter">
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                      {opData.digitFreq.map((counts, posIdx) => {
-                        const maxVal = Math.max(...counts, 1);
-                        const minVal = Math.min(...counts);
-                        const hotDigit = counts.indexOf(maxVal);
-                        const coldDigit = counts.indexOf(minVal);
-                        return (
-                          <div key={posIdx} className="rounded-xl border border-[#E5DFD2] bg-white p-4 shadow-xs">
-                            <div className="mb-3 flex items-center justify-between">
-                              <span className="text-sm font-extrabold text-[#0F1218]">{positionNames[posIdx]}</span>
-                              <span className="font-mono-num text-xs font-bold text-[#9A7020]">
-                                {t(`Hot ${hotDigit} · Cold ${coldDigit}`, `最旺 ${hotDigit} · 最冷 ${coldDigit}`)}
-                              </span>
-                            </div>
-                            <div className="space-y-1.5">
-                              {counts.map((cnt, digit) => {
-                                const pct = Math.max(12, Math.round((cnt / maxVal) * 100));
-                                const isTop = cnt === maxVal;
-                                const isLow = cnt === minVal;
-                                return (
-                                  <div key={digit} className="flex items-center gap-2 text-xs">
-                                    <span className="font-mono-num w-4 text-center font-bold text-gray-700">{digit}</span>
-                                    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#ECE7DC]">
-                                      <div
-                                        className={`h-full rounded-full transition-all ${
-                                          isTop
-                                            ? 'bg-gradient-to-r from-[#C89B3C] to-[#E6B958]'
-                                            : isLow
-                                              ? 'bg-sky-400'
-                                              : 'bg-[#0F1218]/65'
-                                        }`}
-                                        style={{ width: `${pct}%` }}
-                                      />
+                  <section className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
+                    <div key={activeOpsKey} className="animate-tab-enter">
+                      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        {opData.digitFreq.map((counts, posIdx) => {
+                          const maxVal = Math.max(...counts, 1);
+                          const minVal = Math.min(...counts);
+                          const hotDigit = counts.indexOf(maxVal);
+                          const coldDigit = counts.indexOf(minVal);
+                          return (
+                            <div key={posIdx} className="rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/75 p-4">
+                              <div className="mb-3 flex items-center justify-between">
+                                <span className="text-sm font-extrabold text-[#0F1218]">{positionNames[posIdx]}</span>
+                                <span className="font-mono-num text-xs font-bold text-[#9A7020]">
+                                  {t(`Hot ${hotDigit} · Cold ${coldDigit}`, `最旺 ${hotDigit} · 最冷 ${coldDigit}`)}
+                                </span>
+                              </div>
+                              <div className="space-y-1.5">
+                                {counts.map((cnt, digit) => {
+                                  const pct = Math.max(12, Math.round((cnt / maxVal) * 100));
+                                  const isTop = cnt === maxVal;
+                                  const isLow = cnt === minVal;
+                                  return (
+                                    <div key={digit} className="flex items-center gap-2 text-xs">
+                                      <span className="font-mono-num w-4 text-center font-bold text-gray-700">{digit}</span>
+                                      <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#ECE7DC]">
+                                        <div
+                                          className={`h-full rounded-full transition-all ${
+                                            isTop
+                                              ? 'bg-gradient-to-r from-[#C89B3C] to-[#E6B958]'
+                                              : isLow
+                                                ? 'bg-sky-400'
+                                                : 'bg-[#0F1218]/65'
+                                          }`}
+                                          style={{ width: `${pct}%` }}
+                                        />
+                                      </div>
+                                      <span className="font-mono-num w-9 text-right text-xs font-medium text-[#4B5563]">
+                                        {cnt}
+                                      </span>
                                     </div>
-                                    <span className="font-mono-num w-9 text-right text-xs font-medium text-[#4B5563]">
-                                      {cnt}
-                                    </span>
-                                  </div>
-                                );
-                              })}
+                                  );
+                                })}
+                              </div>
                             </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
+                  </section>
                 )}
               </div>
             )}

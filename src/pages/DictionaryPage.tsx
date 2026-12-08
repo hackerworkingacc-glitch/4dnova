@@ -1,10 +1,9 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { Search, Image as ImageIcon, Sparkles } from 'lucide-react';
+import { Search, Sparkles } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { DreamIllustration } from '../components/DreamIllustration';
 import { MultiSelectLogoDropdown } from '../components/MultiSelectLogoDropdown';
-import { ShareMenuButton } from '../components/ShareBar';
 import { DICT_SOURCES } from '../constants/operators';
 import { loadDictionary, loadDictShardFor4D, type Dict4DShard } from '../utils/staticData';
 import type { DictionaryDatabase, DictSourceKey } from '../types/lottery';
@@ -12,7 +11,7 @@ import type { DictionaryDatabase, DictSourceKey } from '../types/lottery';
 const QUICK_CHIPS = [
   { en: '1234', zh: '1234', q: '1234', qZh: '1234' },
   { en: 'Dragon', zh: '龙', q: 'dragon', qZh: '龙' },
-  { en: 'God of Wealth', zh: '梦见财神', q: 'god of wealth', qZh: '梦见财神' }
+  { en: 'Dream of God of Wealth', zh: '梦见财神', q: 'dream of god of wealth', qZh: '梦见财神' }
 ];
 
 const EN_STOP_WORDS = new Set([
@@ -166,7 +165,6 @@ export const DictionaryPage: React.FC = () => {
 
   const [input, setInput] = useState(initialQ);
   const [query, setQuery] = useState(initialQ);
-  const [withImage, setWithImage] = useState(true);
   const [enabled, setEnabled] = useState<Set<DictSourceKey>>(
     () => new Set<DictSourceKey>(['magnum', 'sportstoto', 'damacai', 'tpk'])
   );
@@ -344,38 +342,12 @@ export const DictionaryPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Compact Sources Selector + Images Switch */}
+        {/* Compact Sources Selector */}
         <div className="mt-2.5 border-t border-[#EFECE4] pt-2.5">
           <div className="mb-1.5 flex items-center justify-between gap-2">
             <span className="text-xs font-extrabold tracking-wider whitespace-nowrap text-[#4B5563] uppercase">
               {t(`Sources (${enabled.size}/${DICT_SOURCES.length})`, `万字图版本（已选 ${enabled.size}/${DICT_SOURCES.length}）`)}
             </span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={withImage}
-              onClick={() => setWithImage((v) => !v)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold whitespace-nowrap transition ${
-                withImage
-                  ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
-                  : 'border-[#E5DFD2] bg-[#FAF8F4] text-[#6B7280]'
-              }`}
-            >
-              <ImageIcon className="h-3.5 w-3.5" />
-              <span className="sm:hidden">{t('Images', '图解')}</span>
-              <span className="hidden sm:inline">{t('Show Illustrations', '显示图解')}</span>
-              <span
-                className={`inline-flex h-4 w-7 items-center rounded-full p-0.5 transition-colors ${
-                  withImage ? 'bg-[#C89B3C]' : 'bg-gray-300'
-                }`}
-              >
-                <span
-                  className={`h-3 w-3 rounded-full bg-white transition-transform ${
-                    withImage ? 'translate-x-3' : 'translate-x-0'
-                  }`}
-                />
-              </span>
-            </button>
           </div>
 
           <div className="lg:max-w-lg">
@@ -432,31 +404,22 @@ export const DictionaryPage: React.FC = () => {
       ) : isExact4D ? (
         <section className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
           <div className="mb-3.5 flex items-center justify-between gap-2 sm:mb-4">
-            <h2 className="text-[15px] font-extrabold text-[#111827] sm:text-base">
+            <h2 className="text-base font-extrabold text-[#111827] sm:text-lg">
               {t(`4D Dictionary · ${query}`, `${query} 万字图解`)}
             </h2>
-            <ShareMenuButton
-              variant="pill"
-              title={t(`4DNova 4D Dictionary: ${query}`, `4D星耀 万字图解：「${query}」`)}
-              text={
-                isZh
-                  ? `4D星耀 万字图解：「${query}」对应的万能、多多、大马彩与大伯公万字号码：`
-                  : `4DNova 4D Dream Dictionary for "${query}" — Magnum, SportsToto, Damacai & Tua Pek Kong numbers:`
-              }
-            />
           </div>
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
             {activeSources.map((src) => {
               const num = src.key === 'tpk' ? query.slice(1) : query;
               const entry = (dictData?.[src.key]?.[num]) || (shardData?.[src.key]?.[num]);
               return (
                 <div
                   key={src.key}
-                  className="flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/70 p-2.5 sm:p-3.5"
+                  className="flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/70 p-3.5"
                 >
-                  <div className="flex min-w-0 items-center justify-between gap-1">
-                    <span className="inline-flex min-w-0 items-center gap-1 text-xs font-bold whitespace-nowrap text-[#374151] sm:gap-1.5 sm:text-sm">
-                      <img src={src.logo} alt={isZh ? src.nameZh : src.name} className="h-4 w-4 shrink-0 rounded object-contain sm:h-5 sm:w-5" />
+                  <div className="flex min-w-0 items-center justify-between gap-2">
+                    <span className="inline-flex min-w-0 items-center gap-1.5 text-sm font-bold whitespace-nowrap text-[#374151]">
+                      <img src={src.logo} alt={isZh ? src.nameZh : src.name} className="h-5 w-5 shrink-0 rounded object-contain" />
                       {isZh ? (
                         <span className="truncate">{src.nameZh}</span>
                       ) : (
@@ -484,13 +447,11 @@ export const DictionaryPage: React.FC = () => {
                       </Link>
                     )}
                   </div>
-                  {withImage && (
-                    <div className="my-2 flex items-center justify-center sm:my-3">
-                      <DreamIllustration en={entry?.[0]} zh={entry?.[1]} num={num} source={src.key} />
-                    </div>
-                  )}
-                  <div className="border-t border-[#EFECE4] pt-2 text-center sm:pt-2.5">
-                    <div className="text-[15px] leading-snug font-semibold tracking-wide text-[#111827] break-words sm:text-base sm:leading-relaxed">
+                  <div className="mx-auto my-3 w-full max-w-[210px] sm:max-w-none">
+                    <DreamIllustration en={entry?.[0]} zh={entry?.[1]} num={num} source={src.key} />
+                  </div>
+                  <div className="border-t border-[#EFECE4] pt-2.5 text-center">
+                    <div className="text-base leading-relaxed font-semibold tracking-wide text-[#111827] break-words">
                       {isZh ? entry?.[1] || entry?.[0] || '—' : entry?.[0] || entry?.[1] || '—'}
                     </div>
                   </div>
@@ -508,19 +469,10 @@ export const DictionaryPage: React.FC = () => {
         </div>
       ) : (
         <div className="space-y-4 sm:space-y-5">
-          <div className="flex items-center justify-between gap-2 px-1">
+          <div className="px-1">
             <span className="text-xs font-bold text-[#4B5563] sm:text-sm">
               {t(`Results for "${query}"`, `「${query}」搜索结果`)}
             </span>
-            <ShareMenuButton
-              variant="pill"
-              title={t(`4DNova 4D Dictionary: ${query}`, `4D星耀 万字图解：「${query}」`)}
-              text={
-                isZh
-                  ? `4D星耀 万字图解：「${query}」对应的万能、多多、大马彩与大伯公万字号码：`
-                  : `4DNova 4D Dream Dictionary for "${query}" — Magnum, SportsToto, Damacai & Tua Pek Kong numbers:`
-              }
-            />
           </div>
           {groupedResults.map(({ src, total, shown }) => (
             <section
@@ -539,11 +491,11 @@ export const DictionaryPage: React.FC = () => {
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5 p-3 sm:grid-cols-3 sm:gap-3.5 sm:p-4 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3.5 p-3.5 sm:grid-cols-2 sm:p-4 lg:grid-cols-4">
                 {shown.map((item) => (
                   <div
                     key={`${src.key}-${item.num}`}
-                    className="flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-[#E5DFD2] bg-white p-2.5 transition hover:border-[#C89B3C] hover:shadow-md sm:p-3.5"
+                    className="flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-[#E5DFD2] bg-white p-3.5 transition hover:border-[#C89B3C] hover:shadow-md"
                   >
                     <div className="flex items-center justify-between">
                       <span className={`h-2 w-2 rounded-full ${src.dot}`} />
@@ -561,14 +513,12 @@ export const DictionaryPage: React.FC = () => {
                       )}
                     </div>
 
-                    {withImage && (
-                      <div className="my-2 flex items-center justify-center sm:my-3">
-                        <DreamIllustration en={item.en} zh={item.zh} num={item.num} source={src.key} />
-                      </div>
-                    )}
+                    <div className="mx-auto my-3 w-full max-w-[210px] sm:max-w-none">
+                      <DreamIllustration en={item.en} zh={item.zh} num={item.num} source={src.key} />
+                    </div>
 
-                    <div className="border-t border-[#F3F0E8] pt-2 text-center sm:pt-2.5">
-                      <div className="text-[15px] leading-snug font-semibold tracking-wide text-[#111827] break-words sm:text-base sm:leading-relaxed">
+                    <div className="border-t border-[#F3F0E8] pt-2.5 text-center">
+                      <div className="text-base leading-relaxed font-semibold tracking-wide text-[#111827] break-words">
                         {isZh ? item.zh || item.en || '—' : item.en || item.zh || '—'}
                       </div>
                     </div>
