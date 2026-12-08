@@ -1093,7 +1093,7 @@ export const HistoryPage: React.FC = () => {
                   <div
                     role="tablist"
                     aria-label={t('Summary match type', '统计类型切换')}
-                    className="inline-grid grid-cols-2 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] p-0.5 text-xs font-bold sm:text-sm"
+                    className="inline-flex items-center rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] p-0.5 text-xs font-bold sm:text-sm"
                   >
                     <button
                       type="button"
