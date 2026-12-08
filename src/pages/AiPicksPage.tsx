@@ -113,7 +113,7 @@ function describeNumberTraits(num: string, isZh: boolean): string[] {
   const low = 4 - high;
   return isZh
     ? [`单双 ${odd}:${even}`, `大小(5-9) ${high}:${low}`, `四位总和 ${sum}`]
-    : [`Odd/Even ${odd}:${even}`, `High/Low(5–9) ${high}:${low}`, `Sum ${sum}`];
+    : [`Odd/Even ${odd}:${even}`, `Hi/Lo(5–9) ${high}:${low}`, `Sum ${sum}`];
 }
 
 function lookupDictFor4D(
@@ -570,7 +570,7 @@ export const AiPicksPage: React.FC = () => {
     }, 55);
   };
 
-  const renderOperatorDropdown = (isJackpotTab: boolean) => {
+  const renderOperatorDropdown = (isJackpotTab: boolean, rerollLabel?: string) => {
     const opsList = isJackpotTab ? JACKPOT_OPERATORS : OPERATORS;
     return (
       <div className="mt-4 border-t border-[#EFECE4] pt-3.5">
@@ -621,6 +621,30 @@ export const AiPicksPage: React.FC = () => {
             clearLabel={t('Clear all operators', '清空万字公司')}
             ariaLabel={t('4D Operators', '万字公司选择')}
           />
+
+          {rerollLabel && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleReroll}
+                disabled={rolling || !opData}
+                className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#0F1218] px-4 text-xs font-bold whitespace-nowrap text-[#F0CB75] shadow-sm transition hover:bg-[#1E2433] disabled:opacity-50 sm:w-auto sm:text-sm"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${rolling ? 'animate-spin' : ''}`} />
+                <span>{rerollLabel}</span>
+              </button>
+              {customPicks && (
+                <button
+                  type="button"
+                  onClick={() => setCustomPicks(null)}
+                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3.5 text-xs font-semibold whitespace-nowrap text-gray-700 transition hover:bg-[#FBF5E6] sm:w-auto"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>{t("Today's Featured", '今日精选')}</span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     );
@@ -711,14 +735,15 @@ export const AiPicksPage: React.FC = () => {
           <div className="flex flex-col gap-0.5 rounded-lg bg-[#F9F6EE] px-2.5 py-1.5 text-xs">
             {stat ? (
               <>
-                <span className="font-semibold text-[#5C461B]">
+                <span className="font-semibold text-[#5C461B] whitespace-nowrap">
                   {stat.totalHits > 0
-                    ? t(`${stat.totalHits} hits (${stat.top3Hits} Top 3)`, `开出 ${stat.totalHits} 次 (头二三奖 ${stat.top3Hits})`)
+                    ? t(`${stat.totalHits} hits · Top3: ${stat.top3Hits}`, `中 ${stat.totalHits} 次 · 前三 ${stat.top3Hits}`)
                     : t('No straight hits yet', '历年未曾正字开出')}
                 </span>
                 {stat.lastDate && (
-                  <span className="font-mono-num text-xs text-[#4B5563]">
-                    {t(`Last ${stat.lastDate}`, `最近 ${stat.lastDate}`)}
+                  <span className="font-mono-num text-xs whitespace-nowrap text-[#4B5563]">
+                    <span className="hidden min-[380px]:inline">{t('Last ', '近 ')}</span>
+                    <span>{stat.lastDate}</span>
                   </span>
                 )}
               </>
@@ -759,48 +784,24 @@ export const AiPicksPage: React.FC = () => {
     );
   };
 
-  const renderActionHeader = (titleText: string, descText: string, iconNode: React.ReactNode, rerollLabel: string) => (
-    <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-end">
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[18px] leading-snug font-extrabold tracking-tight text-[#111827] sm:text-2xl">
-            {iconNode}
-            <span>{titleText}</span>
-            <span className="text-sm font-semibold whitespace-nowrap text-[#9A7020] sm:text-base">
-              · {isZh ? scopeBadgeInfo.zh : scopeBadgeInfo.en}
-            </span>
-          </h1>
-          {analytics && (
-            <span className="font-mono-num inline-flex shrink-0 items-center rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-0.5 text-xs font-bold text-[#4B5563]">
-              {analytics.earliestDate.slice(0, 4)}–{analytics.latestDate.slice(0, 4)} · {analytics.totalDraws.toLocaleString()}{' '}
-              {t('draws', '期')}
-            </span>
-          )}
-        </div>
-        <p className="mt-1.5 text-sm leading-relaxed text-[#374151] sm:text-base">{descText}</p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 shrink-0">
-        {customPicks && (
-          <button
-            type="button"
-            onClick={() => setCustomPicks(null)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3 text-xs font-semibold whitespace-nowrap text-gray-700 transition hover:bg-[#FBF5E6]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>{t("Today's Featured", '今日精选')}</span>
-          </button>
+  const renderActionHeader = (titleText: string, descText: string, iconNode: React.ReactNode) => (
+    <div className="min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[18px] leading-snug font-extrabold tracking-tight text-[#111827] sm:text-2xl">
+          {iconNode}
+          <span>{titleText}</span>
+          <span className="text-sm font-semibold whitespace-nowrap text-[#9A7020] sm:text-base">
+            · {isZh ? scopeBadgeInfo.zh : scopeBadgeInfo.en}
+          </span>
+        </h1>
+        {analytics && (
+          <span className="font-mono-num inline-flex shrink-0 items-center rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-0.5 text-xs font-bold text-[#4B5563]">
+            {analytics.earliestDate.slice(0, 4)}–{analytics.latestDate.slice(0, 4)} · {analytics.totalDraws.toLocaleString()}{' '}
+            {t('draws', '期')}
+          </span>
         )}
-        <button
-          type="button"
-          onClick={handleReroll}
-          disabled={rolling}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#0F1218] px-4 text-xs font-bold whitespace-nowrap text-[#F0CB75] shadow-sm transition hover:bg-[#1E2433] disabled:opacity-60"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${rolling ? 'animate-spin' : ''}`} />
-          <span>{rerollLabel}</span>
-        </button>
       </div>
+      <p className="mt-1.5 text-sm leading-relaxed text-[#374151] sm:text-base">{descText}</p>
     </div>
   );
 
@@ -895,10 +896,9 @@ export const AiPicksPage: React.FC = () => {
                       'Pairs a 12-month hot momentum 4D with an overdue/balanced partner across West MY 4D Jackpot operators (Magnum, Damacai & SportsToto).',
                       '结合近一年热门趋势号与冷号/均衡配对号，专为西马三大 4D 积宝玩法（万能、大马彩、多多）组合推荐。'
                     ),
-                    <Trophy className="h-4 w-4 shrink-0 text-[#C89B3C] sm:h-5 sm:w-5" />,
-                    t('Generate New Pairs', '换一批双组')
+                    <Trophy className="h-4 w-4 shrink-0 text-[#C89B3C] sm:h-5 sm:w-5" />
                   )}
-                  {renderOperatorDropdown(true)}
+                  {renderOperatorDropdown(true, t('Generate New Pairs', '换一批双组'))}
                 </section>
 
                 {/* Results Response White Card */}
@@ -918,7 +918,8 @@ export const AiPicksPage: React.FC = () => {
                               <span>{t(`4D Jackpot Pair #${pIdx + 1}`, `4D 积宝双组 #${pIdx + 1}`)}</span>
                             </span>
                             <span className="font-mono-num text-sm font-bold text-[#8C6218]">
-                              {pair[0]} + {pair[1]}
+                              {rolling && rollingDisplay[pIdx * 2] ? rollingDisplay[pIdx * 2] : pair[0]} +{' '}
+                              {rolling && rollingDisplay[pIdx * 2 + 1] ? rollingDisplay[pIdx * 2 + 1] : pair[1]}
                             </span>
                           </div>
                           <div className="grid grid-cols-2 divide-x divide-dashed divide-[#D6CDBB] rounded-xl border border-[#E5DFD2] bg-white p-2 shadow-2xs sm:p-4">
@@ -980,8 +981,7 @@ export const AiPicksPage: React.FC = () => {
                         'Prioritizes 12-month hot numbers & high-momentum positional digits.',
                         '结合近一年高频红字与千百十个位最旺数字组合推荐。'
                       ),
-                      <Flame className="h-4 w-4 shrink-0 text-rose-600 sm:h-5 sm:w-5" />,
-                      t('Generate New Hot Picks', '换一批红字')
+                      <Flame className="h-4 w-4 shrink-0 text-rose-600 sm:h-5 sm:w-5" />
                     )}
                   {trendSubTab === 'balanced' &&
                     renderActionHeader(
@@ -990,8 +990,7 @@ export const AiPicksPage: React.FC = () => {
                         'Enforces 2 Odd : 2 Even, 2 High : 2 Low (5–9) & optimal digit sum (15–22).',
                         '严格筛选 2单2双、2大2小(5-9) 及四位总和（15–22）均衡号码。'
                       ),
-                      <Scale className="h-4 w-4 shrink-0 text-[#C89B3C] sm:h-5 sm:w-5" />,
-                      t('Generate Balanced Picks', '换一批均衡号')
+                      <Scale className="h-4 w-4 shrink-0 text-[#C89B3C] sm:h-5 sm:w-5" />
                     )}
                   {trendSubTab === 'cold' &&
                     renderActionHeader(
@@ -1000,11 +999,17 @@ export const AiPicksPage: React.FC = () => {
                         'Targets historically frequent numbers overdue for the longest gap.',
                         '筛选历年常开但近期长期未开出的超长遗漏回补号码。'
                       ),
-                      <Snowflake className="h-4 w-4 shrink-0 text-sky-600 sm:h-5 sm:w-5" />,
-                      t('Generate Cold Picks', '换一批追冷')
+                      <Snowflake className="h-4 w-4 shrink-0 text-sky-600 sm:h-5 sm:w-5" />
                     )}
 
-                  {renderOperatorDropdown(false)}
+                  {renderOperatorDropdown(
+                    false,
+                    trendSubTab === 'hot'
+                      ? t('Generate New Hot Picks', '换一批红字')
+                      : trendSubTab === 'balanced'
+                        ? t('Generate Balanced Picks', '换一批均衡号')
+                        : t('Generate Cold Picks', '换一批追冷')
+                  )}
                 </section>
 
                 {/* Results Response White Card */}

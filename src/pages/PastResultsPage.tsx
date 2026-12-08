@@ -362,7 +362,8 @@ export const PastResultsPage: React.FC = () => {
       <div className="mb-4 rounded-2xl border border-[#E5DFD2] bg-white p-3.5 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:mb-5 sm:p-5">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h1 className="truncate text-[18px] font-extrabold tracking-tight text-[#111827] sm:text-2xl">
-            {t('Past Draw Results', '过往开彩成绩')}
+            <span className="sm:hidden">{t('Past Results', '过往开彩成绩')}</span>
+            <span className="hidden sm:inline">{t('Past Draw Results', '过往开彩成绩')}</span>
           </h1>
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-[#6B7280]">
             <Database className="h-3 w-3 shrink-0 text-[#C89B3C]" />
@@ -370,7 +371,9 @@ export const PastResultsPage: React.FC = () => {
               <span>{t('Loading archive…', '加载档案…')}</span>
             ) : selectedOps.size > 0 ? (
               <span>
-                {validDates.length.toLocaleString()} {t('draw dates', '期')}
+                {validDates.length.toLocaleString()}{' '}
+                <span className="sm:hidden">{t('draws', '期')}</span>
+                <span className="hidden sm:inline">{t('draw dates', '期')}</span>
               </span>
             ) : (
               <span>{t('0 selected', '未选公司')}</span>
@@ -427,7 +430,7 @@ export const PastResultsPage: React.FC = () => {
               type="button"
               disabled={!prevDrawDate}
               onClick={() => prevDrawDate && chooseDate(prevDrawDate)}
-              className="btn-tactile inline-flex h-10 shrink-0 items-center gap-0.5 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 text-xs font-bold whitespace-nowrap text-[#374151] transition hover:border-[#C89B3C] disabled:cursor-not-allowed disabled:opacity-40 sm:gap-1 sm:px-3.5 sm:text-sm"
+              className="btn-tactile inline-flex h-10 shrink-0 items-center gap-0.5 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-2 text-xs font-bold whitespace-nowrap text-[#374151] transition hover:border-[#C89B3C] disabled:cursor-not-allowed disabled:opacity-40 sm:gap-1 sm:px-3.5 sm:text-sm"
             >
               <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span>{t('Older', '上一期')}</span>
@@ -448,7 +451,7 @@ export const PastResultsPage: React.FC = () => {
                   }
                   setCalendarOpen((v) => !v);
                 }}
-                className="btn-tactile inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#C89B3C] bg-[#FBF5E6] px-3 font-mono-num text-xs font-bold whitespace-nowrap text-[#4A3C22] shadow-2xs transition hover:bg-[#F5E8C7] disabled:cursor-not-allowed disabled:border-[#E5DFD2] disabled:bg-[#FAF8F4] disabled:text-[#6B7280] sm:gap-2 sm:px-4 sm:text-sm"
+                className="btn-tactile inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#C89B3C] bg-[#FBF5E6] px-2.5 font-mono-num text-xs font-bold whitespace-nowrap text-[#4A3C22] shadow-2xs transition hover:bg-[#F5E8C7] disabled:cursor-not-allowed disabled:border-[#E5DFD2] disabled:bg-[#FAF8F4] disabled:text-[#6B7280] sm:gap-2 sm:px-4 sm:text-sm"
               >
                 <Calendar className="h-3.5 w-3.5 shrink-0 text-[#9A7020] sm:h-4 sm:w-4" />
                 {validDates.length > 0 && selectedDate ? (
@@ -555,7 +558,7 @@ export const PastResultsPage: React.FC = () => {
               type="button"
               disabled={!nextDrawDate}
               onClick={() => nextDrawDate && chooseDate(nextDrawDate)}
-              className="btn-tactile inline-flex h-10 shrink-0 items-center gap-0.5 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 text-xs font-bold whitespace-nowrap text-[#374151] transition hover:border-[#C89B3C] disabled:cursor-not-allowed disabled:opacity-40 sm:gap-1 sm:px-3.5 sm:text-sm"
+              className="btn-tactile inline-flex h-10 shrink-0 items-center gap-0.5 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-2 text-xs font-bold whitespace-nowrap text-[#374151] transition hover:border-[#C89B3C] disabled:cursor-not-allowed disabled:opacity-40 sm:gap-1 sm:px-3.5 sm:text-sm"
             >
               <span>{t('Newer', '下一期')}</span>
               <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />

@@ -94,7 +94,9 @@ export function MultiSelectLogoDropdown<T extends string = string>({
                 <img
                   src={opt.logo}
                   alt={opt.label}
-                  className="h-5 w-5 shrink-0 rounded object-contain sm:h-6 sm:w-6"
+                  loading="eager"
+                  decoding="async"
+                  className="h-[18px] w-[18px] shrink-0 rounded object-contain sm:h-6 sm:w-6"
                 />
                 <button
                   type="button"
@@ -103,7 +105,7 @@ export function MultiSelectLogoDropdown<T extends string = string>({
                     e.stopPropagation();
                     onToggle(opt.id);
                   }}
-                  className="flex h-5 w-5 items-center justify-center rounded-md text-[#6B7280] transition hover:bg-[#F3EFE6] hover:text-[#111827]"
+                  className="flex h-4 w-4 items-center justify-center rounded-md text-[#6B7280] transition hover:bg-[#F3EFE6] hover:text-[#111827] sm:h-5 sm:w-5"
                 >
                   <X className="h-3 w-3 sm:h-3.5 sm:w-3.5" strokeWidth={2.5} />
                 </button>
