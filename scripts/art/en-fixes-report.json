@@ -1,0 +1,6234 @@
+{
+  "totalPairsAudited": 14404,
+  "uniqueFixes": 1045,
+  "updatedEntries": 1360,
+  "samples": [
+    {
+      "zh": "圆规",
+      "oldEn": "Protractor",
+      "newEn": "Compass"
+    },
+    {
+      "zh": "洗锅粉",
+      "oldEn": "Washing Powder",
+      "newEn": "Dishwashing Detergent"
+    },
+    {
+      "zh": "摇摆舞",
+      "oldEn": "Rock & Roll Dance",
+      "newEn": "Swing Dance"
+    },
+    {
+      "zh": "铲金属器",
+      "oldEn": "Metal Ore Scoop",
+      "newEn": "Metal Scoop"
+    },
+    {
+      "zh": "灰水刷",
+      "oldEn": "Paint Brush For Wall",
+      "newEn": "Whitewash Brush"
+    },
+    {
+      "zh": "彩色笔",
+      "oldEn": "Colour Pencil",
+      "newEn": "Colour Marker"
+    },
+    {
+      "zh": "大油屎槽",
+      "oldEn": "Large Diesel Tank",
+      "newEn": "Large Oil Tank"
+    },
+    {
+      "zh": "桌式扳手",
+      "oldEn": "Table Wrench",
+      "newEn": "Bench Vise"
+    },
+    {
+      "zh": "裁衣用大头针",
+      "oldEn": "Clothes Pin",
+      "newEn": "Sewing Pin"
+    },
+    {
+      "zh": "雪橇",
+      "oldEn": "Ski Rod",
+      "newEn": "Sled"
+    },
+    {
+      "zh": "可口粉",
+      "oldEn": "Delicious Powder",
+      "newEn": "Cocoa Powder"
+    },
+    {
+      "zh": "洗脚车",
+      "oldEn": "Washing Bicycle",
+      "newEn": "Washing A Bicycle"
+    },
+    {
+      "zh": "木扇",
+      "oldEn": "Hand Fan Made Of Thin Strips of Wood",
+      "newEn": "Wooden Fan"
+    },
+    {
+      "zh": "兵乓球拍",
+      "oldEn": "Table Tennis Bat",
+      "newEn": "Table Tennis Paddle"
+    },
+    {
+      "zh": "单轮车",
+      "oldEn": "Single Wheel Cycle",
+      "newEn": "Unicycle"
+    },
+    {
+      "zh": "烧香用的灰盘",
+      "oldEn": "Ashtray For Burning Incense",
+      "newEn": "Incense Ash Tray"
+    },
+    {
+      "zh": "气车讯号灯",
+      "oldEn": "Signal Light",
+      "newEn": "Car Signal Light"
+    },
+    {
+      "zh": "以微波炉烤鸡",
+      "oldEn": "Roasting Chicken With Microwave Oven",
+      "newEn": "Roasting Chicken In Microwave"
+    },
+    {
+      "zh": "火水罐倒下",
+      "oldEn": "Kerosene Can Spilt Over",
+      "newEn": "Kerosene Can Spilled"
+    },
+    {
+      "zh": "高脚屋",
+      "oldEn": "Hut On Stilt",
+      "newEn": "Stilt House"
+    },
+    {
+      "zh": "狗牌",
+      "oldEn": "Dog Licence",
+      "newEn": "Dog Tag"
+    },
+    {
+      "zh": "扬扇",
+      "oldEn": "Ancient Leaf-Shape Chinese Fan",
+      "newEn": "Handheld Fan"
+    },
+    {
+      "zh": "凤钗",
+      "oldEn": "Pheonix Hair Pin",
+      "newEn": "Phoenix Hairpin"
+    },
+    {
+      "zh": "凤冠",
+      "oldEn": "Female Wedding Crown (Cap)",
+      "newEn": "Phoenix Crown"
+    },
+    {
+      "zh": "海笞花生",
+      "oldEn": "Seaweed Peanut",
+      "newEn": "Seaweed Peanuts"
+    },
+    {
+      "zh": "银两",
+      "oldEn": "Ancient Chinese Money In Silver",
+      "newEn": "Silver Ingot"
+    },
+    {
+      "zh": "编织针",
+      "oldEn": "Crochet Needle",
+      "newEn": "Knitting Needle"
+    },
+    {
+      "zh": "毛笔筒",
+      "oldEn": "Chinese Brush Cover",
+      "newEn": "Chinese Brush Holder"
+    },
+    {
+      "zh": "汽车水温表",
+      "oldEn": "Water Thermometer In Car",
+      "newEn": "Car Temperature Gauge"
+    },
+    {
+      "zh": "汽车油表",
+      "oldEn": "Fuel Indicator",
+      "newEn": "Fuel Gauge"
+    },
+    {
+      "zh": "煤油灯坏了",
+      "oldEn": "Gas Lighter Malfunctioned",
+      "newEn": "Kerosene Lamp Malfunctioned"
+    },
+    {
+      "zh": "量杯",
+      "oldEn": "Measuring Scoop",
+      "newEn": "Measuring Cup"
+    },
+    {
+      "zh": "小菜头",
+      "oldEn": "Small Chopper",
+      "newEn": "Small Cleaver"
+    },
+    {
+      "zh": "木薯干",
+      "oldEn": "Tapioca Stem",
+      "newEn": "Dried Tapioca"
+    },
+    {
+      "zh": "电单车烟筒",
+      "oldEn": "Motocycle Exhaust Pipe",
+      "newEn": "Motorcycle Exhaust Pipe"
+    },
+    {
+      "zh": "吹火筒",
+      "oldEn": "Blow Pipe For Starting Fire In Stove",
+      "newEn": "Fire Blowpipe"
+    },
+    {
+      "zh": "火水灯纱布",
+      "oldEn": "Kerosene Lamp Gauze",
+      "newEn": "Kerosene Lamp Mantle"
+    },
+    {
+      "zh": "花蛇",
+      "oldEn": "Green Snake",
+      "newEn": "Patterned Snake"
+    },
+    {
+      "zh": "印度人婚礼手触或脚触",
+      "oldEn": "Bangle For Indian Wedding",
+      "newEn": "Indian Wedding Bangle"
+    },
+    {
+      "zh": "银行存单",
+      "oldEn": "Bank-In Slips",
+      "newEn": "Bank Deposit Slip"
+    },
+    {
+      "zh": "电视平面新闻",
+      "oldEn": "Beriteks",
+      "newEn": "Television News"
+    },
+    {
+      "zh": "印度所产之喷水鱼",
+      "oldEn": "Aquarius",
+      "newEn": "Archerfish"
+    },
+    {
+      "zh": "暗杀手",
+      "oldEn": "Assasin",
+      "newEn": "Assassin"
+    },
+    {
+      "zh": "暗杀皇帝",
+      "oldEn": "Assasinate King",
+      "newEn": "Assassinate King"
+    },
+    {
+      "zh": "脚车踏板",
+      "oldEn": "Bicycle Paddle",
+      "newEn": "Bicycle Pedal"
+    },
+    {
+      "zh": "足球门柱",
+      "oldEn": "Footbal Goal Post",
+      "newEn": "Football Goal Post"
+    },
+    {
+      "zh": "风帆",
+      "oldEn": "Yatch",
+      "newEn": "Sailing Boat"
+    },
+    {
+      "zh": "火水炉",
+      "oldEn": "Kerosene Cylinder",
+      "newEn": "Kerosene Stove"
+    },
+    {
+      "zh": "百板记号笔",
+      "oldEn": "Whiteboard Marker Pen",
+      "newEn": "Whiteboard Marker"
+    },
+    {
+      "zh": "旅行用水□",
+      "oldEn": "Water Tumbler",
+      "newEn": "Travel Water Bottle"
+    },
+    {
+      "zh": "苦武器铁鞭",
+      "oldEn": "Whip (Chinese Ancient Weapon)",
+      "newEn": "Iron Whip"
+    },
+    {
+      "zh": "先人骸骨",
+      "oldEn": "Bones And Remains Of Early Man",
+      "newEn": "Ancestral Bones"
+    },
+    {
+      "zh": "铜锁握手",
+      "oldEn": "Bronze Key Knob",
+      "newEn": "Bronze Door Knob"
+    },
+    {
+      "zh": "绿豆水",
+      "oldEn": "Green Bean Porridge",
+      "newEn": "Mung Bean Soup"
+    },
+    {
+      "zh": "红豆水",
+      "oldEn": "Red Bean Porridge",
+      "newEn": "Red Bean Soup"
+    },
+    {
+      "zh": "澳洲□野生活的人",
+      "oldEn": "Bush Man",
+      "newEn": "Australian Aborigine"
+    },
+    {
+      "zh": "工厂巴士司机",
+      "oldEn": "Bus Kilang Driver",
+      "newEn": "Factory Bus Driver"
+    },
+    {
+      "zh": "从便利机买万字票",
+      "oldEn": "Buying 4D From Self-Venting Machine",
+      "newEn": "Buying 4D From Vending Machine"
+    },
+    {
+      "zh": "装修屋子",
+      "oldEn": "Renovated House",
+      "newEn": "Renovating House"
+    },
+    {
+      "zh": "羽毛球",
+      "oldEn": "Shuttlecock",
+      "newEn": "Badminton"
+    },
+    {
+      "zh": "‘珍加露’鱼露",
+      "oldEn": "Fish Paste Cincaru",
+      "newEn": "Cincaru Fish Sauce"
+    },
+    {
+      "zh": "八哥",
+      "oldEn": "Mina Bird",
+      "newEn": "Myna Bird"
+    },
+    {
+      "zh": "奶粉",
+      "oldEn": "Powder Milk",
+      "newEn": "Milk Powder"
+    },
+    {
+      "zh": "Coffeemate咖啡奶粉",
+      "oldEn": "Coffeemate",
+      "newEn": "Coffee Mate"
+    },
+    {
+      "zh": "少女吊颈自杀",
+      "oldEn": "Girl Commited Suicide By Hanging",
+      "newEn": "Girl Commits Suicide By Hanging"
+    },
+    {
+      "zh": "照顾病人",
+      "oldEn": "Treating Sick People",
+      "newEn": "Caring For Patient"
+    },
+    {
+      "zh": "水咙头坏了",
+      "oldEn": "Water Tap Mulfunctioned",
+      "newEn": "Water Tap Malfunctioned"
+    },
+    {
+      "zh": "倒钩线",
+      "oldEn": "Barb Wire",
+      "newEn": "Barbed Wire"
+    },
+    {
+      "zh": "连击游戏",
+      "oldEn": "Carom",
+      "newEn": "Carrom"
+    },
+    {
+      "zh": "卡特琳奇达钟斯",
+      "oldEn": "Catherine Zeta.Jone",
+      "newEn": "Catherine Zeta-Jones"
+    },
+    {
+      "zh": "转让书被中立机构保管",
+      "oldEn": "Charge In Escrow",
+      "newEn": "Escrow Agreement"
+    },
+    {
+      "zh": "轿子",
+      "oldEn": "Hand-Carried Sedan Chair Used In Ancient China",
+      "newEn": "Sedan Chair"
+    },
+    {
+      "zh": "蜂皇浆",
+      "oldEn": "Royal Jelly Honey",
+      "newEn": "Royal Jelly"
+    },
+    {
+      "zh": "画笔",
+      "oldEn": "Drawing Pen",
+      "newEn": "Paintbrush"
+    },
+    {
+      "zh": "运动鞋",
+      "oldEn": "Sport shoe",
+      "newEn": "Sports Shoes"
+    },
+    {
+      "zh": "金属表带",
+      "oldEn": "Metal Watch Stripe",
+      "newEn": "Metal Watch Strap"
+    },
+    {
+      "zh": "汽车夜明灯泡",
+      "oldEn": "Bulb Used In Car's Light",
+      "newEn": "Car Headlight Bulb"
+    },
+    {
+      "zh": "帝王宝杖",
+      "oldEn": "King's Maize",
+      "newEn": "King's Mace"
+    },
+    {
+      "zh": "真皮表带",
+      "oldEn": "Leather Stripe For Watch",
+      "newEn": "Leather Watch Strap"
+    },
+    {
+      "zh": "枕头",
+      "oldEn": "Head-Pillow",
+      "newEn": "Pillow"
+    },
+    {
+      "zh": "福士伟根汽车",
+      "oldEn": "Volkswagon Vehicle",
+      "newEn": "Volkswagen Vehicle"
+    },
+    {
+      "zh": "钓鱼大有收获",
+      "oldEn": "A Fruitfull Fishing Trip",
+      "newEn": "Fruitful Fishing Trip"
+    },
+    {
+      "zh": "鸡脚",
+      "oldEn": "Chicken Leg",
+      "newEn": "Chicken Feet"
+    },
+    {
+      "zh": "鸡丝面",
+      "oldEn": "Noodle With Chicken Shred",
+      "newEn": "Shredded Chicken Noodles"
+    },
+    {
+      "zh": "豆鼓鱼",
+      "oldEn": "Black Bean Fish",
+      "newEn": "Black Bean Sauce Fish"
+    },
+    {
+      "zh": "莲子",
+      "oldEn": "Lotus Fruit",
+      "newEn": "Lotus Seed"
+    },
+    {
+      "zh": "Brycream 发膏",
+      "oldEn": "Brylcream",
+      "newEn": "Brylcreem Hair Cream"
+    },
+    {
+      "zh": "红毛沙梨",
+      "oldEn": "Local Small Sour Mango",
+      "newEn": "Ambarella"
+    },
+    {
+      "zh": "乳猪吸母奶",
+      "oldEn": "Piglet Feeding Milk",
+      "newEn": "Piglet Suckling Milk"
+    },
+    {
+      "zh": "山茶花",
+      "oldEn": "Tea Rose (Flower)",
+      "newEn": "Camellia"
+    },
+    {
+      "zh": "雅石",
+      "oldEn": "Moon Stone",
+      "newEn": "Scholar's Rock"
+    },
+    {
+      "zh": "物理治疗师",
+      "oldEn": "Chiropractor",
+      "newEn": "Physiotherapist"
+    },
+    {
+      "zh": "萝卜蛋糕",
+      "oldEn": "Carrot Cake",
+      "newEn": "Radish Cake"
+    },
+    {
+      "zh": "杂菜沙律",
+      "oldEn": "Coleslaw",
+      "newEn": "Mixed Vegetable Salad"
+    },
+    {
+      "zh": "黄豆",
+      "oldEn": "Yellow Pea",
+      "newEn": "Soybean"
+    },
+    {
+      "zh": "冰箱",
+      "oldEn": "Cooler",
+      "newEn": "Refrigerator"
+    },
+    {
+      "zh": "化装袋",
+      "oldEn": "Cosmetic Beg",
+      "newEn": "Cosmetic Bag"
+    },
+    {
+      "zh": "板球",
+      "oldEn": "Cricket Ball",
+      "newEn": "Cricket"
+    },
+    {
+      "zh": "黑斑蚊",
+      "oldEn": "Culex Mosquito",
+      "newEn": "Aedes Mosquito"
+    },
+    {
+      "zh": "米粉",
+      "oldEn": "Rice Flour",
+      "newEn": "Rice Vermicelli"
+    },
+    {
+      "zh": "数码时钟",
+      "oldEn": "Access Card With Barcode",
+      "newEn": "Digital Clock"
+    },
+    {
+      "zh": "条码通路卡",
+      "oldEn": "Digital Meter",
+      "newEn": "Barcode Access Card"
+    },
+    {
+      "zh": "猎枪",
+      "oldEn": "Gun",
+      "newEn": "Hunting Rifle"
+    },
+    {
+      "zh": "鸡骨茶",
+      "oldEn": "\"Chick Kut Teh\" Meat Soup",
+      "newEn": "Bak Kut Teh"
+    },
+    {
+      "zh": "热水机",
+      "oldEn": "Air-Pot (Hot Water Dispenser)",
+      "newEn": "Electric Water Heater"
+    },
+    {
+      "zh": "香烟盒",
+      "oldEn": "Tobacco Box",
+      "newEn": "Cigarette Box"
+    },
+    {
+      "zh": "公积金",
+      "oldEn": "Employee Provided Fund (EPF)",
+      "newEn": "Employees Provident Fund"
+    },
+    {
+      "zh": "苏门答腊虎",
+      "oldEn": "Sumatran Tiger (panthera tigris)",
+      "newEn": "Sumatran Tiger"
+    },
+    {
+      "zh": "油桶",
+      "oldEn": "Oil Container",
+      "newEn": "Oil Drum"
+    },
+    {
+      "zh": "苹果手机",
+      "oldEn": "iPhone",
+      "newEn": "Apple Phone"
+    },
+    {
+      "zh": "发廊",
+      "oldEn": "Hair Saloon",
+      "newEn": "Hair Salon"
+    },
+    {
+      "zh": "性病药丸",
+      "oldEn": "Veneral Disease Pill",
+      "newEn": "Venereal Disease Pill"
+    },
+    {
+      "zh": "铁打酒",
+      "oldEn": "Medicated Wine For External Injury",
+      "newEn": "Medicated Wine For Injuries"
+    },
+    {
+      "zh": "蛔虫药油",
+      "oldEn": "Deworming Oil",
+      "newEn": "Deworming Medicine"
+    },
+    {
+      "zh": "白喉",
+      "oldEn": "Throat Infection",
+      "newEn": "Diphtheria"
+    },
+    {
+      "zh": "喝蚊油自杀",
+      "oldEn": "Committed Suicide By Taking Insecticide",
+      "newEn": "Committed Suicide By Drinking Insecticide"
+    },
+    {
+      "zh": "高级教育文凭",
+      "oldEn": "STPM",
+      "newEn": "Higher School Certificate"
+    },
+    {
+      "zh": "赛狗比赛",
+      "oldEn": "Euthanasia",
+      "newEn": "Dog Racing"
+    },
+    {
+      "zh": "军用水罐",
+      "oldEn": "Tumbler Used By Soldier",
+      "newEn": "Military Water Canteen"
+    },
+    {
+      "zh": "电子财务计算机",
+      "oldEn": "Electronic Financier",
+      "newEn": "Electronic Financial Calculator"
+    },
+    {
+      "zh": "大奶头",
+      "oldEn": "Great Tits",
+      "newEn": "Large Nipples"
+    },
+    {
+      "zh": "站灯",
+      "oldEn": "Stand Lamp",
+      "newEn": "Floor Lamp"
+    },
+    {
+      "zh": "男装鞋",
+      "oldEn": "Men Shoe",
+      "newEn": "Men's Shoes"
+    },
+    {
+      "zh": "榄球安全帽",
+      "oldEn": "Football Helmet",
+      "newEn": "Rugby Helmet"
+    },
+    {
+      "zh": "快车道",
+      "oldEn": "Freeway",
+      "newEn": "Fast Lane"
+    },
+    {
+      "zh": "箭猪",
+      "oldEn": "Hedgehog",
+      "newEn": "Porcupine"
+    },
+    {
+      "zh": "越野爬山",
+      "oldEn": "Hill Tracking",
+      "newEn": "Hill Trekking"
+    },
+    {
+      "zh": "皮肤药膏",
+      "oldEn": "Skin Fungus Cream",
+      "newEn": "Skin Ointment"
+    },
+    {
+      "zh": "驱走小人",
+      "oldEn": "Chasing Off Tiny People",
+      "newEn": "Chasing Off Petty People"
+    },
+    {
+      "zh": "狼叫",
+      "oldEn": "Fox Howling",
+      "newEn": "Wolf Howling"
+    },
+    {
+      "zh": "日本摔角",
+      "oldEn": "Sumo Wrestling",
+      "newEn": "Japanese Wrestling"
+    },
+    {
+      "zh": "打地板",
+      "oldEn": "Plastering Floor",
+      "newEn": "Laying Floor Tiles"
+    },
+    {
+      "zh": "擦皮鞋",
+      "oldEn": "Shinning Shoe",
+      "newEn": "Shining Shoe"
+    },
+    {
+      "zh": "猫苦",
+      "oldEn": "Cat Crying",
+      "newEn": "Cat Meowing"
+    },
+    {
+      "zh": "光碟唯读驱动器",
+      "oldEn": "CD-R Drive",
+      "newEn": "CD-ROM Drive"
+    },
+    {
+      "zh": "海龟",
+      "oldEn": "Turtle",
+      "newEn": "Sea Turtle"
+    },
+    {
+      "zh": "印度人装饰品",
+      "oldEn": "Kolam (Indian decoration made from rice grains)",
+      "newEn": "Indian Decoration"
+    },
+    {
+      "zh": "何仙姑诞",
+      "oldEn": "Birthday Of Diety \"Ho Sin Koe\"",
+      "newEn": "Birthday Of Deity Ho Sin Koe"
+    },
+    {
+      "zh": "先师诞",
+      "oldEn": "Birthday Of Diety God Of Learning",
+      "newEn": "Birthday Of Deity Of Learning"
+    },
+    {
+      "zh": "大伯公诞",
+      "oldEn": "Birthday Of Diety \"Dai Bak Kung\"",
+      "newEn": "Birthday Of Deity Dai Bak Kung"
+    },
+    {
+      "zh": "三太子诞",
+      "oldEn": "Birthday Of Diety \"3rd Prince\"",
+      "newEn": "Birthday Of Deity 3rd Prince"
+    },
+    {
+      "zh": "过度玩电脑游戏致死",
+      "oldEn": "Died From Too Much Computer Games",
+      "newEn": "Died From Excessive Gaming"
+    },
+    {
+      "zh": "忘了男／女友生日",
+      "oldEn": "Forgot Boyfriend / Girlfrend's Birthday",
+      "newEn": "Forgot Boyfriend / Girlfriend's Birthday"
+    },
+    {
+      "zh": "西方神话中的矮人",
+      "oldEn": "Elves",
+      "newEn": "Dwarves"
+    },
+    {
+      "zh": "速速骑电单车",
+      "oldEn": "Suzuki Motocycle",
+      "newEn": "Riding Motorcycle Fast"
+    },
+    {
+      "zh": "金元宝",
+      "oldEn": "Gold",
+      "newEn": "Gold Ingot"
+    },
+    {
+      "zh": "发射卫星",
+      "oldEn": "Launching Satelite",
+      "newEn": "Launching Satellite"
+    },
+    {
+      "zh": "养子",
+      "oldEn": "God Child",
+      "newEn": "Adopted Son"
+    },
+    {
+      "zh": "牛奶罐有虫",
+      "oldEn": "Maggots Inside Milk Can",
+      "newEn": "Maggots In Milk Can"
+    },
+    {
+      "zh": "贿赂海关",
+      "oldEn": "Bribe Immigration Officer",
+      "newEn": "Bribing Customs Officer"
+    },
+    {
+      "zh": "汉语拼音字典",
+      "oldEn": "English-Chinese Pinyin Dictionary",
+      "newEn": "Chinese Pinyin Dictionary"
+    },
+    {
+      "zh": "喂鸡",
+      "oldEn": "Rearing Chicken",
+      "newEn": "Feeding Chickens"
+    },
+    {
+      "zh": "星巴克咖啡屋",
+      "oldEn": "Starbucks Caf",
+      "newEn": "Starbucks Cafe"
+    },
+    {
+      "zh": "三藩市咖啡屋",
+      "oldEn": "San Francisco Caf",
+      "newEn": "San Francisco Cafe"
+    },
+    {
+      "zh": "皇帝卸旨",
+      "oldEn": "Command From Emperor",
+      "newEn": "Imperial Decree"
+    },
+    {
+      "zh": "火车跳轨",
+      "oldEn": "Trail Derailed",
+      "newEn": "Train Derailed"
+    },
+    {
+      "zh": "缰绳",
+      "oldEn": "Halter",
+      "newEn": "Reins"
+    },
+    {
+      "zh": "现代汽车",
+      "oldEn": "Hyundai Vehicle",
+      "newEn": "Hyundai Car"
+    },
+    {
+      "zh": "停泊气车被其他车挡住",
+      "oldEn": "Parked Car Blocked By Other Cars",
+      "newEn": "Car Blocked In"
+    },
+    {
+      "zh": "猫被火车撞到",
+      "oldEn": "Cat Banged By Train",
+      "newEn": "Cat Hit By Train"
+    },
+    {
+      "zh": "脚底按摩棍",
+      "oldEn": "Foot Massaging Roller",
+      "newEn": "Foot Massage Roller"
+    },
+    {
+      "zh": "印度回教徒咖喱饭食",
+      "oldEn": "\"Nasi Kandar\"",
+      "newEn": "Nasi Kandar"
+    },
+    {
+      "zh": "椰浆饭",
+      "oldEn": "\"Nasi Lemak\"",
+      "newEn": "Nasi Lemak"
+    },
+    {
+      "zh": "侄子／外甥",
+      "oldEn": "Nephew / Niece",
+      "newEn": "Nephew"
+    },
+    {
+      "zh": "针和纽扣",
+      "oldEn": "Thread And Button",
+      "newEn": "Needle And Button"
+    },
+    {
+      "zh": "冰箱",
+      "oldEn": "Freezer",
+      "newEn": "Refrigerator"
+    },
+    {
+      "zh": "坏了的计算机",
+      "oldEn": "Spoilt Electronic Calculator",
+      "newEn": "Broken Calculator"
+    },
+    {
+      "zh": "机场德士",
+      "oldEn": "Airport Limousine",
+      "newEn": "Airport Taxi"
+    },
+    {
+      "zh": "大批螃蟹爬上岸",
+      "oldEn": "Many Crabs Crawling From River",
+      "newEn": "Crabs Crawling Ashore"
+    },
+    {
+      "zh": "鸡蛋卷",
+      "oldEn": "Love Letters / Thin Wafer Biscuit",
+      "newEn": "Egg Rolls"
+    },
+    {
+      "zh": "作八宝冰",
+      "oldEn": "Making Ice Kacang Drink",
+      "newEn": "Making Ais Kacang"
+    },
+    {
+      "zh": "在档口炒面",
+      "oldEn": "Frying Mee At Stall",
+      "newEn": "Frying Noodles At Stall"
+    },
+    {
+      "zh": "信箱",
+      "oldEn": "Postbox",
+      "newEn": "Mailbox"
+    },
+    {
+      "zh": "宰猪",
+      "oldEn": "Slaughtering Pig",
+      "newEn": "Slaughtering A Pig"
+    },
+    {
+      "zh": "无线网络",
+      "oldEn": "Wireless Fidelity (Wi-Fi)",
+      "newEn": "Wi-Fi"
+    },
+    {
+      "zh": "缝针",
+      "oldEn": "Needle",
+      "newEn": "Stitching"
+    },
+    {
+      "zh": "裸睡",
+      "oldEn": "Sleeping In Nude",
+      "newEn": "Sleeping Naked"
+    },
+    {
+      "zh": "笔记本",
+      "oldEn": "Memo Pad",
+      "newEn": "Notebook"
+    },
+    {
+      "zh": "青蒜",
+      "oldEn": "Leek",
+      "newEn": "Green Onion"
+    },
+    {
+      "zh": "大伯公",
+      "oldEn": "Hokien Diety \"Tai Pak Kung\"",
+      "newEn": "Tua Pek Kong Deity"
+    },
+    {
+      "zh": "孙子",
+      "oldEn": "Sun Tzu",
+      "newEn": "Grandson"
+    },
+    {
+      "zh": "礼貌",
+      "oldEn": "Manner",
+      "newEn": "Politeness"
+    },
+    {
+      "zh": "小鹅",
+      "oldEn": "Baby Goose",
+      "newEn": "Gosling"
+    },
+    {
+      "zh": "手提电脑用完电磁",
+      "oldEn": "Notebook Computer Ran Out Of Battery",
+      "newEn": "Notebook Computer Battery Dead"
+    },
+    {
+      "zh": "陶婚纪念",
+      "oldEn": "China Or 9th Wedding Anniversary",
+      "newEn": "9th Wedding Anniversary"
+    },
+    {
+      "zh": "与超级偶象会面",
+      "oldEn": "Meeting Star Idol",
+      "newEn": "Meeting Super Idol"
+    },
+    {
+      "zh": "皮婚纪念",
+      "oldEn": "Leather Or 3rd Wedding Anniversary",
+      "newEn": "3rd Wedding Anniversary"
+    },
+    {
+      "zh": "蔬菜",
+      "oldEn": "Vegetable",
+      "newEn": "Vegetables"
+    },
+    {
+      "zh": "豆腐花",
+      "oldEn": "\"Taufu Fah\" Desert",
+      "newEn": "Soybean Pudding"
+    },
+    {
+      "zh": "电子游戏机",
+      "oldEn": "Playstation",
+      "newEn": "Video Game Console"
+    },
+    {
+      "zh": "印度小食档",
+      "oldEn": "\"Roti Canai\" Stall",
+      "newEn": "Roti Canai Stall"
+    },
+    {
+      "zh": "印度小食锅",
+      "oldEn": "\"Roti Canai\" Pan",
+      "newEn": "Roti Canai Pan"
+    },
+    {
+      "zh": "Saga游戏",
+      "oldEn": "Saga Game",
+      "newEn": "Saga Car"
+    },
+    {
+      "zh": "白菜心",
+      "oldEn": "White Sawi Vegetable",
+      "newEn": "Chinese Cabbage"
+    },
+    {
+      "zh": "女性避孕套",
+      "oldEn": "Femidom (Woman Version Of Condom)",
+      "newEn": "Female Condom"
+    },
+    {
+      "zh": "灵鹿国产车",
+      "oldEn": "Perodua Vehicle",
+      "newEn": "Perodua Kancil"
+    },
+    {
+      "zh": "Pierre Cardin名牌产品",
+      "oldEn": "Pierre Cardin Branded Goods",
+      "newEn": "Pierre Cardin Products"
+    },
+    {
+      "zh": "面粉",
+      "oldEn": "Flour",
+      "newEn": "Wheat Flour"
+    },
+    {
+      "zh": "街头咖啡座",
+      "oldEn": "Sidewalk Caf",
+      "newEn": "Sidewalk Cafe"
+    },
+    {
+      "zh": "环绕音响系统",
+      "oldEn": "Sound-Surround Speakers",
+      "newEn": "Surround Sound System"
+    }
+  ],
+  "allFixes": [
+    {
+      "zh": "圆规",
+      "oldEn": "Protractor",
+      "newEn": "Compass"
+    },
+    {
+      "zh": "洗锅粉",
+      "oldEn": "Washing Powder",
+      "newEn": "Dishwashing Detergent"
+    },
+    {
+      "zh": "摇摆舞",
+      "oldEn": "Rock & Roll Dance",
+      "newEn": "Swing Dance"
+    },
+    {
+      "zh": "铲金属器",
+      "oldEn": "Metal Ore Scoop",
+      "newEn": "Metal Scoop"
+    },
+    {
+      "zh": "灰水刷",
+      "oldEn": "Paint Brush For Wall",
+      "newEn": "Whitewash Brush"
+    },
+    {
+      "zh": "彩色笔",
+      "oldEn": "Colour Pencil",
+      "newEn": "Colour Marker"
+    },
+    {
+      "zh": "大油屎槽",
+      "oldEn": "Large Diesel Tank",
+      "newEn": "Large Oil Tank"
+    },
+    {
+      "zh": "桌式扳手",
+      "oldEn": "Table Wrench",
+      "newEn": "Bench Vise"
+    },
+    {
+      "zh": "裁衣用大头针",
+      "oldEn": "Clothes Pin",
+      "newEn": "Sewing Pin"
+    },
+    {
+      "zh": "雪橇",
+      "oldEn": "Ski Rod",
+      "newEn": "Sled"
+    },
+    {
+      "zh": "可口粉",
+      "oldEn": "Delicious Powder",
+      "newEn": "Cocoa Powder"
+    },
+    {
+      "zh": "洗脚车",
+      "oldEn": "Washing Bicycle",
+      "newEn": "Washing A Bicycle"
+    },
+    {
+      "zh": "木扇",
+      "oldEn": "Hand Fan Made Of Thin Strips of Wood",
+      "newEn": "Wooden Fan"
+    },
+    {
+      "zh": "兵乓球拍",
+      "oldEn": "Table Tennis Bat",
+      "newEn": "Table Tennis Paddle"
+    },
+    {
+      "zh": "单轮车",
+      "oldEn": "Single Wheel Cycle",
+      "newEn": "Unicycle"
+    },
+    {
+      "zh": "烧香用的灰盘",
+      "oldEn": "Ashtray For Burning Incense",
+      "newEn": "Incense Ash Tray"
+    },
+    {
+      "zh": "气车讯号灯",
+      "oldEn": "Signal Light",
+      "newEn": "Car Signal Light"
+    },
+    {
+      "zh": "以微波炉烤鸡",
+      "oldEn": "Roasting Chicken With Microwave Oven",
+      "newEn": "Roasting Chicken In Microwave"
+    },
+    {
+      "zh": "火水罐倒下",
+      "oldEn": "Kerosene Can Spilt Over",
+      "newEn": "Kerosene Can Spilled"
+    },
+    {
+      "zh": "高脚屋",
+      "oldEn": "Hut On Stilt",
+      "newEn": "Stilt House"
+    },
+    {
+      "zh": "狗牌",
+      "oldEn": "Dog Licence",
+      "newEn": "Dog Tag"
+    },
+    {
+      "zh": "扬扇",
+      "oldEn": "Ancient Leaf-Shape Chinese Fan",
+      "newEn": "Handheld Fan"
+    },
+    {
+      "zh": "凤钗",
+      "oldEn": "Pheonix Hair Pin",
+      "newEn": "Phoenix Hairpin"
+    },
+    {
+      "zh": "凤冠",
+      "oldEn": "Female Wedding Crown (Cap)",
+      "newEn": "Phoenix Crown"
+    },
+    {
+      "zh": "海笞花生",
+      "oldEn": "Seaweed Peanut",
+      "newEn": "Seaweed Peanuts"
+    },
+    {
+      "zh": "银两",
+      "oldEn": "Ancient Chinese Money In Silver",
+      "newEn": "Silver Ingot"
+    },
+    {
+      "zh": "编织针",
+      "oldEn": "Crochet Needle",
+      "newEn": "Knitting Needle"
+    },
+    {
+      "zh": "毛笔筒",
+      "oldEn": "Chinese Brush Cover",
+      "newEn": "Chinese Brush Holder"
+    },
+    {
+      "zh": "汽车水温表",
+      "oldEn": "Water Thermometer In Car",
+      "newEn": "Car Temperature Gauge"
+    },
+    {
+      "zh": "汽车油表",
+      "oldEn": "Fuel Indicator",
+      "newEn": "Fuel Gauge"
+    },
+    {
+      "zh": "煤油灯坏了",
+      "oldEn": "Gas Lighter Malfunctioned",
+      "newEn": "Kerosene Lamp Malfunctioned"
+    },
+    {
+      "zh": "量杯",
+      "oldEn": "Measuring Scoop",
+      "newEn": "Measuring Cup"
+    },
+    {
+      "zh": "小菜头",
+      "oldEn": "Small Chopper",
+      "newEn": "Small Cleaver"
+    },
+    {
+      "zh": "木薯干",
+      "oldEn": "Tapioca Stem",
+      "newEn": "Dried Tapioca"
+    },
+    {
+      "zh": "电单车烟筒",
+      "oldEn": "Motocycle Exhaust Pipe",
+      "newEn": "Motorcycle Exhaust Pipe"
+    },
+    {
+      "zh": "吹火筒",
+      "oldEn": "Blow Pipe For Starting Fire In Stove",
+      "newEn": "Fire Blowpipe"
+    },
+    {
+      "zh": "火水灯纱布",
+      "oldEn": "Kerosene Lamp Gauze",
+      "newEn": "Kerosene Lamp Mantle"
+    },
+    {
+      "zh": "花蛇",
+      "oldEn": "Green Snake",
+      "newEn": "Patterned Snake"
+    },
+    {
+      "zh": "印度人婚礼手触或脚触",
+      "oldEn": "Bangle For Indian Wedding",
+      "newEn": "Indian Wedding Bangle"
+    },
+    {
+      "zh": "银行存单",
+      "oldEn": "Bank-In Slips",
+      "newEn": "Bank Deposit Slip"
+    },
+    {
+      "zh": "电视平面新闻",
+      "oldEn": "Beriteks",
+      "newEn": "Television News"
+    },
+    {
+      "zh": "印度所产之喷水鱼",
+      "oldEn": "Aquarius",
+      "newEn": "Archerfish"
+    },
+    {
+      "zh": "暗杀手",
+      "oldEn": "Assasin",
+      "newEn": "Assassin"
+    },
+    {
+      "zh": "暗杀皇帝",
+      "oldEn": "Assasinate King",
+      "newEn": "Assassinate King"
+    },
+    {
+      "zh": "脚车踏板",
+      "oldEn": "Bicycle Paddle",
+      "newEn": "Bicycle Pedal"
+    },
+    {
+      "zh": "足球门柱",
+      "oldEn": "Footbal Goal Post",
+      "newEn": "Football Goal Post"
+    },
+    {
+      "zh": "风帆",
+      "oldEn": "Yatch",
+      "newEn": "Sailing Boat"
+    },
+    {
+      "zh": "火水炉",
+      "oldEn": "Kerosene Cylinder",
+      "newEn": "Kerosene Stove"
+    },
+    {
+      "zh": "百板记号笔",
+      "oldEn": "Whiteboard Marker Pen",
+      "newEn": "Whiteboard Marker"
+    },
+    {
+      "zh": "旅行用水□",
+      "oldEn": "Water Tumbler",
+      "newEn": "Travel Water Bottle"
+    },
+    {
+      "zh": "苦武器铁鞭",
+      "oldEn": "Whip (Chinese Ancient Weapon)",
+      "newEn": "Iron Whip"
+    },
+    {
+      "zh": "先人骸骨",
+      "oldEn": "Bones And Remains Of Early Man",
+      "newEn": "Ancestral Bones"
+    },
+    {
+      "zh": "铜锁握手",
+      "oldEn": "Bronze Key Knob",
+      "newEn": "Bronze Door Knob"
+    },
+    {
+      "zh": "绿豆水",
+      "oldEn": "Green Bean Porridge",
+      "newEn": "Mung Bean Soup"
+    },
+    {
+      "zh": "红豆水",
+      "oldEn": "Red Bean Porridge",
+      "newEn": "Red Bean Soup"
+    },
+    {
+      "zh": "澳洲□野生活的人",
+      "oldEn": "Bush Man",
+      "newEn": "Australian Aborigine"
+    },
+    {
+      "zh": "工厂巴士司机",
+      "oldEn": "Bus Kilang Driver",
+      "newEn": "Factory Bus Driver"
+    },
+    {
+      "zh": "从便利机买万字票",
+      "oldEn": "Buying 4D From Self-Venting Machine",
+      "newEn": "Buying 4D From Vending Machine"
+    },
+    {
+      "zh": "装修屋子",
+      "oldEn": "Renovated House",
+      "newEn": "Renovating House"
+    },
+    {
+      "zh": "羽毛球",
+      "oldEn": "Shuttlecock",
+      "newEn": "Badminton"
+    },
+    {
+      "zh": "‘珍加露’鱼露",
+      "oldEn": "Fish Paste Cincaru",
+      "newEn": "Cincaru Fish Sauce"
+    },
+    {
+      "zh": "八哥",
+      "oldEn": "Mina Bird",
+      "newEn": "Myna Bird"
+    },
+    {
+      "zh": "奶粉",
+      "oldEn": "Powder Milk",
+      "newEn": "Milk Powder"
+    },
+    {
+      "zh": "Coffeemate咖啡奶粉",
+      "oldEn": "Coffeemate",
+      "newEn": "Coffee Mate"
+    },
+    {
+      "zh": "少女吊颈自杀",
+      "oldEn": "Girl Commited Suicide By Hanging",
+      "newEn": "Girl Commits Suicide By Hanging"
+    },
+    {
+      "zh": "照顾病人",
+      "oldEn": "Treating Sick People",
+      "newEn": "Caring For Patient"
+    },
+    {
+      "zh": "水咙头坏了",
+      "oldEn": "Water Tap Mulfunctioned",
+      "newEn": "Water Tap Malfunctioned"
+    },
+    {
+      "zh": "倒钩线",
+      "oldEn": "Barb Wire",
+      "newEn": "Barbed Wire"
+    },
+    {
+      "zh": "连击游戏",
+      "oldEn": "Carom",
+      "newEn": "Carrom"
+    },
+    {
+      "zh": "卡特琳奇达钟斯",
+      "oldEn": "Catherine Zeta.Jone",
+      "newEn": "Catherine Zeta-Jones"
+    },
+    {
+      "zh": "转让书被中立机构保管",
+      "oldEn": "Charge In Escrow",
+      "newEn": "Escrow Agreement"
+    },
+    {
+      "zh": "轿子",
+      "oldEn": "Hand-Carried Sedan Chair Used In Ancient China",
+      "newEn": "Sedan Chair"
+    },
+    {
+      "zh": "蜂皇浆",
+      "oldEn": "Royal Jelly Honey",
+      "newEn": "Royal Jelly"
+    },
+    {
+      "zh": "画笔",
+      "oldEn": "Drawing Pen",
+      "newEn": "Paintbrush"
+    },
+    {
+      "zh": "运动鞋",
+      "oldEn": "Sport shoe",
+      "newEn": "Sports Shoes"
+    },
+    {
+      "zh": "金属表带",
+      "oldEn": "Metal Watch Stripe",
+      "newEn": "Metal Watch Strap"
+    },
+    {
+      "zh": "汽车夜明灯泡",
+      "oldEn": "Bulb Used In Car's Light",
+      "newEn": "Car Headlight Bulb"
+    },
+    {
+      "zh": "帝王宝杖",
+      "oldEn": "King's Maize",
+      "newEn": "King's Mace"
+    },
+    {
+      "zh": "真皮表带",
+      "oldEn": "Leather Stripe For Watch",
+      "newEn": "Leather Watch Strap"
+    },
+    {
+      "zh": "枕头",
+      "oldEn": "Head-Pillow",
+      "newEn": "Pillow"
+    },
+    {
+      "zh": "福士伟根汽车",
+      "oldEn": "Volkswagon Vehicle",
+      "newEn": "Volkswagen Vehicle"
+    },
+    {
+      "zh": "钓鱼大有收获",
+      "oldEn": "A Fruitfull Fishing Trip",
+      "newEn": "Fruitful Fishing Trip"
+    },
+    {
+      "zh": "鸡脚",
+      "oldEn": "Chicken Leg",
+      "newEn": "Chicken Feet"
+    },
+    {
+      "zh": "鸡丝面",
+      "oldEn": "Noodle With Chicken Shred",
+      "newEn": "Shredded Chicken Noodles"
+    },
+    {
+      "zh": "豆鼓鱼",
+      "oldEn": "Black Bean Fish",
+      "newEn": "Black Bean Sauce Fish"
+    },
+    {
+      "zh": "莲子",
+      "oldEn": "Lotus Fruit",
+      "newEn": "Lotus Seed"
+    },
+    {
+      "zh": "Brycream 发膏",
+      "oldEn": "Brylcream",
+      "newEn": "Brylcreem Hair Cream"
+    },
+    {
+      "zh": "红毛沙梨",
+      "oldEn": "Local Small Sour Mango",
+      "newEn": "Ambarella"
+    },
+    {
+      "zh": "乳猪吸母奶",
+      "oldEn": "Piglet Feeding Milk",
+      "newEn": "Piglet Suckling Milk"
+    },
+    {
+      "zh": "山茶花",
+      "oldEn": "Tea Rose (Flower)",
+      "newEn": "Camellia"
+    },
+    {
+      "zh": "雅石",
+      "oldEn": "Moon Stone",
+      "newEn": "Scholar's Rock"
+    },
+    {
+      "zh": "物理治疗师",
+      "oldEn": "Chiropractor",
+      "newEn": "Physiotherapist"
+    },
+    {
+      "zh": "萝卜蛋糕",
+      "oldEn": "Carrot Cake",
+      "newEn": "Radish Cake"
+    },
+    {
+      "zh": "杂菜沙律",
+      "oldEn": "Coleslaw",
+      "newEn": "Mixed Vegetable Salad"
+    },
+    {
+      "zh": "黄豆",
+      "oldEn": "Yellow Pea",
+      "newEn": "Soybean"
+    },
+    {
+      "zh": "冰箱",
+      "oldEn": "Cooler",
+      "newEn": "Refrigerator"
+    },
+    {
+      "zh": "化装袋",
+      "oldEn": "Cosmetic Beg",
+      "newEn": "Cosmetic Bag"
+    },
+    {
+      "zh": "板球",
+      "oldEn": "Cricket Ball",
+      "newEn": "Cricket"
+    },
+    {
+      "zh": "黑斑蚊",
+      "oldEn": "Culex Mosquito",
+      "newEn": "Aedes Mosquito"
+    },
+    {
+      "zh": "米粉",
+      "oldEn": "Rice Flour",
+      "newEn": "Rice Vermicelli"
+    },
+    {
+      "zh": "数码时钟",
+      "oldEn": "Access Card With Barcode",
+      "newEn": "Digital Clock"
+    },
+    {
+      "zh": "条码通路卡",
+      "oldEn": "Digital Meter",
+      "newEn": "Barcode Access Card"
+    },
+    {
+      "zh": "猎枪",
+      "oldEn": "Gun",
+      "newEn": "Hunting Rifle"
+    },
+    {
+      "zh": "鸡骨茶",
+      "oldEn": "\"Chick Kut Teh\" Meat Soup",
+      "newEn": "Bak Kut Teh"
+    },
+    {
+      "zh": "热水机",
+      "oldEn": "Air-Pot (Hot Water Dispenser)",
+      "newEn": "Electric Water Heater"
+    },
+    {
+      "zh": "香烟盒",
+      "oldEn": "Tobacco Box",
+      "newEn": "Cigarette Box"
+    },
+    {
+      "zh": "公积金",
+      "oldEn": "Employee Provided Fund (EPF)",
+      "newEn": "Employees Provident Fund"
+    },
+    {
+      "zh": "苏门答腊虎",
+      "oldEn": "Sumatran Tiger (panthera tigris)",
+      "newEn": "Sumatran Tiger"
+    },
+    {
+      "zh": "油桶",
+      "oldEn": "Oil Container",
+      "newEn": "Oil Drum"
+    },
+    {
+      "zh": "苹果手机",
+      "oldEn": "iPhone",
+      "newEn": "Apple Phone"
+    },
+    {
+      "zh": "发廊",
+      "oldEn": "Hair Saloon",
+      "newEn": "Hair Salon"
+    },
+    {
+      "zh": "性病药丸",
+      "oldEn": "Veneral Disease Pill",
+      "newEn": "Venereal Disease Pill"
+    },
+    {
+      "zh": "铁打酒",
+      "oldEn": "Medicated Wine For External Injury",
+      "newEn": "Medicated Wine For Injuries"
+    },
+    {
+      "zh": "蛔虫药油",
+      "oldEn": "Deworming Oil",
+      "newEn": "Deworming Medicine"
+    },
+    {
+      "zh": "白喉",
+      "oldEn": "Throat Infection",
+      "newEn": "Diphtheria"
+    },
+    {
+      "zh": "喝蚊油自杀",
+      "oldEn": "Committed Suicide By Taking Insecticide",
+      "newEn": "Committed Suicide By Drinking Insecticide"
+    },
+    {
+      "zh": "高级教育文凭",
+      "oldEn": "STPM",
+      "newEn": "Higher School Certificate"
+    },
+    {
+      "zh": "赛狗比赛",
+      "oldEn": "Euthanasia",
+      "newEn": "Dog Racing"
+    },
+    {
+      "zh": "军用水罐",
+      "oldEn": "Tumbler Used By Soldier",
+      "newEn": "Military Water Canteen"
+    },
+    {
+      "zh": "电子财务计算机",
+      "oldEn": "Electronic Financier",
+      "newEn": "Electronic Financial Calculator"
+    },
+    {
+      "zh": "大奶头",
+      "oldEn": "Great Tits",
+      "newEn": "Large Nipples"
+    },
+    {
+      "zh": "站灯",
+      "oldEn": "Stand Lamp",
+      "newEn": "Floor Lamp"
+    },
+    {
+      "zh": "男装鞋",
+      "oldEn": "Men Shoe",
+      "newEn": "Men's Shoes"
+    },
+    {
+      "zh": "榄球安全帽",
+      "oldEn": "Football Helmet",
+      "newEn": "Rugby Helmet"
+    },
+    {
+      "zh": "快车道",
+      "oldEn": "Freeway",
+      "newEn": "Fast Lane"
+    },
+    {
+      "zh": "箭猪",
+      "oldEn": "Hedgehog",
+      "newEn": "Porcupine"
+    },
+    {
+      "zh": "越野爬山",
+      "oldEn": "Hill Tracking",
+      "newEn": "Hill Trekking"
+    },
+    {
+      "zh": "皮肤药膏",
+      "oldEn": "Skin Fungus Cream",
+      "newEn": "Skin Ointment"
+    },
+    {
+      "zh": "驱走小人",
+      "oldEn": "Chasing Off Tiny People",
+      "newEn": "Chasing Off Petty People"
+    },
+    {
+      "zh": "狼叫",
+      "oldEn": "Fox Howling",
+      "newEn": "Wolf Howling"
+    },
+    {
+      "zh": "日本摔角",
+      "oldEn": "Sumo Wrestling",
+      "newEn": "Japanese Wrestling"
+    },
+    {
+      "zh": "打地板",
+      "oldEn": "Plastering Floor",
+      "newEn": "Laying Floor Tiles"
+    },
+    {
+      "zh": "擦皮鞋",
+      "oldEn": "Shinning Shoe",
+      "newEn": "Shining Shoe"
+    },
+    {
+      "zh": "猫苦",
+      "oldEn": "Cat Crying",
+      "newEn": "Cat Meowing"
+    },
+    {
+      "zh": "光碟唯读驱动器",
+      "oldEn": "CD-R Drive",
+      "newEn": "CD-ROM Drive"
+    },
+    {
+      "zh": "海龟",
+      "oldEn": "Turtle",
+      "newEn": "Sea Turtle"
+    },
+    {
+      "zh": "印度人装饰品",
+      "oldEn": "Kolam (Indian decoration made from rice grains)",
+      "newEn": "Indian Decoration"
+    },
+    {
+      "zh": "何仙姑诞",
+      "oldEn": "Birthday Of Diety \"Ho Sin Koe\"",
+      "newEn": "Birthday Of Deity Ho Sin Koe"
+    },
+    {
+      "zh": "先师诞",
+      "oldEn": "Birthday Of Diety God Of Learning",
+      "newEn": "Birthday Of Deity Of Learning"
+    },
+    {
+      "zh": "大伯公诞",
+      "oldEn": "Birthday Of Diety \"Dai Bak Kung\"",
+      "newEn": "Birthday Of Deity Dai Bak Kung"
+    },
+    {
+      "zh": "三太子诞",
+      "oldEn": "Birthday Of Diety \"3rd Prince\"",
+      "newEn": "Birthday Of Deity 3rd Prince"
+    },
+    {
+      "zh": "过度玩电脑游戏致死",
+      "oldEn": "Died From Too Much Computer Games",
+      "newEn": "Died From Excessive Gaming"
+    },
+    {
+      "zh": "忘了男／女友生日",
+      "oldEn": "Forgot Boyfriend / Girlfrend's Birthday",
+      "newEn": "Forgot Boyfriend / Girlfriend's Birthday"
+    },
+    {
+      "zh": "西方神话中的矮人",
+      "oldEn": "Elves",
+      "newEn": "Dwarves"
+    },
+    {
+      "zh": "速速骑电单车",
+      "oldEn": "Suzuki Motocycle",
+      "newEn": "Riding Motorcycle Fast"
+    },
+    {
+      "zh": "金元宝",
+      "oldEn": "Gold",
+      "newEn": "Gold Ingot"
+    },
+    {
+      "zh": "发射卫星",
+      "oldEn": "Launching Satelite",
+      "newEn": "Launching Satellite"
+    },
+    {
+      "zh": "养子",
+      "oldEn": "God Child",
+      "newEn": "Adopted Son"
+    },
+    {
+      "zh": "牛奶罐有虫",
+      "oldEn": "Maggots Inside Milk Can",
+      "newEn": "Maggots In Milk Can"
+    },
+    {
+      "zh": "贿赂海关",
+      "oldEn": "Bribe Immigration Officer",
+      "newEn": "Bribing Customs Officer"
+    },
+    {
+      "zh": "汉语拼音字典",
+      "oldEn": "English-Chinese Pinyin Dictionary",
+      "newEn": "Chinese Pinyin Dictionary"
+    },
+    {
+      "zh": "喂鸡",
+      "oldEn": "Rearing Chicken",
+      "newEn": "Feeding Chickens"
+    },
+    {
+      "zh": "星巴克咖啡屋",
+      "oldEn": "Starbucks Caf",
+      "newEn": "Starbucks Cafe"
+    },
+    {
+      "zh": "三藩市咖啡屋",
+      "oldEn": "San Francisco Caf",
+      "newEn": "San Francisco Cafe"
+    },
+    {
+      "zh": "皇帝卸旨",
+      "oldEn": "Command From Emperor",
+      "newEn": "Imperial Decree"
+    },
+    {
+      "zh": "火车跳轨",
+      "oldEn": "Trail Derailed",
+      "newEn": "Train Derailed"
+    },
+    {
+      "zh": "缰绳",
+      "oldEn": "Halter",
+      "newEn": "Reins"
+    },
+    {
+      "zh": "现代汽车",
+      "oldEn": "Hyundai Vehicle",
+      "newEn": "Hyundai Car"
+    },
+    {
+      "zh": "停泊气车被其他车挡住",
+      "oldEn": "Parked Car Blocked By Other Cars",
+      "newEn": "Car Blocked In"
+    },
+    {
+      "zh": "猫被火车撞到",
+      "oldEn": "Cat Banged By Train",
+      "newEn": "Cat Hit By Train"
+    },
+    {
+      "zh": "脚底按摩棍",
+      "oldEn": "Foot Massaging Roller",
+      "newEn": "Foot Massage Roller"
+    },
+    {
+      "zh": "印度回教徒咖喱饭食",
+      "oldEn": "\"Nasi Kandar\"",
+      "newEn": "Nasi Kandar"
+    },
+    {
+      "zh": "椰浆饭",
+      "oldEn": "\"Nasi Lemak\"",
+      "newEn": "Nasi Lemak"
+    },
+    {
+      "zh": "侄子／外甥",
+      "oldEn": "Nephew / Niece",
+      "newEn": "Nephew"
+    },
+    {
+      "zh": "针和纽扣",
+      "oldEn": "Thread And Button",
+      "newEn": "Needle And Button"
+    },
+    {
+      "zh": "冰箱",
+      "oldEn": "Freezer",
+      "newEn": "Refrigerator"
+    },
+    {
+      "zh": "坏了的计算机",
+      "oldEn": "Spoilt Electronic Calculator",
+      "newEn": "Broken Calculator"
+    },
+    {
+      "zh": "机场德士",
+      "oldEn": "Airport Limousine",
+      "newEn": "Airport Taxi"
+    },
+    {
+      "zh": "大批螃蟹爬上岸",
+      "oldEn": "Many Crabs Crawling From River",
+      "newEn": "Crabs Crawling Ashore"
+    },
+    {
+      "zh": "鸡蛋卷",
+      "oldEn": "Love Letters / Thin Wafer Biscuit",
+      "newEn": "Egg Rolls"
+    },
+    {
+      "zh": "作八宝冰",
+      "oldEn": "Making Ice Kacang Drink",
+      "newEn": "Making Ais Kacang"
+    },
+    {
+      "zh": "在档口炒面",
+      "oldEn": "Frying Mee At Stall",
+      "newEn": "Frying Noodles At Stall"
+    },
+    {
+      "zh": "信箱",
+      "oldEn": "Postbox",
+      "newEn": "Mailbox"
+    },
+    {
+      "zh": "宰猪",
+      "oldEn": "Slaughtering Pig",
+      "newEn": "Slaughtering A Pig"
+    },
+    {
+      "zh": "无线网络",
+      "oldEn": "Wireless Fidelity (Wi-Fi)",
+      "newEn": "Wi-Fi"
+    },
+    {
+      "zh": "缝针",
+      "oldEn": "Needle",
+      "newEn": "Stitching"
+    },
+    {
+      "zh": "裸睡",
+      "oldEn": "Sleeping In Nude",
+      "newEn": "Sleeping Naked"
+    },
+    {
+      "zh": "笔记本",
+      "oldEn": "Memo Pad",
+      "newEn": "Notebook"
+    },
+    {
+      "zh": "青蒜",
+      "oldEn": "Leek",
+      "newEn": "Green Onion"
+    },
+    {
+      "zh": "大伯公",
+      "oldEn": "Hokien Diety \"Tai Pak Kung\"",
+      "newEn": "Tua Pek Kong Deity"
+    },
+    {
+      "zh": "孙子",
+      "oldEn": "Sun Tzu",
+      "newEn": "Grandson"
+    },
+    {
+      "zh": "礼貌",
+      "oldEn": "Manner",
+      "newEn": "Politeness"
+    },
+    {
+      "zh": "小鹅",
+      "oldEn": "Baby Goose",
+      "newEn": "Gosling"
+    },
+    {
+      "zh": "手提电脑用完电磁",
+      "oldEn": "Notebook Computer Ran Out Of Battery",
+      "newEn": "Notebook Computer Battery Dead"
+    },
+    {
+      "zh": "陶婚纪念",
+      "oldEn": "China Or 9th Wedding Anniversary",
+      "newEn": "9th Wedding Anniversary"
+    },
+    {
+      "zh": "与超级偶象会面",
+      "oldEn": "Meeting Star Idol",
+      "newEn": "Meeting Super Idol"
+    },
+    {
+      "zh": "皮婚纪念",
+      "oldEn": "Leather Or 3rd Wedding Anniversary",
+      "newEn": "3rd Wedding Anniversary"
+    },
+    {
+      "zh": "蔬菜",
+      "oldEn": "Vegetable",
+      "newEn": "Vegetables"
+    },
+    {
+      "zh": "豆腐花",
+      "oldEn": "\"Taufu Fah\" Desert",
+      "newEn": "Soybean Pudding"
+    },
+    {
+      "zh": "电子游戏机",
+      "oldEn": "Playstation",
+      "newEn": "Video Game Console"
+    },
+    {
+      "zh": "印度小食档",
+      "oldEn": "\"Roti Canai\" Stall",
+      "newEn": "Roti Canai Stall"
+    },
+    {
+      "zh": "印度小食锅",
+      "oldEn": "\"Roti Canai\" Pan",
+      "newEn": "Roti Canai Pan"
+    },
+    {
+      "zh": "Saga游戏",
+      "oldEn": "Saga Game",
+      "newEn": "Saga Car"
+    },
+    {
+      "zh": "白菜心",
+      "oldEn": "White Sawi Vegetable",
+      "newEn": "Chinese Cabbage"
+    },
+    {
+      "zh": "女性避孕套",
+      "oldEn": "Femidom (Woman Version Of Condom)",
+      "newEn": "Female Condom"
+    },
+    {
+      "zh": "灵鹿国产车",
+      "oldEn": "Perodua Vehicle",
+      "newEn": "Perodua Kancil"
+    },
+    {
+      "zh": "Pierre Cardin名牌产品",
+      "oldEn": "Pierre Cardin Branded Goods",
+      "newEn": "Pierre Cardin Products"
+    },
+    {
+      "zh": "面粉",
+      "oldEn": "Flour",
+      "newEn": "Wheat Flour"
+    },
+    {
+      "zh": "街头咖啡座",
+      "oldEn": "Sidewalk Caf",
+      "newEn": "Sidewalk Cafe"
+    },
+    {
+      "zh": "环绕音响系统",
+      "oldEn": "Sound-Surround Speakers",
+      "newEn": "Surround Sound System"
+    },
+    {
+      "zh": "绘画室或沙龙",
+      "oldEn": "Salon - Drawing Room",
+      "newEn": "Drawing Room Or Salon"
+    },
+    {
+      "zh": "坐飞机",
+      "oldEn": "Travelling By Plane",
+      "newEn": "Traveling By Plane"
+    },
+    {
+      "zh": "健身中心与三温暖",
+      "oldEn": "Health Spa",
+      "newEn": "Gym And Sauna"
+    },
+    {
+      "zh": "T骨牛肉",
+      "oldEn": "T-Bone Meat",
+      "newEn": "T-Bone Steak"
+    },
+    {
+      "zh": "盲人写字器",
+      "oldEn": "Scotograph - Instrument That Enables Blinds To Write",
+      "newEn": "Scotograph"
+    },
+    {
+      "zh": "变性人",
+      "oldEn": "Tranvestite",
+      "newEn": "Transvestite"
+    },
+    {
+      "zh": "螺丝起子开瓶器",
+      "oldEn": "Wine Opener",
+      "newEn": "Screwdriver"
+    },
+    {
+      "zh": "平笔",
+      "oldEn": "Flat Pen",
+      "newEn": "Flat Brush"
+    },
+    {
+      "zh": "阴沟口",
+      "oldEn": "Sinkhole",
+      "newEn": "Drain Opening"
+    },
+    {
+      "zh": "日本新郎",
+      "oldEn": "Japanese Bridegroom",
+      "newEn": "Japanese Bride"
+    },
+    {
+      "zh": "州务大臣",
+      "oldEn": "State Governor",
+      "newEn": "Chief Minister"
+    },
+    {
+      "zh": "狼打架",
+      "oldEn": "Foxes Fighting",
+      "newEn": "Wolves Fighting"
+    },
+    {
+      "zh": "齐天大圣诞",
+      "oldEn": "Birthday Of Monkey God",
+      "newEn": "Monkey God's Birthday"
+    },
+    {
+      "zh": "白色宗教盖帽",
+      "oldEn": "White religion cap",
+      "newEn": "Kufi Cap"
+    },
+    {
+      "zh": "高尔夫铁球杆清洗液",
+      "oldEn": "Golf Metal Club Cleaner",
+      "newEn": "Golf Club Cleaner"
+    },
+    {
+      "zh": "铁人三项赛",
+      "oldEn": "Triathalon",
+      "newEn": "Triathlon"
+    },
+    {
+      "zh": "塑制水瓶",
+      "oldEn": "Tumbler",
+      "newEn": "Plastic Water Bottle"
+    },
+    {
+      "zh": "泰国嘟嘟车",
+      "oldEn": "Tut-Tut (Minibus In Thailand)",
+      "newEn": "Thai Tuk-Tuk"
+    },
+    {
+      "zh": "有扩音机的录影机",
+      "oldEn": "Video Casette Player With Amplifier",
+      "newEn": "Video Player With Amplifier"
+    },
+    {
+      "zh": "南安普顿足球队",
+      "oldEn": "Southhampton Football Team",
+      "newEn": "Southampton Football Team"
+    },
+    {
+      "zh": "海骡",
+      "oldEn": "Squirrel Run Over By Car",
+      "newEn": "Sea Mule"
+    },
+    {
+      "zh": "死",
+      "oldEn": "Sparta Prague Football Team",
+      "newEn": "Death"
+    },
+    {
+      "zh": "提吉拉碰酒",
+      "oldEn": "Tequila Bon",
+      "newEn": "Tequila"
+    },
+    {
+      "zh": "黑风洞",
+      "oldEn": "Batu Cave",
+      "newEn": "Batu Caves"
+    },
+    {
+      "zh": "高筋面粉",
+      "oldEn": "Atta Flour",
+      "newEn": "High Protein Flour"
+    },
+    {
+      "zh": "警笛",
+      "oldEn": "Police Whistle",
+      "newEn": "Siren"
+    },
+    {
+      "zh": "筷筒",
+      "oldEn": "Chopstick Containing Tube",
+      "newEn": "Chopstick Holder"
+    },
+    {
+      "zh": "无轨电车",
+      "oldEn": "Trolly Bus",
+      "newEn": "Trolleybus"
+    },
+    {
+      "zh": "飞船",
+      "oldEn": "Flying Boat",
+      "newEn": "Airship"
+    },
+    {
+      "zh": "陶制马克杯",
+      "oldEn": "Mug",
+      "newEn": "Ceramic Mug"
+    },
+    {
+      "zh": "变性人被扣留",
+      "oldEn": "Tranvestite Detained By Police",
+      "newEn": "Transvestite Detained"
+    },
+    {
+      "zh": "鲭鱼",
+      "oldEn": "Markerel Fish",
+      "newEn": "Mackerel Fish"
+    },
+    {
+      "zh": "狐猴",
+      "oldEn": "Aye Aye Lemur (Monkey)",
+      "newEn": "Aye-Aye"
+    },
+    {
+      "zh": "斗鸡眼",
+      "oldEn": "Deformed Eye",
+      "newEn": "Cross-Eyed"
+    },
+    {
+      "zh": "耗牛",
+      "oldEn": "Cow From Tibet",
+      "newEn": "Yak"
+    },
+    {
+      "zh": "公牛",
+      "oldEn": "Ox",
+      "newEn": "Bull"
+    },
+    {
+      "zh": "鲷鱼",
+      "oldEn": "Sole Fish",
+      "newEn": "Sea Bream"
+    },
+    {
+      "zh": "写水单员工",
+      "oldEn": "Water Meter Reader",
+      "newEn": "Water Bill Clerk"
+    },
+    {
+      "zh": "不能转的风扇",
+      "oldEn": "Mulfunctioned Fan That Can't Turn",
+      "newEn": "Malfunctioning Fan"
+    },
+    {
+      "zh": "读天文学",
+      "oldEn": "Studying Cosmology",
+      "newEn": "Studying Astronomy"
+    },
+    {
+      "zh": "学日文",
+      "oldEn": "Learning Japenese",
+      "newEn": "Learning Japanese"
+    },
+    {
+      "zh": "足球裁判被杀",
+      "oldEn": "Football Referee Shot",
+      "newEn": "Football Referee Killed"
+    },
+    {
+      "zh": "拜神龟",
+      "oldEn": "Tortoise Belonging To Temple",
+      "newEn": "Worshipping Temple Tortoise"
+    },
+    {
+      "zh": "黑人党",
+      "oldEn": "Negro Gang",
+      "newEn": "Black Gang"
+    },
+    {
+      "zh": "菲律宾人",
+      "oldEn": "Philipino",
+      "newEn": "Filipino"
+    },
+    {
+      "zh": "阿斯基摩人",
+      "oldEn": "Eskimo",
+      "newEn": "Inuit"
+    },
+    {
+      "zh": "黑人",
+      "oldEn": "Negro",
+      "newEn": "Black Person"
+    },
+    {
+      "zh": "马驳鱼",
+      "oldEn": "Mackeral",
+      "newEn": "Mackerel"
+    },
+    {
+      "zh": "鸽子",
+      "oldEn": "Dove",
+      "newEn": "Pigeon"
+    },
+    {
+      "zh": "夜鹰",
+      "oldEn": "Night Eagle",
+      "newEn": "Nightjar"
+    },
+    {
+      "zh": "神经弟弟",
+      "oldEn": "Insane Younger Brother",
+      "newEn": "Mentally Ill Younger Brother"
+    },
+    {
+      "zh": "妓母",
+      "oldEn": "Whoremonger",
+      "newEn": "Procuress"
+    },
+    {
+      "zh": "继母",
+      "oldEn": "Foster Mother",
+      "newEn": "Stepmother"
+    },
+    {
+      "zh": "堂兄",
+      "oldEn": "Father's Brother's Son Who Is Older",
+      "newEn": "Male Cousin"
+    },
+    {
+      "zh": "蝎子",
+      "oldEn": "Scorpio",
+      "newEn": "Scorpion"
+    },
+    {
+      "zh": "跳蚤",
+      "oldEn": "Hair Flea",
+      "newEn": "Flea"
+    },
+    {
+      "zh": "白鲳",
+      "oldEn": "White Promfret",
+      "newEn": "White Pomfret"
+    },
+    {
+      "zh": "黑鲳",
+      "oldEn": "Black Promfret",
+      "newEn": "Black Pomfret"
+    },
+    {
+      "zh": "踢到石头",
+      "oldEn": "Kicked Into Stone",
+      "newEn": "Stumbling Over Stone"
+    },
+    {
+      "zh": "水杯",
+      "oldEn": "Cups",
+      "newEn": "Cup"
+    },
+    {
+      "zh": "扁笔",
+      "oldEn": "Flat Pen",
+      "newEn": "Flat Pencil"
+    },
+    {
+      "zh": "灯胆",
+      "oldEn": "Light Bulbs",
+      "newEn": "Light Bulb"
+    },
+    {
+      "zh": "银角",
+      "oldEn": "Coin",
+      "newEn": "Silver Coin"
+    },
+    {
+      "zh": "影相机",
+      "oldEn": "Video Camera",
+      "newEn": "Camera"
+    },
+    {
+      "zh": "火水灯",
+      "oldEn": "Kerosene Lamps",
+      "newEn": "Kerosene Lamp"
+    },
+    {
+      "zh": "水花",
+      "oldEn": "Shower Head",
+      "newEn": "Water Spray"
+    },
+    {
+      "zh": "内圆量器",
+      "oldEn": "Compass",
+      "newEn": "Dividers"
+    },
+    {
+      "zh": "四方钉",
+      "oldEn": "Quartet Nail",
+      "newEn": "Square Nail"
+    },
+    {
+      "zh": "吊望屋仔",
+      "oldEn": "Little Hanging House",
+      "newEn": "Birdcage"
+    },
+    {
+      "zh": "报死纸",
+      "oldEn": "Death Certificate",
+      "newEn": "Obituary"
+    },
+    {
+      "zh": "天井",
+      "oldEn": "Sunroof",
+      "newEn": "Courtyard"
+    },
+    {
+      "zh": "鱼箕仔",
+      "oldEn": "Fish Winnow Basket",
+      "newEn": "Fish Basket"
+    },
+    {
+      "zh": "熟鱼箕",
+      "oldEn": "Cooked Fish Winnow Basket",
+      "newEn": "Cooked Fish Basket"
+    },
+    {
+      "zh": "树榕衭",
+      "oldEn": "Rubber Pants",
+      "newEn": "Rubber Tapping Pants"
+    },
+    {
+      "zh": "鱼钓",
+      "oldEn": "Fishing Rod",
+      "newEn": "Fishing Hook"
+    },
+    {
+      "zh": "吸水草",
+      "oldEn": "Straw",
+      "newEn": "Drinking Straw"
+    },
+    {
+      "zh": "台球拍",
+      "oldEn": "Table Tennis Racket",
+      "newEn": "Table Tennis Bat"
+    },
+    {
+      "zh": "唱片机",
+      "oldEn": "Cd Player",
+      "newEn": "Record Player"
+    },
+    {
+      "zh": "人造卫星",
+      "oldEn": "Satelite",
+      "newEn": "Satellite"
+    },
+    {
+      "zh": "吸水印",
+      "oldEn": "Absorbent Stamp",
+      "newEn": "Blotter"
+    },
+    {
+      "zh": "白油壶",
+      "oldEn": "White Oiler",
+      "newEn": "Oil Can"
+    },
+    {
+      "zh": "定那水",
+      "oldEn": "Thinner",
+      "newEn": "Paint Thinner"
+    },
+    {
+      "zh": "电箱水",
+      "oldEn": "Liquid Electrolyte",
+      "newEn": "Battery Acid"
+    },
+    {
+      "zh": "鸡毛扫",
+      "oldEn": "Feather Sweep",
+      "newEn": "Feather Duster"
+    },
+    {
+      "zh": "蚊油泵",
+      "oldEn": "Mosquito Repellent Spray",
+      "newEn": "Mosquito Spray Pump"
+    },
+    {
+      "zh": "强水",
+      "oldEn": "Sulfuric Acid",
+      "newEn": "Nitric Acid"
+    },
+    {
+      "zh": "吹火筒",
+      "oldEn": "Blowtube",
+      "newEn": "Blowpipe"
+    },
+    {
+      "zh": "鱼叉坏了",
+      "oldEn": "Broken Harpoon",
+      "newEn": "Harpoon"
+    },
+    {
+      "zh": "霸王的士",
+      "oldEn": "Overlord Taxi",
+      "newEn": "Illegal Taxi"
+    },
+    {
+      "zh": "西人锅铲",
+      "oldEn": "Westerners Spatula",
+      "newEn": "Spatula"
+    },
+    {
+      "zh": "大光灯纱",
+      "oldEn": "Lampshade",
+      "newEn": "Gas Mantle"
+    },
+    {
+      "zh": "冲牛奶",
+      "oldEn": "Milk Preparation",
+      "newEn": "Making Milk"
+    },
+    {
+      "zh": "十字开头",
+      "oldEn": "Spider Wrench",
+      "newEn": "Cross Wrench"
+    },
+    {
+      "zh": "清油路",
+      "oldEn": "Oil Road Cleaning",
+      "newEn": "Road Oil"
+    },
+    {
+      "zh": "飞陀",
+      "oldEn": "Flying Tourbillon",
+      "newEn": "Flying Top"
+    },
+    {
+      "zh": "龙头杖",
+      "oldEn": "Leading Crutches",
+      "newEn": "Dragon Head Staff"
+    },
+    {
+      "zh": "钩球棒",
+      "oldEn": "Hockey Bat",
+      "newEn": "Hockey Stick"
+    },
+    {
+      "zh": "汽车占",
+      "oldEn": "Car Sticker",
+      "newEn": "Car Decal"
+    },
+    {
+      "zh": "滑冰板",
+      "oldEn": "Ice Skateboard",
+      "newEn": "Roller Skates"
+    },
+    {
+      "zh": "占口皮",
+      "oldEn": "Mouth Skin",
+      "newEn": "Adhesive Tape"
+    },
+    {
+      "zh": "大油屎桶",
+      "oldEn": "Big Diesel Tank",
+      "newEn": "Big Oil Drum"
+    },
+    {
+      "zh": "电打旦机",
+      "oldEn": "Electrical Egg Beater",
+      "newEn": "Electric Egg Beater"
+    },
+    {
+      "zh": "电盘",
+      "oldEn": "Electric Box",
+      "newEn": "Electrical Panel"
+    },
+    {
+      "zh": "金盾",
+      "oldEn": "Gold Coin",
+      "newEn": "Golden Shield"
+    },
+    {
+      "zh": "仙扫",
+      "oldEn": "Hossu",
+      "newEn": "Fly Whisk"
+    },
+    {
+      "zh": "量汽车具",
+      "oldEn": "Car Weighing Tool",
+      "newEn": "Car Weighing Scale"
+    },
+    {
+      "zh": "牙剪",
+      "oldEn": "Scissors",
+      "newEn": "Thinning Scissors"
+    },
+    {
+      "zh": "电手打旦机",
+      "oldEn": "Electrical Hand Mixer",
+      "newEn": "Electric Hand Mixer"
+    },
+    {
+      "zh": "水斗",
+      "oldEn": "Bucket",
+      "newEn": "Water Dipper"
+    },
+    {
+      "zh": "电炉",
+      "oldEn": "Furnace",
+      "newEn": "Electric Stove"
+    },
+    {
+      "zh": "焊灯",
+      "oldEn": "Blow Lamps",
+      "newEn": "Blowtorch"
+    },
+    {
+      "zh": "劏人",
+      "oldEn": "Slaugthering Man",
+      "newEn": "Butchering A Man"
+    },
+    {
+      "zh": "被士人捉",
+      "oldEn": "Catch By Scholars",
+      "newEn": "Caught By Scholars"
+    },
+    {
+      "zh": "耳扫",
+      "oldEn": "Ear Bud",
+      "newEn": "Ear Pick"
+    },
+    {
+      "zh": "脚车坐包",
+      "oldEn": "Bicycle Seats",
+      "newEn": "Bicycle Saddle"
+    },
+    {
+      "zh": "火水炉",
+      "oldEn": "Kerosene Stoves",
+      "newEn": "Kerosene Stove"
+    },
+    {
+      "zh": "量酒具",
+      "oldEn": "Alcohol Weighing Tool",
+      "newEn": "Alcohol Measuring Tool"
+    },
+    {
+      "zh": "大木缒",
+      "oldEn": "Large Wooden Mallet",
+      "newEn": "Large Wooden Hammer"
+    },
+    {
+      "zh": "鸡公车",
+      "oldEn": "Wheel Barrow",
+      "newEn": "Wheelbarrow"
+    },
+    {
+      "zh": "理发剪",
+      "oldEn": "Barber Scissor",
+      "newEn": "Barber Scissors"
+    },
+    {
+      "zh": "生锅",
+      "oldEn": "Hot Pot",
+      "newEn": "Cooking Pot"
+    },
+    {
+      "zh": "鱼钓",
+      "oldEn": "Fishing Rods",
+      "newEn": "Fishing Hook"
+    },
+    {
+      "zh": "门较",
+      "oldEn": "Door Handle",
+      "newEn": "Door Hinge"
+    },
+    {
+      "zh": "气桶",
+      "oldEn": "Gas Tank",
+      "newEn": "Gas Cylinder"
+    },
+    {
+      "zh": "电子沙煲",
+      "oldEn": "Slow Cooker",
+      "newEn": "Electric Slow Cooker"
+    },
+    {
+      "zh": "头生疮",
+      "oldEn": "Acne On The Head",
+      "newEn": "Sore On The Head"
+    },
+    {
+      "zh": "大腿生疮",
+      "oldEn": "Acne On The Thigh",
+      "newEn": "Sore On The Thigh"
+    },
+    {
+      "zh": "棒大脚",
+      "oldEn": "Praise Excessively",
+      "newEn": "Flattery"
+    },
+    {
+      "zh": "比力皮",
+      "oldEn": "Skin Than The Force",
+      "newEn": "Forceful Skin"
+    },
+    {
+      "zh": "方字心铁",
+      "oldEn": "Rectangular Iron",
+      "newEn": "Square Iron"
+    },
+    {
+      "zh": "摇动按灯",
+      "oldEn": "Gooseneck Lamp",
+      "newEn": "Desk Lamp"
+    },
+    {
+      "zh": "面较",
+      "oldEn": "Noodle Shredder",
+      "newEn": "Noodle Maker"
+    },
+    {
+      "zh": "槽铁",
+      "oldEn": "Square Channel",
+      "newEn": "Channel Iron"
+    },
+    {
+      "zh": "西锅",
+      "oldEn": "Frying Pan",
+      "newEn": "Wok"
+    },
+    {
+      "zh": "梅花樁",
+      "oldEn": "Wooden Pillar",
+      "newEn": "Wooden Dummy"
+    },
+    {
+      "zh": "收银机",
+      "oldEn": "Cashier",
+      "newEn": "Cash Register"
+    },
+    {
+      "zh": "点墨水笔",
+      "oldEn": "Quill Pen",
+      "newEn": "Fountain Pen"
+    },
+    {
+      "zh": "公积金证书",
+      "oldEn": "Epf Cert",
+      "newEn": "EPF Statement"
+    },
+    {
+      "zh": "方美加",
+      "oldEn": "Force Canada",
+      "newEn": "Square Frame"
+    },
+    {
+      "zh": "车前原巴铁",
+      "oldEn": "Car's Front Bumper",
+      "newEn": "Car Front Bumper"
+    },
+    {
+      "zh": "汽车恩哥",
+      "oldEn": "Car's Anchor",
+      "newEn": "Car Anchor"
+    },
+    {
+      "zh": "长衫扣",
+      "oldEn": "Long-sleeved Shirt Button",
+      "newEn": "Cheongsam Button"
+    },
+    {
+      "zh": "山猪湖",
+      "oldEn": "Lake Boar",
+      "newEn": "Wild Boar"
+    },
+    {
+      "zh": "火酒",
+      "oldEn": "Firewater",
+      "newEn": "Alcohol"
+    },
+    {
+      "zh": "万能角铁",
+      "oldEn": "Straightedge",
+      "newEn": "Slotted Angle Iron"
+    },
+    {
+      "zh": "驾罗里车牌",
+      "oldEn": "Lorry Driver's License",
+      "newEn": "Lorry License"
+    },
+    {
+      "zh": "树桐尖",
+      "oldEn": "Tung Tree Tip",
+      "newEn": "Log Tip"
+    },
+    {
+      "zh": "山蜞",
+      "oldEn": "Leech",
+      "newEn": "Mountain Leech"
+    },
+    {
+      "zh": "米节",
+      "oldEn": "Rice Festival",
+      "newEn": "Rice Grain"
+    },
+    {
+      "zh": "鹅围",
+      "oldEn": "Goose Fence",
+      "newEn": "Goose Pen"
+    },
+    {
+      "zh": "纱帽",
+      "oldEn": "Shamao",
+      "newEn": "Official Hat"
+    },
+    {
+      "zh": "银两",
+      "oldEn": "Gold Ingot",
+      "newEn": "Silver Ingot"
+    },
+    {
+      "zh": "冲茶桶",
+      "oldEn": "Buckle To Make Tea",
+      "newEn": "Tea Urn"
+    },
+    {
+      "zh": "收音机声胆",
+      "oldEn": "Radio Amplifier",
+      "newEn": "Radio Vacuum Tube"
+    },
+    {
+      "zh": "饭飘",
+      "oldEn": "Rice Ladle",
+      "newEn": "Rice Paddle"
+    },
+    {
+      "zh": "沙計時表",
+      "oldEn": "Sand Timer",
+      "newEn": "Hourglass"
+    },
+    {
+      "zh": "汽车水表",
+      "oldEn": "Car Radiator Indicator",
+      "newEn": "Car Temperature Gauge"
+    },
+    {
+      "zh": "汽车入电厂",
+      "oldEn": "Automobil Power Plant",
+      "newEn": "Car Battery"
+    },
+    {
+      "zh": "汽车油表",
+      "oldEn": "Automobil Oil Meter",
+      "newEn": "Car Fuel Gauge"
+    },
+    {
+      "zh": "孖黄蛋",
+      "oldEn": "Double Egg Yorks",
+      "newEn": "Double Egg Yolks"
+    },
+    {
+      "zh": "山芭酒",
+      "oldEn": "Mountain Ballet Wine",
+      "newEn": "Moonshine"
+    },
+    {
+      "zh": "铁树开花",
+      "oldEn": "Hornbeam Flowering",
+      "newEn": "Cycad Flowering"
+    },
+    {
+      "zh": "镗牛",
+      "oldEn": "Slaughter A Cattle",
+      "newEn": "Slaughter A Cow"
+    },
+    {
+      "zh": "肉干",
+      "oldEn": "Jerk Beef",
+      "newEn": "Beef Jerky"
+    },
+    {
+      "zh": "考试吃鸡蛋",
+      "oldEn": "Fail In Exams",
+      "newEn": "Eating Eggs During Exams"
+    },
+    {
+      "zh": "原子弹",
+      "oldEn": "Bomb",
+      "newEn": "Atomic Bomb"
+    },
+    {
+      "zh": "伙头",
+      "oldEn": "Tau (chef)",
+      "newEn": "Chef"
+    },
+    {
+      "zh": "女法官",
+      "oldEn": "Female Judges",
+      "newEn": "Female Judge"
+    },
+    {
+      "zh": "女教师",
+      "oldEn": "Female Teachers",
+      "newEn": "Female Teacher"
+    },
+    {
+      "zh": "花王",
+      "oldEn": "Garderner",
+      "newEn": "Gardener"
+    },
+    {
+      "zh": "妓母",
+      "oldEn": "Female Pimp",
+      "newEn": "Madam (Brothel Keeper)"
+    },
+    {
+      "zh": "断脚人",
+      "oldEn": "People With Broken Leg",
+      "newEn": "Person With Broken Leg"
+    },
+    {
+      "zh": "电油妹",
+      "oldEn": "Petrol Sister",
+      "newEn": "Petrol Station Attendant"
+    },
+    {
+      "zh": "卖包容",
+      "oldEn": "Steamed Buns Seller - Rong",
+      "newEn": "Steamed Bun Seller"
+    },
+    {
+      "zh": "嬉皮士",
+      "oldEn": "Xipi Shi (hippies)",
+      "newEn": "Hippie"
+    },
+    {
+      "zh": "医生",
+      "oldEn": "Medical (doctor)",
+      "newEn": "Doctor"
+    },
+    {
+      "zh": "足球员",
+      "oldEn": "Football (football Player)",
+      "newEn": "Football Player"
+    },
+    {
+      "zh": "中医师",
+      "oldEn": "Chinese Medicine Pratitioner",
+      "newEn": "Chinese Medicine Practitioner"
+    },
+    {
+      "zh": "女沙盖",
+      "oldEn": "Female Sand Cover",
+      "newEn": "Female Sand-Covered Person"
+    },
+    {
+      "zh": "龟奴",
+      "oldEn": "Gui Nu",
+      "newEn": "Brothel Attendant"
+    },
+    {
+      "zh": "软骨仔",
+      "oldEn": "Cartilage Aberdeen Patient",
+      "newEn": "Contortionist"
+    },
+    {
+      "zh": "四奶",
+      "oldEn": "Forth Wife",
+      "newEn": "Fourth Wife"
+    },
+    {
+      "zh": "西农牛",
+      "oldEn": "Wesfarmers Cattle",
+      "newEn": "Ox"
+    },
+    {
+      "zh": "荏鸟",
+      "oldEn": "Ebara Birds",
+      "newEn": "Small Bird"
+    },
+    {
+      "zh": "红血球",
+      "oldEn": "Red Blodd Cells",
+      "newEn": "Red Blood Cells"
+    },
+    {
+      "zh": "怪鸭仔",
+      "oldEn": "Strange Dickling",
+      "newEn": "Strange Duckling"
+    },
+    {
+      "zh": "定神丸",
+      "oldEn": "Ding Shen Tea",
+      "newEn": "Sedative Pill"
+    },
+    {
+      "zh": "风斗",
+      "oldEn": "Windmill",
+      "newEn": "Wind Turbine"
+    },
+    {
+      "zh": "十字路",
+      "oldEn": "T-junction",
+      "newEn": "Crossroads"
+    },
+    {
+      "zh": "救世车",
+      "oldEn": "Salvation Car",
+      "newEn": "Ambulance"
+    },
+    {
+      "zh": "旋转马",
+      "oldEn": "Rotate Horse",
+      "newEn": "Carousel"
+    },
+    {
+      "zh": "巴麻油",
+      "oldEn": "Palmer's Oil",
+      "newEn": "Palm Oil"
+    },
+    {
+      "zh": "喉笔",
+      "oldEn": "Hose Bib",
+      "newEn": "Water Tap"
+    },
+    {
+      "zh": "吃格",
+      "oldEn": "Food Jar",
+      "newEn": "Food Container"
+    },
+    {
+      "zh": "马来妇笠",
+      "oldEn": "Bamboo Hat Wore By Malay Women",
+      "newEn": "Malay Conical Hat"
+    },
+    {
+      "zh": "水粉",
+      "oldEn": "Gouache",
+      "newEn": "Face Powder"
+    },
+    {
+      "zh": "牙沙钻",
+      "oldEn": "Spade Bit",
+      "newEn": "Spade"
+    },
+    {
+      "zh": "花纸巾",
+      "oldEn": "Flourish Tissue",
+      "newEn": "Patterned Tissue"
+    },
+    {
+      "zh": "牙沙锁匙",
+      "oldEn": "Key",
+      "newEn": "Spade Key"
+    },
+    {
+      "zh": "铁饼",
+      "oldEn": "Discus Throw",
+      "newEn": "Discus"
+    },
+    {
+      "zh": "白铁",
+      "oldEn": "Stainless Steel",
+      "newEn": "Galvanized Iron"
+    },
+    {
+      "zh": "寒曙表",
+      "oldEn": "Temperature Scale",
+      "newEn": "Thermometer"
+    },
+    {
+      "zh": "银鸡",
+      "oldEn": "Whistle",
+      "newEn": "Silver Whistle"
+    },
+    {
+      "zh": "绣球",
+      "oldEn": "Bouquet",
+      "newEn": "Hydrangea"
+    },
+    {
+      "zh": "开木塞具",
+      "oldEn": "Cork Opener",
+      "newEn": "Corkscrew"
+    },
+    {
+      "zh": "鸭毛钳",
+      "oldEn": "Feather Grip",
+      "newEn": "Tweezers"
+    },
+    {
+      "zh": "风向针",
+      "oldEn": "Wind Turbine",
+      "newEn": "Wind Vane"
+    },
+    {
+      "zh": "鞋舌",
+      "oldEn": "Shoe Pad",
+      "newEn": "Shoe Tongue"
+    },
+    {
+      "zh": "色西风",
+      "oldEn": "Sexophone",
+      "newEn": "Saxophone"
+    },
+    {
+      "zh": "风向器",
+      "oldEn": "Wind Turbine Equipment",
+      "newEn": "Wind Vane"
+    },
+    {
+      "zh": "枱球网",
+      "oldEn": "Table Tennis Net",
+      "newEn": "Billiard Table"
+    },
+    {
+      "zh": "基仔耳",
+      "oldEn": "Winnow Basket Handle",
+      "newEn": "Winnowing Basket"
+    },
+    {
+      "zh": "冰河",
+      "oldEn": "Glacial",
+      "newEn": "Glacier"
+    },
+    {
+      "zh": "飞船",
+      "oldEn": "Spaceship",
+      "newEn": "Airship"
+    },
+    {
+      "zh": "高峯讯灯",
+      "oldEn": "Signal Light On Mountain Peak",
+      "newEn": "Mountain Signal Light"
+    },
+    {
+      "zh": "书圆笔",
+      "oldEn": "Writing Pen",
+      "newEn": "Pen"
+    },
+    {
+      "zh": "气候球",
+      "oldEn": "Anemometer",
+      "newEn": "Weather Balloon"
+    },
+    {
+      "zh": "神弓",
+      "oldEn": "Lagendary Bow",
+      "newEn": "Legendary Bow"
+    },
+    {
+      "zh": "长茅",
+      "oldEn": "Lance",
+      "newEn": "Spear"
+    },
+    {
+      "zh": "神箭",
+      "oldEn": "Lagendary Sword",
+      "newEn": "Legendary Arrow"
+    },
+    {
+      "zh": "高山",
+      "oldEn": "Alpine",
+      "newEn": "High Mountain"
+    },
+    {
+      "zh": "西琴",
+      "oldEn": "Harp",
+      "newEn": "Zither"
+    },
+    {
+      "zh": "白兰树",
+      "oldEn": "Prynne Tree",
+      "newEn": "White Magnolia Tree"
+    },
+    {
+      "zh": "山胡姖",
+      "oldEn": "Mountain Orchids",
+      "newEn": "Mountain Orchid"
+    },
+    {
+      "zh": "樱花",
+      "oldEn": "Cheery Blossom",
+      "newEn": "Cherry Blossom"
+    },
+    {
+      "zh": "金钱花",
+      "oldEn": "?inula Flower",
+      "newEn": "Inula Flower"
+    },
+    {
+      "zh": "肉干",
+      "oldEn": "Dried Meet",
+      "newEn": "Dried Meat"
+    },
+    {
+      "zh": "傅长",
+      "oldEn": "Fu Zhang",
+      "newEn": "Chief"
+    },
+    {
+      "zh": "黄鲷",
+      "oldEn": "Golden Tail",
+      "newEn": "Sea Bream"
+    },
+    {
+      "zh": "黄鳝",
+      "oldEn": "Eel",
+      "newEn": "Ricefield Eel"
+    },
+    {
+      "zh": "措条鱼",
+      "oldEn": "Measures Fish",
+      "newEn": "Zacco Fish"
+    },
+    {
+      "zh": "鲷鱼",
+      "oldEn": "Sparidae",
+      "newEn": "Sea Bream"
+    },
+    {
+      "zh": "苦肠鱼",
+      "oldEn": "Bitter Intestinal Fish",
+      "newEn": "Bitterling"
+    },
+    {
+      "zh": "岛锔",
+      "oldEn": "Fish Curium",
+      "newEn": "Fish Hook"
+    },
+    {
+      "zh": "鲗鱼",
+      "oldEn": "Goldfish",
+      "newEn": "Crucian Carp"
+    },
+    {
+      "zh": "蓬菜惠赠",
+      "oldEn": "Punta Kindly Dish",
+      "newEn": "Penglai Gift"
+    },
+    {
+      "zh": "赤目鱼规",
+      "oldEn": "Akame Fish",
+      "newEn": "Japanese Lates"
+    },
+    {
+      "zh": "赤鱼",
+      "oldEn": "Giant Sea Catfish",
+      "newEn": "Red Fish"
+    },
+    {
+      "zh": "白条鱼",
+      "oldEn": "Wild Carp",
+      "newEn": "Pale Chub"
+    },
+    {
+      "zh": "鬓角金夾",
+      "oldEn": "Xujiaojinjia",
+      "newEn": "Gold Hairpin"
+    },
+    {
+      "zh": "山蝦",
+      "oldEn": "Tropical Rock Lobster",
+      "newEn": "Mountain Shrimp"
+    },
+    {
+      "zh": "木虱",
+      "oldEn": "Psyllid",
+      "newEn": "Woodlouse"
+    },
+    {
+      "zh": "羊蛾",
+      "oldEn": "Yang Moth",
+      "newEn": "Lymantriidae"
+    },
+    {
+      "zh": "水马",
+      "oldEn": "Water Bug",
+      "newEn": "Water Strider"
+    },
+    {
+      "zh": "松婆虫",
+      "oldEn": "Loose Woman Grasshopper",
+      "newEn": "Bagworm"
+    },
+    {
+      "zh": "飞蛇",
+      "oldEn": "Spotted Flying Dragon",
+      "newEn": "Flying Snake"
+    },
+    {
+      "zh": "金玲子",
+      "oldEn": "Jinling Zi",
+      "newEn": "Golden Bell Insect"
+    },
+    {
+      "zh": "骆驼虫",
+      "oldEn": "Tiger Beetle's Larva",
+      "newEn": "Camel Cricket"
+    },
+    {
+      "zh": "鸱鸥虫",
+      "oldEn": "Insect Owl Gull",
+      "newEn": "Owl Moth"
+    },
+    {
+      "zh": "小红娘",
+      "oldEn": "Ladybird",
+      "newEn": "Ladybug"
+    },
+    {
+      "zh": "造桥虫",
+      "oldEn": "Bridging Insects",
+      "newEn": "Inchworm"
+    },
+    {
+      "zh": "豆皮",
+      "oldEn": "Acne Scars",
+      "newEn": "Bean Curd Skin"
+    },
+    {
+      "zh": "发薪",
+      "oldEn": "Payoff",
+      "newEn": "Salary Payment"
+    },
+    {
+      "zh": "牙沙",
+      "oldEn": "Sand Compression",
+      "newEn": "Sandfly"
+    },
+    {
+      "zh": "较电",
+      "oldEn": "Adjust The Electric Cable",
+      "newEn": "Adjusting Electrical Wiring"
+    },
+    {
+      "zh": "胶水喉",
+      "oldEn": "Adjust The Taps",
+      "newEn": "Repairing Water Pipes"
+    },
+    {
+      "zh": "打蛇",
+      "oldEn": "Hit The Snack",
+      "newEn": "Hit The Snake"
+    },
+    {
+      "zh": "捐白金",
+      "oldEn": "Contribution",
+      "newEn": "Funeral Contribution"
+    },
+    {
+      "zh": "生白蚀",
+      "oldEn": "Grow White Etching",
+      "newEn": "Leukorrhea"
+    },
+    {
+      "zh": "砍树",
+      "oldEn": "Tree Fellimg",
+      "newEn": "Tree Felling"
+    },
+    {
+      "zh": "满月",
+      "oldEn": "Full Moon",
+      "newEn": "Baby's Full Month"
+    },
+    {
+      "zh": "扫灰水",
+      "oldEn": "Limewashing",
+      "newEn": "Whitewashing"
+    },
+    {
+      "zh": "跳弄迎",
+      "oldEn": "Ronggeng",
+      "newEn": "Ronggeng Dance"
+    },
+    {
+      "zh": "驳树胶枝",
+      "oldEn": "Connecting Rubber Branches",
+      "newEn": "Rubber Tree Grafting"
+    },
+    {
+      "zh": "洗锡米",
+      "oldEn": "Washing Tin",
+      "newEn": "Panning For Tin"
+    },
+    {
+      "zh": "泻油",
+      "oldEn": "Epsom Oil",
+      "newEn": "Epsom Salts"
+    },
+    {
+      "zh": "剑药水",
+      "oldEn": "Dettol",
+      "newEn": "Antiseptic Solution"
+    },
+    {
+      "zh": "甘积糖",
+      "oldEn": "Rickets Plot Sugar",
+      "newEn": "Rickets Sugar"
+    },
+    {
+      "zh": "爱令药水",
+      "oldEn": "Love Makes Water Music (love Makes Solution)",
+      "newEn": "Ailing Medicine"
+    },
+    {
+      "zh": "甘积油",
+      "oldEn": "Rickets Plot Oil",
+      "newEn": "Rickets Oil"
+    },
+    {
+      "zh": "哦罗买仙",
+      "oldEn": "Eluomaixian",
+      "newEn": "Olobuyixian"
+    },
+    {
+      "zh": "骨节油",
+      "oldEn": "Beckdisease Oil",
+      "newEn": "Joint Pain Oil"
+    },
+    {
+      "zh": "虎鞭",
+      "oldEn": "Tiger Penises",
+      "newEn": "Tiger Penis"
+    },
+    {
+      "zh": "濟衆水",
+      "oldEn": "Economic Waters",
+      "newEn": "Jie Zhong Water"
+    },
+    {
+      "zh": "六味地王丸",
+      "oldEn": "Liu Wei Di Wang Pill",
+      "newEn": "Liu Wei Di Huang Wan"
+    },
+    {
+      "zh": "崩坭头",
+      "oldEn": "Cement Collapses",
+      "newEn": "Landslide"
+    },
+    {
+      "zh": "邪风打歪口",
+      "oldEn": "Evil Wind Deflects The Mouth",
+      "newEn": "Bell's Palsy"
+    },
+    {
+      "zh": "雪条",
+      "oldEn": "Ice-cream",
+      "newEn": "Popsicle"
+    },
+    {
+      "zh": "菱角",
+      "oldEn": "Water Chestnut",
+      "newEn": "Caltrop"
+    },
+    {
+      "zh": "占布",
+      "oldEn": "Guava",
+      "newEn": "Rose Apple"
+    },
+    {
+      "zh": "豆容饼",
+      "oldEn": "Red Bean Cake",
+      "newEn": "Bean Paste Cake"
+    },
+    {
+      "zh": "油甘仔",
+      "oldEn": "Nepalese Gooseberry",
+      "newEn": "Indian Gooseberry"
+    },
+    {
+      "zh": "椰糖块",
+      "oldEn": "Coconut Candy",
+      "newEn": "Palm Sugar"
+    },
+    {
+      "zh": "香饼",
+      "oldEn": "Hotcakes",
+      "newEn": "Heong Peng"
+    },
+    {
+      "zh": "峇马煎",
+      "oldEn": "Belacan",
+      "newEn": "Shrimp Paste"
+    },
+    {
+      "zh": "烧包",
+      "oldEn": "Pork Bun",
+      "newEn": "Siew Bao"
+    },
+    {
+      "zh": "油炸鬼",
+      "oldEn": "You Zhagui",
+      "newEn": "Fried Dough Stick"
+    },
+    {
+      "zh": "鬼豆",
+      "oldEn": "String Beans",
+      "newEn": "Winged Beans"
+    },
+    {
+      "zh": "薄饼",
+      "oldEn": "Pizza",
+      "newEn": "Popiah"
+    },
+    {
+      "zh": "香花菜",
+      "oldEn": "Mint",
+      "newEn": "Fragrant Vegetables"
+    },
+    {
+      "zh": "豆鼓鱼",
+      "oldEn": "Dougu Fish",
+      "newEn": "Fermented Black Bean Fish"
+    },
+    {
+      "zh": "大头菜",
+      "oldEn": "Rutabaga",
+      "newEn": "Mustard Greens"
+    },
+    {
+      "zh": "包菜花",
+      "oldEn": "Broccoli",
+      "newEn": "Cauliflower"
+    },
+    {
+      "zh": "九菜花",
+      "oldEn": "Chives Flower",
+      "newEn": "Garlic Chive Flower"
+    },
+    {
+      "zh": "玖菜",
+      "oldEn": "Chives",
+      "newEn": "Garlic Chives"
+    },
+    {
+      "zh": "刀豆",
+      "oldEn": "Canavanine",
+      "newEn": "Sword Beans"
+    },
+    {
+      "zh": "生花生",
+      "oldEn": "Grow Peanuts",
+      "newEn": "Raw Peanuts"
+    },
+    {
+      "zh": "泻糖",
+      "oldEn": "Epsom Sugar",
+      "newEn": "Epsom Salt"
+    },
+    {
+      "zh": "面包油",
+      "oldEn": "Bread Oil",
+      "newEn": "Shortening"
+    },
+    {
+      "zh": "大菜糕",
+      "oldEn": "Cake Dishes",
+      "newEn": "Agar Jelly"
+    },
+    {
+      "zh": "豆精水",
+      "oldEn": "Soya Bean",
+      "newEn": "Soybean Milk"
+    },
+    {
+      "zh": "马蹄粉",
+      "oldEn": "Chestnut Flour",
+      "newEn": "Water Chestnut Flour"
+    },
+    {
+      "zh": "卖羊",
+      "oldEn": "Sell ??sheep",
+      "newEn": "Sell Sheep"
+    },
+    {
+      "zh": "打旗号",
+      "oldEn": "Under The Banner",
+      "newEn": "Signaling"
+    },
+    {
+      "zh": "电箱入电",
+      "oldEn": "Transfer Electricity From The Electric Box",
+      "newEn": "Charging Battery"
+    },
+    {
+      "zh": "胸前碎石",
+      "oldEn": "Chest Gravel",
+      "newEn": "Breaking Stones On Chest"
+    },
+    {
+      "zh": "添油",
+      "oldEn": "Add Oil",
+      "newEn": "Refueling"
+    },
+    {
+      "zh": "失了锡米",
+      "oldEn": "Lost Simi",
+      "newEn": "Lost Tin Ore"
+    },
+    {
+      "zh": "还神",
+      "oldEn": "Pay Back To The Devinity",
+      "newEn": "Thanksgiving Ritual"
+    },
+    {
+      "zh": "晒锡米",
+      "oldEn": "Drying The Tin",
+      "newEn": "Drying Tin Ore"
+    },
+    {
+      "zh": "卖小鸡",
+      "oldEn": "Sell ??chicks",
+      "newEn": "Sell Chicks"
+    },
+    {
+      "zh": "卖小羊",
+      "oldEn": "Sell ??sheep",
+      "newEn": "Sell Lambs"
+    },
+    {
+      "zh": "服生疏打",
+      "oldEn": "Drink Green Soda",
+      "newEn": "Drink Baking Soda"
+    },
+    {
+      "zh": "按竿跳",
+      "oldEn": "High Jump",
+      "newEn": "Pole Vault"
+    },
+    {
+      "zh": "劏四脚蛇",
+      "oldEn": "Sub-divided Lizard",
+      "newEn": "Slaughtering Monitor Lizard"
+    },
+    {
+      "zh": "劏狗",
+      "oldEn": "Sub-divided Dogs",
+      "newEn": "Slaughtering Dogs"
+    },
+    {
+      "zh": "插木茨",
+      "oldEn": "Insert Thatched Hut",
+      "newEn": "Planting Cassava"
+    },
+    {
+      "zh": "拔木茨",
+      "oldEn": "Pull The Thatched Hut",
+      "newEn": "Harvesting Cassava"
+    },
+    {
+      "zh": "晒枕肉",
+      "oldEn": "Dry The Mattress",
+      "newEn": "Drying Mattress"
+    },
+    {
+      "zh": "放鱼種",
+      "oldEn": "Put Fish Feed",
+      "newEn": "Stocking Fish Fry"
+    },
+    {
+      "zh": "钉书钉",
+      "oldEn": "Stapler Bullet",
+      "newEn": "Staple"
+    },
+    {
+      "zh": "鞋眼钉",
+      "oldEn": "Shoes Crampon",
+      "newEn": "Eyelet"
+    },
+    {
+      "zh": "臭电灯",
+      "oldEn": "Ionizer",
+      "newEn": "Ozone Generator"
+    },
+    {
+      "zh": "臭电",
+      "oldEn": "Raw Granite",
+      "newEn": "Ozone"
+    },
+    {
+      "zh": "牙轮",
+      "oldEn": "Wheel Ear",
+      "newEn": "Gear"
+    },
+    {
+      "zh": "较面器",
+      "oldEn": "Noodle Shredder",
+      "newEn": "Noodle Cutter"
+    },
+    {
+      "zh": "排水铁管",
+      "oldEn": "Drainage",
+      "newEn": "Drainage Pipe"
+    },
+    {
+      "zh": "长衫扣",
+      "oldEn": "Sleeve Links",
+      "newEn": "Chinese Button"
+    },
+    {
+      "zh": "手射灯",
+      "oldEn": "Projection Light",
+      "newEn": "Flashlight"
+    },
+    {
+      "zh": "树桐尖",
+      "oldEn": "Sharp Iron Lever",
+      "newEn": "Crowbar"
+    },
+    {
+      "zh": "锹",
+      "oldEn": "Boat Paddle",
+      "newEn": "Shovel"
+    },
+    {
+      "zh": "茶桶",
+      "oldEn": "Tea Pot",
+      "newEn": "Tea Canister"
+    },
+    {
+      "zh": "冲茶桶",
+      "oldEn": "Tea Tank",
+      "newEn": "Tea Urn"
+    },
+    {
+      "zh": "留声机",
+      "oldEn": "Message Recorder",
+      "newEn": "Gramophone"
+    },
+    {
+      "zh": "汽车水表",
+      "oldEn": "Car Auto Meter",
+      "newEn": "Car Water Temperature Gauge"
+    },
+    {
+      "zh": "汽车入电表",
+      "oldEn": "Car Meter",
+      "newEn": "Car Ammeter"
+    },
+    {
+      "zh": "蕉桐排",
+      "oldEn": "Banana Tree Row",
+      "newEn": "Banana Trunk"
+    },
+    {
+      "zh": "坭油塘",
+      "oldEn": "Mud Oil Pond",
+      "newEn": "Muddy Pond"
+    },
+    {
+      "zh": "树榕柴 / 树胶木",
+      "oldEn": "Rubber Wood",
+      "newEn": "Rubber Tree Wood"
+    },
+    {
+      "zh": "脚轮线",
+      "oldEn": "Bicycle Wheel String",
+      "newEn": "Bicycle Spoke"
+    },
+    {
+      "zh": "树榕丝",
+      "oldEn": "Ficus Tree",
+      "newEn": "Banyan Tree Root"
+    },
+    {
+      "zh": "电风扇",
+      "oldEn": "Table Fan",
+      "newEn": "Electric Fan"
+    },
+    {
+      "zh": "钢笔",
+      "oldEn": "Signing Pen",
+      "newEn": "Fountain Pen"
+    },
+    {
+      "zh": "眼镜",
+      "oldEn": "Spectacle",
+      "newEn": "Spectacles"
+    },
+    {
+      "zh": "锅",
+      "oldEn": "Frying Pan",
+      "newEn": "Pot"
+    },
+    {
+      "zh": "灯炮",
+      "oldEn": "Lightbulb",
+      "newEn": "Light Bulb"
+    },
+    {
+      "zh": "衣服",
+      "oldEn": "Working Shirt",
+      "newEn": "Clothing"
+    },
+    {
+      "zh": "内圆量器",
+      "oldEn": "Sharp Callipers",
+      "newEn": "Inside Calipers"
+    },
+    {
+      "zh": "天花板",
+      "oldEn": "Plaster Ceiling",
+      "newEn": "Ceiling"
+    },
+    {
+      "zh": "马棚",
+      "oldEn": "House Stable",
+      "newEn": "Stable"
+    },
+    {
+      "zh": "车站",
+      "oldEn": "Bus Station",
+      "newEn": "Station"
+    },
+    {
+      "zh": "天井",
+      "oldEn": "House Airwell",
+      "newEn": "Airwell"
+    },
+    {
+      "zh": "电话",
+      "oldEn": "House Telephone",
+      "newEn": "Telephone"
+    },
+    {
+      "zh": "公事包",
+      "oldEn": "Suitecase",
+      "newEn": "Briefcase"
+    },
+    {
+      "zh": "打字机布带",
+      "oldEn": "Printer Cartridge",
+      "newEn": "Typewriter Ribbon"
+    },
+    {
+      "zh": "切菜刀",
+      "oldEn": "Medicine Knife",
+      "newEn": "Kitchen Knife"
+    },
+    {
+      "zh": "天那水",
+      "oldEn": "Paint Removal",
+      "newEn": "Paint Thinner"
+    },
+    {
+      "zh": "关刀",
+      "oldEn": "Ancient Warrior Sword",
+      "newEn": "Guan Dao"
+    },
+    {
+      "zh": "温度表",
+      "oldEn": "Thermostate",
+      "newEn": "Thermometer"
+    },
+    {
+      "zh": "木茨茎",
+      "oldEn": "Wood Stick",
+      "newEn": "Cassava Stem"
+    },
+    {
+      "zh": "手套",
+      "oldEn": "Rubber Glove",
+      "newEn": "Gloves"
+    },
+    {
+      "zh": "纸盒",
+      "oldEn": "Tissue Box",
+      "newEn": "Paper Box"
+    },
+    {
+      "zh": "大头针",
+      "oldEn": "Thumbtack",
+      "newEn": "Pin"
+    },
+    {
+      "zh": "衣挂",
+      "oldEn": "Cloth Hanger",
+      "newEn": "Clothes Hanger"
+    },
+    {
+      "zh": "镪水",
+      "oldEn": "Sulfuric Acid",
+      "newEn": "Corrosive Acid"
+    },
+    {
+      "zh": "狗吃屎",
+      "oldEn": "Dog Eating Shit",
+      "newEn": "Dog Eating Excrement"
+    },
+    {
+      "zh": "心型牌",
+      "oldEn": "Heart-shape Necklace",
+      "newEn": "Heart-shaped Pendant"
+    },
+    {
+      "zh": "金银纸",
+      "oldEn": "Hell Money",
+      "newEn": "Joss Paper"
+    },
+    {
+      "zh": "小便处",
+      "oldEn": "Washroom",
+      "newEn": "Urinal"
+    },
+    {
+      "zh": "原子笔心",
+      "oldEn": "Pen Lead",
+      "newEn": "Ballpoint Pen Refill"
+    },
+    {
+      "zh": "锅铲",
+      "oldEn": "Cooking Shovel",
+      "newEn": "Spatula"
+    },
+    {
+      "zh": "大光灯纱",
+      "oldEn": "Light Gauze Fabric",
+      "newEn": "Gas Mantle"
+    },
+    {
+      "zh": "冲牛奶",
+      "oldEn": "Milk Drink",
+      "newEn": "Mixing Milk"
+    },
+    {
+      "zh": "观音诞",
+      "oldEn": "Birthday Of Guan Ying",
+      "newEn": "Birthday Of Guan Yin"
+    },
+    {
+      "zh": "父亲节",
+      "oldEn": "Father Day",
+      "newEn": "Father's Day"
+    },
+    {
+      "zh": "妇女节",
+      "oldEn": "Lady Day",
+      "newEn": "Women's Day"
+    },
+    {
+      "zh": "生日吹蛋糕",
+      "oldEn": "Birthday Blow Out Cake",
+      "newEn": "Birthday Cake"
+    },
+    {
+      "zh": "情人节",
+      "oldEn": "Valentine",
+      "newEn": "Valentine's Day"
+    },
+    {
+      "zh": "火山爆发",
+      "oldEn": "Valcano Blow",
+      "newEn": "Volcanic Eruption"
+    },
+    {
+      "zh": "打排球",
+      "oldEn": "Play Volley Ball",
+      "newEn": "Playing Volleyball"
+    },
+    {
+      "zh": "打保龄球",
+      "oldEn": "Play Bowling",
+      "newEn": "Playing Bowling"
+    },
+    {
+      "zh": "鱼柳",
+      "oldEn": "Fish Nugget",
+      "newEn": "Fish Fillet"
+    },
+    {
+      "zh": "网上谈天",
+      "oldEn": "Internet Chatting",
+      "newEn": "Online Chat"
+    },
+    {
+      "zh": "中靖巾",
+      "oldEn": "Zhongjin Towel",
+      "newEn": "Towel"
+    },
+    {
+      "zh": "粽叶",
+      "oldEn": "Bamboo Leaves",
+      "newEn": "Zongzi Leaves"
+    },
+    {
+      "zh": "边炉",
+      "oldEn": "Steamboat",
+      "newEn": "Hot Pot"
+    },
+    {
+      "zh": "番薯片",
+      "oldEn": "Potato Cracker",
+      "newEn": "Sweet Potato Chips"
+    },
+    {
+      "zh": "床",
+      "oldEn": "Queen Size Bed",
+      "newEn": "Bed"
+    },
+    {
+      "zh": "桌",
+      "oldEn": "Wooden Desk",
+      "newEn": "Table"
+    },
+    {
+      "zh": "水杯",
+      "oldEn": "Plastic Cup",
+      "newEn": "Water Cup"
+    },
+    {
+      "zh": "笔水",
+      "oldEn": "Fountain Pen Ink",
+      "newEn": "Ink"
+    },
+    {
+      "zh": "书",
+      "oldEn": "Story Book",
+      "newEn": "Book"
+    },
+    {
+      "zh": "扁笔",
+      "oldEn": "Fountain Pen",
+      "newEn": "Pen"
+    },
+    {
+      "zh": "小便",
+      "oldEn": "Piss",
+      "newEn": "Urination"
+    },
+    {
+      "zh": "劏羊",
+      "oldEn": "Opening Coconut",
+      "newEn": "Slaughtering Sheep"
+    },
+    {
+      "zh": "剪发",
+      "oldEn": "Slaughtering Sheeps",
+      "newEn": "Haircut"
+    },
+    {
+      "zh": "灶君回天",
+      "oldEn": "Kitchen God Back To The Days",
+      "newEn": "Kitchen God Returns To Heaven"
+    },
+    {
+      "zh": "脱孝日",
+      "oldEn": "Off Filial Day",
+      "newEn": "End Of Mourning Period"
+    },
+    {
+      "zh": "尾牙",
+      "oldEn": "Beano",
+      "newEn": "Year-End Festival"
+    },
+    {
+      "zh": "掛沙日",
+      "oldEn": "Gua Sha Day",
+      "newEn": "Gua Sha"
+    },
+    {
+      "zh": "去丹绒马林",
+      "oldEn": "Go To Tanjung Marin",
+      "newEn": "Go To Tanjung Malim"
+    },
+    {
+      "zh": "去太平山",
+      "oldEn": "Go To Victoria Peak",
+      "newEn": "Go To Taiping Mountain"
+    },
+    {
+      "zh": "去哥丁打宜",
+      "oldEn": "Fight Should Go Godin",
+      "newEn": "Go To Genting Highlands"
+    },
+    {
+      "zh": "去野新",
+      "oldEn": "Go Wild New",
+      "newEn": "Go To Jasin"
+    },
+    {
+      "zh": "去巴力文打",
+      "oldEn": "Go Baal Benta",
+      "newEn": "Go To Parit Buntar"
+    },
+    {
+      "zh": "去马口",
+      "oldEn": "Go Horse Mouth",
+      "newEn": "Go To Bahau"
+    },
+    {
+      "zh": "去高鸟（乌）",
+      "oldEn": "Go Takatori",
+      "newEn": "Go To Takatori"
+    },
+    {
+      "zh": "去打巴",
+      "oldEn": "Play Pakistan",
+      "newEn": "Go To Tapah"
+    },
+    {
+      "zh": "去仕林河",
+      "oldEn": "Go Shilin River",
+      "newEn": "Go To Slim River"
+    },
+    {
+      "zh": "去打巴律",
+      "oldEn": "Play Pakistani Law",
+      "newEn": "Go To Tapah Road"
+    },
+    {
+      "zh": "去木歪",
+      "oldEn": "Go Crooked Wood",
+      "newEn": "Go To Beruas"
+    },
+    {
+      "zh": "开放式厨房",
+      "oldEn": "Kitchenette",
+      "newEn": "Open Concept Kitchen"
+    },
+    {
+      "zh": "越野车",
+      "oldEn": "Off Road Driving",
+      "newEn": "Off-Road Vehicle"
+    },
+    {
+      "zh": "孤儿院",
+      "oldEn": "Creche",
+      "newEn": "Orphanage"
+    },
+    {
+      "zh": "蓊菜",
+      "oldEn": "Kangkung",
+      "newEn": "Water Spinach"
+    },
+    {
+      "zh": "路墩",
+      "oldEn": "Road Embankment",
+      "newEn": "Speed Bump"
+    },
+    {
+      "zh": "小凳子",
+      "oldEn": "Tabouret",
+      "newEn": "Small Stool"
+    },
+    {
+      "zh": "响彻云霄",
+      "oldEn": "Beautify",
+      "newEn": "Resounding"
+    },
+    {
+      "zh": "海水",
+      "oldEn": "Brine",
+      "newEn": "Seawater"
+    },
+    {
+      "zh": "尾声",
+      "oldEn": "Epilog",
+      "newEn": "Epilogue"
+    },
+    {
+      "zh": "漠不关心",
+      "oldEn": "Rebuff",
+      "newEn": "Indifference"
+    },
+    {
+      "zh": "长远",
+      "oldEn": "Timeless",
+      "newEn": "Long-term"
+    },
+    {
+      "zh": "女囚",
+      "oldEn": "Women Prisoner",
+      "newEn": "Female Prisoner"
+    },
+    {
+      "zh": "免路费",
+      "oldEn": "Toll Freee",
+      "newEn": "Toll Free"
+    },
+    {
+      "zh": "碟仙",
+      "oldEn": "Witchboard",
+      "newEn": "Ouija Board"
+    },
+    {
+      "zh": "白鲜花",
+      "oldEn": "White Color Flower",
+      "newEn": "White Flower"
+    },
+    {
+      "zh": "灭火",
+      "oldEn": "Outfire",
+      "newEn": "Extinguish Fire"
+    },
+    {
+      "zh": "海面搜索",
+      "oldEn": "Surface Seach",
+      "newEn": "Surface Search"
+    },
+    {
+      "zh": "水型飞船",
+      "oldEn": "Blimp",
+      "newEn": "Airship"
+    },
+    {
+      "zh": "打印机",
+      "oldEn": "Copier",
+      "newEn": "Photocopier"
+    },
+    {
+      "zh": "碎冰船",
+      "oldEn": "Ice Boat",
+      "newEn": "Icebreaker"
+    },
+    {
+      "zh": "墨镜",
+      "oldEn": "Sunglass",
+      "newEn": "Sunglasses"
+    },
+    {
+      "zh": "禅房",
+      "oldEn": "Buddhist Temple",
+      "newEn": "Meditation Room"
+    },
+    {
+      "zh": "舞台剧",
+      "oldEn": "Living Theatre",
+      "newEn": "Stage Play"
+    },
+    {
+      "zh": "网咖",
+      "oldEn": "Internet Caf?",
+      "newEn": "Internet Cafe"
+    },
+    {
+      "zh": "清华大学",
+      "oldEn": "Qing Hwa Unversity",
+      "newEn": "Tsinghua University"
+    },
+    {
+      "zh": "网咖",
+      "oldEn": "Cyber Caf?",
+      "newEn": "Cyber Cafe"
+    },
+    {
+      "zh": "污水处理厂",
+      "oldEn": "Water Treatment Plant",
+      "newEn": "Sewage Treatment Plant"
+    },
+    {
+      "zh": "没付路税",
+      "oldEn": "Road Tax Not Renewing",
+      "newEn": "Road Tax Not Renewed"
+    },
+    {
+      "zh": "车里有四脚蛇",
+      "oldEn": "Lizard In The Car",
+      "newEn": "Monitor Lizard In Car"
+    },
+    {
+      "zh": "轮胎被放风",
+      "oldEn": "Car Tires Leaked",
+      "newEn": "Tires Deflated"
+    },
+    {
+      "zh": "金盾",
+      "oldEn": "Champion Medal",
+      "newEn": "Golden Shield"
+    },
+    {
+      "zh": "铁塔",
+      "oldEn": "Cable Towel",
+      "newEn": "Steel Tower"
+    },
+    {
+      "zh": "轮胎打气泵",
+      "oldEn": "Bicycle Pump",
+      "newEn": "Tire Air Pump"
+    },
+    {
+      "zh": "仙扫",
+      "oldEn": "Immortal Sweep",
+      "newEn": "Feather Duster"
+    },
+    {
+      "zh": "蛟头",
+      "oldEn": "Axle Shaft",
+      "newEn": "Axle"
+    },
+    {
+      "zh": "花篮",
+      "oldEn": "Flower Pot",
+      "newEn": "Flower Basket"
+    },
+    {
+      "zh": "糯米",
+      "oldEn": "Polished Glutinous Rice",
+      "newEn": "Glutinous Rice"
+    },
+    {
+      "zh": "痞子",
+      "oldEn": "Canaille",
+      "newEn": "Rascal"
+    },
+    {
+      "zh": "机械管制",
+      "oldEn": "Gun Control",
+      "newEn": "Firearm Control"
+    },
+    {
+      "zh": "铁马",
+      "oldEn": "Iron House",
+      "newEn": "Iron Horse"
+    },
+    {
+      "zh": "长途电话",
+      "oldEn": "Overseas Call",
+      "newEn": "Long-distance Call"
+    },
+    {
+      "zh": "宁神丸",
+      "oldEn": "Memory Pills",
+      "newEn": "Sedative Pills"
+    },
+    {
+      "zh": "坦克车",
+      "oldEn": "Armoured Vehicle / Tanker",
+      "newEn": "Tank"
+    },
+    {
+      "zh": "电动梯",
+      "oldEn": "Staircase",
+      "newEn": "Escalator"
+    },
+    {
+      "zh": "站电风扇",
+      "oldEn": "Table Fan",
+      "newEn": "Electric Fan"
+    },
+    {
+      "zh": "巴麻油",
+      "oldEn": "Tar",
+      "newEn": "Bitumen"
+    },
+    {
+      "zh": "小火车站",
+      "oldEn": "Train Station",
+      "newEn": "Small Train Station"
+    },
+    {
+      "zh": "吊灯",
+      "oldEn": "Decorative Lamp",
+      "newEn": "Chandelier"
+    },
+    {
+      "zh": "吃格",
+      "oldEn": "Lunch Carrier",
+      "newEn": "Tiffin Carrier"
+    },
+    {
+      "zh": "马来妇笠",
+      "oldEn": "Conical Asian Hat / Rice Farmer Hat",
+      "newEn": "Conical Hat"
+    },
+    {
+      "zh": "钻头",
+      "oldEn": "Screw",
+      "newEn": "Drill Bit"
+    },
+    {
+      "zh": "圆铁喉",
+      "oldEn": "Round Iron Hose",
+      "newEn": "Round Iron Pipe"
+    },
+    {
+      "zh": "花纸巾",
+      "oldEn": "Embroidered Fabric",
+      "newEn": "Patterned Tissue"
+    },
+    {
+      "zh": "洋人棺材",
+      "oldEn": "Coffin",
+      "newEn": "Western Coffin"
+    },
+    {
+      "zh": "鼠笼",
+      "oldEn": "Mouse Trap",
+      "newEn": "Rat Cage"
+    },
+    {
+      "zh": "运动手铃",
+      "oldEn": "Dumbbells",
+      "newEn": "Hand Weights"
+    },
+    {
+      "zh": "丽的呼声",
+      "oldEn": "Redifusion",
+      "newEn": "Rediffusion"
+    },
+    {
+      "zh": "花领",
+      "oldEn": "Bow Tie",
+      "newEn": "Collar"
+    },
+    {
+      "zh": "鸡糠",
+      "oldEn": "Chicken Husk",
+      "newEn": "Chicken Feed"
+    },
+    {
+      "zh": "排骨",
+      "oldEn": "Spare Ribs In Can",
+      "newEn": "Spare Ribs"
+    },
+    {
+      "zh": "牛腩",
+      "oldEn": "Sirloin Noodle",
+      "newEn": "Beef Brisket"
+    },
+    {
+      "zh": "泻糖",
+      "oldEn": "Diarrhea Sweets",
+      "newEn": "Laxative"
+    },
+    {
+      "zh": "菜心",
+      "oldEn": "Preserved Vegetable",
+      "newEn": "Choy Sum"
+    },
+    {
+      "zh": "大菜糕",
+      "oldEn": "Lychee Jelly",
+      "newEn": "Agar Agar"
+    },
+    {
+      "zh": "椰糖",
+      "oldEn": "Coconut Candy",
+      "newEn": "Palm Sugar"
+    },
+    {
+      "zh": "惊风丸",
+      "oldEn": "Epilepsy Pills",
+      "newEn": "Convulsion Pills"
+    },
+    {
+      "zh": "风沙丸",
+      "oldEn": "Diarrhea Pills",
+      "newEn": "Wind Pills"
+    },
+    {
+      "zh": "泻油",
+      "oldEn": "Diarrhea Oilment",
+      "newEn": "Laxative Oil"
+    },
+    {
+      "zh": "剑药水",
+      "oldEn": "Disinfectant Liquid",
+      "newEn": "Antiseptic"
+    },
+    {
+      "zh": "如意袋",
+      "oldEn": "Condom",
+      "newEn": "Lucky Bag"
+    },
+    {
+      "zh": "鹧鸪茶",
+      "oldEn": "Anthelmintic Herbs",
+      "newEn": "Partridge Tea"
+    },
+    {
+      "zh": "菲律宾女佣",
+      "oldEn": "Philipino Maid",
+      "newEn": "Filipino Maid"
+    },
+    {
+      "zh": "守护天使",
+      "oldEn": "Guardian Of Angel",
+      "newEn": "Guardian Angel"
+    },
+    {
+      "zh": "印尼女佣",
+      "oldEn": "Indonesia Maid",
+      "newEn": "Indonesian Maid"
+    },
+    {
+      "zh": "送花",
+      "oldEn": "Flowers",
+      "newEn": "Sending Flowers"
+    },
+    {
+      "zh": "胖子 / 肥仔",
+      "oldEn": "Fat Boy",
+      "newEn": "Fat Person"
+    },
+    {
+      "zh": "茶基",
+      "oldEn": "Tea Set Table",
+      "newEn": "Tea Table"
+    },
+    {
+      "zh": "洋琴",
+      "oldEn": "Harp",
+      "newEn": "Zither"
+    },
+    {
+      "zh": "白兰树",
+      "oldEn": "Tree",
+      "newEn": "White Magnolia Tree"
+    },
+    {
+      "zh": "满天星",
+      "oldEn": "Cordate Telosma",
+      "newEn": "Baby's Breath"
+    },
+    {
+      "zh": "铁树",
+      "oldEn": "Monkey Flower",
+      "newEn": "Cycad"
+    },
+    {
+      "zh": "剑春罗",
+      "oldEn": "Purple Flower",
+      "newEn": "Sword Lily"
+    },
+    {
+      "zh": "荷叶",
+      "oldEn": "Water Lily",
+      "newEn": "Lotus Leaf"
+    },
+    {
+      "zh": "荷花",
+      "oldEn": "Red Water Lilly",
+      "newEn": "Lotus Flower"
+    },
+    {
+      "zh": "蝴蝶花",
+      "oldEn": "Iris",
+      "newEn": "Pansy"
+    },
+    {
+      "zh": "金钱花",
+      "oldEn": "Daisy",
+      "newEn": "Money Flower"
+    },
+    {
+      "zh": "矮青",
+      "oldEn": "Weed",
+      "newEn": "Dwarf Grass"
+    },
+    {
+      "zh": "猪肠粉",
+      "oldEn": "Rice Pancake",
+      "newEn": "Rice Noodle Rolls"
+    },
+    {
+      "zh": "大菜糕",
+      "oldEn": "Jelly Dessert",
+      "newEn": "Agar Jelly"
+    },
+    {
+      "zh": "菜汁",
+      "oldEn": "Vegetable Paste",
+      "newEn": "Vegetable Juice"
+    },
+    {
+      "zh": "鱼露",
+      "oldEn": "Fish Oil",
+      "newEn": "Fish Sauce"
+    },
+    {
+      "zh": "晒油",
+      "oldEn": "Black Sauce",
+      "newEn": "Dark Soy Sauce"
+    },
+    {
+      "zh": "人参果",
+      "oldEn": "Chiku Fruit",
+      "newEn": "Ginseng Fruit"
+    },
+    {
+      "zh": "豆奶",
+      "oldEn": "Soyabeans",
+      "newEn": "Soy Milk"
+    },
+    {
+      "zh": "鸡蛋茶",
+      "oldEn": "Tea Flavour Egg",
+      "newEn": "Egg Tea"
+    },
+    {
+      "zh": "扇",
+      "oldEn": "Table Fan",
+      "newEn": "Fan"
+    },
+    {
+      "zh": "面杆",
+      "oldEn": "Roller",
+      "newEn": "Rolling Pin"
+    },
+    {
+      "zh": "牛脚码",
+      "oldEn": "Car Accelerator",
+      "newEn": "Car Pedal"
+    },
+    {
+      "zh": "指甲石",
+      "oldEn": "Nail Filer",
+      "newEn": "Nail File"
+    },
+    {
+      "zh": "升",
+      "oldEn": "Water Bucket",
+      "newEn": "Bucket"
+    },
+    {
+      "zh": "手表带",
+      "oldEn": "Belt",
+      "newEn": "Watch Strap"
+    },
+    {
+      "zh": "泥机车",
+      "oldEn": "Mud Digger",
+      "newEn": "Excavator"
+    },
+    {
+      "zh": "锅盖",
+      "oldEn": "Frying-pan Cover",
+      "newEn": "Pot Lid"
+    },
+    {
+      "zh": "冰河",
+      "oldEn": "River",
+      "newEn": "Glacier"
+    },
+    {
+      "zh": "高楼",
+      "oldEn": "Bulding",
+      "newEn": "Building"
+    },
+    {
+      "zh": "桥",
+      "oldEn": "Sedan Chair",
+      "newEn": "Bridge"
+    },
+    {
+      "zh": "石修路",
+      "oldEn": "Road",
+      "newEn": "Stone Road"
+    },
+    {
+      "zh": "锡米头",
+      "oldEn": "Zinc",
+      "newEn": "Tin Ore"
+    },
+    {
+      "zh": "小鸟钟",
+      "oldEn": "Clock",
+      "newEn": "Cuckoo Clock"
+    },
+    {
+      "zh": "表链",
+      "oldEn": "Watch",
+      "newEn": "Watch Chain"
+    },
+    {
+      "zh": "长茅",
+      "oldEn": "Arrow",
+      "newEn": "Spear"
+    },
+    {
+      "zh": "西洋剑",
+      "oldEn": "Arrow",
+      "newEn": "Rapier"
+    },
+    {
+      "zh": "资深教师",
+      "oldEn": "Tech-savvy Teachers",
+      "newEn": "Senior Teacher"
+    },
+    {
+      "zh": "雷劈树",
+      "oldEn": "Tree Uprooted By Storm",
+      "newEn": "Tree Struck By Lightning"
+    },
+    {
+      "zh": "扑头党",
+      "oldEn": "Rob And Assault",
+      "newEn": "Robbery Gang"
+    },
+    {
+      "zh": "腐贩官员",
+      "oldEn": "Corruption In Civil Service",
+      "newEn": "Corrupt Official"
+    },
+    {
+      "zh": "名人之后",
+      "oldEn": "Strongmans Son",
+      "newEn": "Celebrity's Child"
+    },
+    {
+      "zh": "邮轮船员",
+      "oldEn": "Tanker Crewmen",
+      "newEn": "Cruise Ship Crew"
+    },
+    {
+      "zh": "好兄弟",
+      "oldEn": "Mans Best Friend",
+      "newEn": "Good Brothers"
+    },
+    {
+      "zh": "公司创办人",
+      "oldEn": "Company Co-founder",
+      "newEn": "Company Founder"
+    },
+    {
+      "zh": "开放式厨房",
+      "oldEn": "Kitchen Island",
+      "newEn": "Open Concept Kitchen"
+    },
+    {
+      "zh": "空箱",
+      "oldEn": "Treasure Chest",
+      "newEn": "Empty Box"
+    },
+    {
+      "zh": "教学老师",
+      "oldEn": "Maths Teacher",
+      "newEn": "Teacher"
+    },
+    {
+      "zh": "船员",
+      "oldEn": "Waterman",
+      "newEn": "Crew Member"
+    },
+    {
+      "zh": "口技",
+      "oldEn": "Beatbox",
+      "newEn": "Ventriloquism"
+    },
+    {
+      "zh": "原诉人",
+      "oldEn": "Prosecutoe",
+      "newEn": "Plaintiff"
+    },
+    {
+      "zh": "忧遁草",
+      "oldEn": "Snake Plant",
+      "newEn": "Sabah Snake Grass"
+    },
+    {
+      "zh": "最高理事",
+      "oldEn": "Supreme Governing",
+      "newEn": "Supreme Council Member"
+    },
+    {
+      "zh": "吞云吐雾",
+      "oldEn": "Blow A Clouds",
+      "newEn": "Smoking"
+    },
+    {
+      "zh": "金丝猫",
+      "oldEn": "Russia Beauty",
+      "newEn": "Blonde Woman"
+    },
+    {
+      "zh": "秃头",
+      "oldEn": "Pilgarlic",
+      "newEn": "Bald"
+    },
+    {
+      "zh": "母语教育",
+      "oldEn": "Mother-tounge Education",
+      "newEn": "Mother-tongue Education"
+    },
+    {
+      "zh": "偷车贼",
+      "oldEn": "Car Thive",
+      "newEn": "Car Thief"
+    },
+    {
+      "zh": "纹身师",
+      "oldEn": "Tattoo Maker",
+      "newEn": "Tattoo Artist"
+    },
+    {
+      "zh": "古装美女",
+      "oldEn": "Ancient Custome Beauty",
+      "newEn": "Ancient Costume Beauty"
+    },
+    {
+      "zh": "敢死队",
+      "oldEn": "Death Squard",
+      "newEn": "Death Squad"
+    },
+    {
+      "zh": "西施狗",
+      "oldEn": "Shis Tzu",
+      "newEn": "Shih Tzu"
+    },
+    {
+      "zh": "荷官",
+      "oldEn": "Blackjack Dealer",
+      "newEn": "Casino Dealer"
+    },
+    {
+      "zh": "拳王阿星",
+      "oldEn": "Muhammao Ali",
+      "newEn": "Muhammad Ali"
+    },
+    {
+      "zh": "天气预报员",
+      "oldEn": "Synoptic",
+      "newEn": "Weather Forecaster"
+    },
+    {
+      "zh": "急病",
+      "oldEn": "Chronic Illness Or Disease",
+      "newEn": "Sudden Illness"
+    },
+    {
+      "zh": "巫人拜神",
+      "oldEn": "Muslim Praying",
+      "newEn": "Malay Praying"
+    },
+    {
+      "zh": "外国人到访",
+      "oldEn": "Foreign Ambassador Visit",
+      "newEn": "Foreigner Visiting"
+    },
+    {
+      "zh": "中马票",
+      "oldEn": "Win Numbers Or Horse Racing",
+      "newEn": "Win Lottery"
+    },
+    {
+      "zh": "本国要人到",
+      "oldEn": "Ambassador",
+      "newEn": "VIP Arrival"
+    },
+    {
+      "zh": "失了锡米",
+      "oldEn": "Stolen Tin Bar",
+      "newEn": "Lost Tin Ore"
+    },
+    {
+      "zh": "火车撞猪",
+      "oldEn": "Cat Hit By Train",
+      "newEn": "Pig Hit By Train"
+    },
+    {
+      "zh": "晒锡米",
+      "oldEn": "Drying Tin",
+      "newEn": "Drying Tin Ore"
+    },
+    {
+      "zh": "生猪头皮",
+      "oldEn": "Mumps Virus",
+      "newEn": "Mumps"
+    },
+    {
+      "zh": "抛铅球",
+      "oldEn": "Throwing Ball",
+      "newEn": "Shot Put"
+    },
+    {
+      "zh": "服生苏打",
+      "oldEn": "Commit Suicide By Overdose",
+      "newEn": "Suicide By Soda"
+    },
+    {
+      "zh": "椰树压破屋",
+      "oldEn": "Chopping Down Coconut Tree",
+      "newEn": "Coconut Tree Crushing House"
+    },
+    {
+      "zh": "撑竿跳",
+      "oldEn": "High Jump",
+      "newEn": "Pole Vault"
+    },
+    {
+      "zh": "杀四脚蛇 / 劏四脚蛇",
+      "oldEn": "Killing / Dissecting Lizard",
+      "newEn": "Killing Monitor Lizard"
+    },
+    {
+      "zh": "卖鹿肉",
+      "oldEn": "Selling Mousedeer Meat",
+      "newEn": "Selling Venison"
+    },
+    {
+      "zh": "斗鱼",
+      "oldEn": "Piranha Fish",
+      "newEn": "Fighting Fish"
+    },
+    {
+      "zh": "打鸡针",
+      "oldEn": "Injecting Chicken",
+      "newEn": "Vaccinating Chicken"
+    },
+    {
+      "zh": "打地板",
+      "oldEn": "Flooring",
+      "newEn": "Laying Flooring"
+    },
+    {
+      "zh": "出游",
+      "oldEn": "Transporting",
+      "newEn": "Traveling"
+    },
+    {
+      "zh": "种草皮",
+      "oldEn": "Sowing Plants",
+      "newEn": "Planting Grass"
+    },
+    {
+      "zh": "跳舞",
+      "oldEn": "Skipping",
+      "newEn": "Dancing"
+    },
+    {
+      "zh": "滑水",
+      "oldEn": "Ice Skating",
+      "newEn": "Water Skiing"
+    },
+    {
+      "zh": "露营",
+      "oldEn": "Fire Camp",
+      "newEn": "Camping"
+    },
+    {
+      "zh": "慢性病",
+      "oldEn": "Chronic",
+      "newEn": "Chronic Disease"
+    },
+    {
+      "zh": "哭诉",
+      "oldEn": "Conplain Tearfully",
+      "newEn": "Complain Tearfully"
+    },
+    {
+      "zh": "打小报告",
+      "oldEn": "Whistleblower",
+      "newEn": "Snitch"
+    },
+    {
+      "zh": "专门小姐",
+      "oldEn": "Expert Panel",
+      "newEn": "Specialist"
+    },
+    {
+      "zh": "贴心",
+      "oldEn": "Hob-and-nob",
+      "newEn": "Considerate"
+    },
+    {
+      "zh": "肥仔水",
+      "oldEn": "Gripe Water",
+      "newEn": "Soda Water"
+    },
+    {
+      "zh": "甘积糖",
+      "oldEn": "Malnutrition Sweet",
+      "newEn": "Deworming Candy"
+    },
+    {
+      "zh": "垃什茶",
+      "oldEn": "Chinese Herbal Tea",
+      "newEn": "Herbal Tea"
+    },
+    {
+      "zh": "维力大",
+      "oldEn": "Body Strenght Enhancement",
+      "newEn": "Body Strength Enhancement"
+    },
+    {
+      "zh": "迷药巧克力糖",
+      "oldEn": "Chocolate Brooklax",
+      "newEn": "Laxative Chocolate"
+    },
+    {
+      "zh": "海洛因",
+      "oldEn": "Heroine",
+      "newEn": "Heroin"
+    },
+    {
+      "zh": "跌打酒",
+      "oldEn": "Internal Injury Oiltment",
+      "newEn": "Trauma Ointment"
+    },
+    {
+      "zh": "甘积油",
+      "oldEn": "Malnutrition Oiltment",
+      "newEn": "Deworming Ointment"
+    },
+    {
+      "zh": "哦罗买仙",
+      "oldEn": "Youth Original Essence",
+      "newEn": "Oronine Ointment"
+    },
+    {
+      "zh": "骨节油",
+      "oldEn": "Oinment For Joint Pain",
+      "newEn": "Ointment For Joint Pain"
+    },
+    {
+      "zh": "蓝药水",
+      "oldEn": "Blue Anticeptic",
+      "newEn": "Blue Antiseptic"
+    },
+    {
+      "zh": "熬四脚蛇",
+      "oldEn": "Steamed Lizard",
+      "newEn": "Stewed Lizard"
+    },
+    {
+      "zh": "六味地王丸",
+      "oldEn": "Chinese Wellness Medicine",
+      "newEn": "Liu Wei Di Huang Wan"
+    },
+    {
+      "zh": "生发露",
+      "oldEn": "Hair Revitalizing Shampoo",
+      "newEn": "Hair Revitalizing Lotion"
+    },
+    {
+      "zh": "汽车撞电单车 / 汽车撞摩多车",
+      "oldEn": "Car Crashed Into Bicycle",
+      "newEn": "Car Crashed Into Motorcycle"
+    },
+    {
+      "zh": "行路跌下",
+      "oldEn": "Fall While Crossing Road",
+      "newEn": "Fall While Walking"
+    },
+    {
+      "zh": "熟",
+      "oldEn": "Global Warming",
+      "newEn": "Ripe"
+    },
+    {
+      "zh": "铜锣",
+      "oldEn": "Wind Chime",
+      "newEn": "Gong"
+    },
+    {
+      "zh": "鱼",
+      "oldEn": "Fishing",
+      "newEn": "Fish"
+    },
+    {
+      "zh": "水池",
+      "oldEn": "Bath Tub",
+      "newEn": "Pool"
+    },
+    {
+      "zh": "杷",
+      "oldEn": "Evergreen Tree",
+      "newEn": "Loquat"
+    },
+    {
+      "zh": "掌心雷",
+      "oldEn": "Monster",
+      "newEn": "Palm Thunder"
+    },
+    {
+      "zh": "红十字会",
+      "oldEn": "Red Crescent",
+      "newEn": "Red Cross"
+    },
+    {
+      "zh": "竹脚医院",
+      "oldEn": "General Hospital",
+      "newEn": "KK Hospital"
+    },
+    {
+      "zh": "银",
+      "oldEn": "Silver Pendant",
+      "newEn": "Silver"
+    },
+    {
+      "zh": "蓝",
+      "oldEn": "Blue Jean",
+      "newEn": "Blue"
+    },
+    {
+      "zh": "卢",
+      "oldEn": "Wooden House",
+      "newEn": "Lu"
+    },
+    {
+      "zh": "捕",
+      "oldEn": "Catching Butterfly",
+      "newEn": "Catch"
+    },
+    {
+      "zh": "神舟5号",
+      "oldEn": "Chinese Ship",
+      "newEn": "Shenzhou 5"
+    },
+    {
+      "zh": "门牌税",
+      "oldEn": "Quit Rent Assessment",
+      "newEn": "Assessment Tax"
+    },
+    {
+      "zh": "打吗吉",
+      "oldEn": "Mudguard",
+      "newEn": "Mahjong"
+    },
+    {
+      "zh": "衣",
+      "oldEn": "Singlet",
+      "newEn": "Undershirt"
+    },
+    {
+      "zh": "玲响",
+      "oldEn": "Bell Ring",
+      "newEn": "Bell Ringing"
+    },
+    {
+      "zh": "黑武士",
+      "oldEn": "Japanese Ninja",
+      "newEn": "Black Warrior"
+    },
+    {
+      "zh": "扣肉包",
+      "oldEn": "Steam Bun",
+      "newEn": "Steamed Meat Bun"
+    },
+    {
+      "zh": "Border书局",
+      "oldEn": "Border Book Store",
+      "newEn": "Borders Bookstore"
+    },
+    {
+      "zh": "MPH书局",
+      "oldEn": "Mph Book Store",
+      "newEn": "MPH Bookstore"
+    },
+    {
+      "zh": "磨",
+      "oldEn": "Wind Mill",
+      "newEn": "Windmill"
+    },
+    {
+      "zh": "尼山汽车品牌",
+      "oldEn": "Nissan Brand",
+      "newEn": "Nissan Car Brand"
+    },
+    {
+      "zh": "马赛地汽车品牌",
+      "oldEn": "Mercedes Brand",
+      "newEn": "Mercedes Car Brand"
+    },
+    {
+      "zh": "点心烧卖",
+      "oldEn": "Chinese Pastries",
+      "newEn": "Dim Sum Siew Mai"
+    },
+    {
+      "zh": "条石",
+      "oldEn": "Bar Code",
+      "newEn": "Stone Slab"
+    },
+    {
+      "zh": "环球影城",
+      "oldEn": "Universal Studio",
+      "newEn": "Universal Studios"
+    },
+    {
+      "zh": "中国鼓",
+      "oldEn": "Chinese Gong",
+      "newEn": "Chinese Drum"
+    },
+    {
+      "zh": "纳尔逊曼德拉",
+      "oldEn": "Nelson Nmandela",
+      "newEn": "Nelson Mandela"
+    },
+    {
+      "zh": "网上聊天",
+      "oldEn": "Online Chating",
+      "newEn": "Online Chatting"
+    },
+    {
+      "zh": "风扇",
+      "oldEn": "Table Fan",
+      "newEn": "Electric Fan"
+    },
+    {
+      "zh": "车",
+      "oldEn": "Sport Car",
+      "newEn": "Car"
+    },
+    {
+      "zh": "金钱政治",
+      "oldEn": "Money Politic",
+      "newEn": "Money Politics"
+    },
+    {
+      "zh": "铁闸压到小孩",
+      "oldEn": "Gate Felt On Child",
+      "newEn": "Gate Fell On Child"
+    },
+    {
+      "zh": "老虎机",
+      "oldEn": "Illegal Slot Machine",
+      "newEn": "Slot Machine"
+    },
+    {
+      "zh": "计程车",
+      "oldEn": "Taximeter",
+      "newEn": "Taxi"
+    },
+    {
+      "zh": "英国皇家奖学金",
+      "oldEn": "Kings Scholarship",
+      "newEn": "King's Scholarship"
+    },
+    {
+      "zh": "供股发售",
+      "oldEn": "Right Issue Offer",
+      "newEn": "Rights Issue"
+    },
+    {
+      "zh": "变速箱故障",
+      "oldEn": "Malfunction Gearbox",
+      "newEn": "Gearbox Malfunction"
+    },
+    {
+      "zh": "物价高涨",
+      "oldEn": "House Price Soaring",
+      "newEn": "Rising Cost Of Living"
+    },
+    {
+      "zh": "空头支票",
+      "oldEn": "Rubber Check",
+      "newEn": "Bounced Check"
+    },
+    {
+      "zh": "酒精枪",
+      "oldEn": "Ethanol Gun",
+      "newEn": "Alcohol Gun"
+    },
+    {
+      "zh": "通俗小说",
+      "oldEn": "Pulp Fitcion",
+      "newEn": "Pulp Fiction"
+    },
+    {
+      "zh": "杀鸡 / 劏鸡",
+      "oldEn": "Capon / Castrated Rooster",
+      "newEn": "Killing Chicken"
+    },
+    {
+      "zh": "放烟花",
+      "oldEn": "Spark",
+      "newEn": "Fireworks"
+    },
+    {
+      "zh": "走路",
+      "oldEn": "Running / Getting Away",
+      "newEn": "Walking"
+    },
+    {
+      "zh": "联合国日",
+      "oldEn": "Union Day",
+      "newEn": "United Nations Day"
+    },
+    {
+      "zh": "尾牙",
+      "oldEn": "Last Sixteen Days Of Last Lunar Month",
+      "newEn": "Year-End Festival"
+    },
+    {
+      "zh": "去甘马挽",
+      "oldEn": "Travel To Kemayang",
+      "newEn": "Travel To Kemaman"
+    },
+    {
+      "zh": "去红土埃",
+      "oldEn": "Lumut",
+      "newEn": "Travel To Lumut"
+    },
+    {
+      "zh": "去金边",
+      "oldEn": "Travel To Cambodia",
+      "newEn": "Travel To Phnom Penh"
+    },
+    {
+      "zh": "去东海岸",
+      "oldEn": "Travel To East Malaysia",
+      "newEn": "Travel To East Coast"
+    },
+    {
+      "zh": "去高乌",
+      "oldEn": "Labis",
+      "newEn": "Travel To Labis"
+    },
+    {
+      "zh": "去锡金",
+      "oldEn": "Travel To Nepal",
+      "newEn": "Travel To Sikkim"
+    },
+    {
+      "zh": "火山石",
+      "oldEn": "Pelelith",
+      "newEn": "Volcanic Rock"
+    },
+    {
+      "zh": "月历",
+      "oldEn": "Monthly Calender",
+      "newEn": "Monthly Calendar"
+    },
+    {
+      "zh": "预防疾病",
+      "oldEn": "Desease Prevention",
+      "newEn": "Disease Prevention"
+    },
+    {
+      "zh": "拿铁咖啡",
+      "oldEn": "Caf? Latte",
+      "newEn": "Caffe Latte"
+    },
+    {
+      "zh": "负责输血",
+      "oldEn": "Free Blood Test",
+      "newEn": "Blood Transfusion"
+    },
+    {
+      "zh": "高科技马桶",
+      "oldEn": "High-tech Closestool",
+      "newEn": "High-tech Toilet"
+    },
+    {
+      "zh": "仿生人",
+      "oldEn": "Bionicman",
+      "newEn": "Android"
+    },
+    {
+      "zh": "雪地摩多车",
+      "oldEn": "Snowmobiling",
+      "newEn": "Snowmobile"
+    },
+    {
+      "zh": "爬山车",
+      "oldEn": "Mountain Biking",
+      "newEn": "Mountain Bike"
+    },
+    {
+      "zh": "高速摄影",
+      "oldEn": "High-speed Handling",
+      "newEn": "High-speed Photography"
+    },
+    {
+      "zh": "测谎机",
+      "oldEn": "Lie Detection",
+      "newEn": "Lie Detector"
+    },
+    {
+      "zh": "格林童话",
+      "oldEn": "Grimms Faily Tales",
+      "newEn": "Grimms Fairy Tales"
+    },
+    {
+      "zh": "月球",
+      "oldEn": "Space Elevator",
+      "newEn": "Moon"
+    },
+    {
+      "zh": "真心话",
+      "oldEn": "Sincere Word",
+      "newEn": "Truth"
+    },
+    {
+      "zh": "不打表",
+      "oldEn": "Fixing The Meter",
+      "newEn": "Meter Not Used"
+    },
+    {
+      "zh": "语言天才",
+      "oldEn": "Linguistic Genious",
+      "newEn": "Linguistic Genius"
+    },
+    {
+      "zh": "手足口症",
+      "oldEn": "Foot And Mouth Disease",
+      "newEn": "Hand Foot And Mouth Disease"
+    },
+    {
+      "zh": "鸡尾酒",
+      "oldEn": "Molotov Cocktail",
+      "newEn": "Cocktail"
+    },
+    {
+      "zh": "自制年饼",
+      "oldEn": "Homemade Cake",
+      "newEn": "Homemade Cookies"
+    },
+    {
+      "zh": "牧师被杀",
+      "oldEn": "Murdered Of Pastor",
+      "newEn": "Murder Of Pastor"
+    },
+    {
+      "zh": "儿科",
+      "oldEn": "Paediatrician",
+      "newEn": "Pediatrics"
+    },
+    {
+      "zh": "第一天上学",
+      "oldEn": "First Day In College",
+      "newEn": "First Day Of School"
+    },
+    {
+      "zh": "队伍游行",
+      "oldEn": "Chariot Procession",
+      "newEn": "Parade"
+    },
+    {
+      "zh": "感染新型冠状病毒",
+      "oldEn": "Mers Infection",
+      "newEn": "COVID-19 Infection"
+    },
+    {
+      "zh": "成功之路",
+      "oldEn": "Storms To Victory",
+      "newEn": "Road To Success"
+    },
+    {
+      "zh": "乌巴月饼",
+      "oldEn": "Ubah Moocake",
+      "newEn": "Ubah Mooncake"
+    },
+    {
+      "zh": "打抱不平",
+      "oldEn": "Aggrieved",
+      "newEn": "Defend The Weak"
+    },
+    {
+      "zh": "罐头过期",
+      "oldEn": "Canned Expired",
+      "newEn": "Expired Canned Food"
+    },
+    {
+      "zh": "荷包蛋",
+      "oldEn": "Poached Egg",
+      "newEn": "Fried Egg"
+    },
+    {
+      "zh": "门牙",
+      "oldEn": "Foretooth",
+      "newEn": "Front Tooth"
+    },
+    {
+      "zh": "风帆",
+      "oldEn": "Windsurfing",
+      "newEn": "Sailing"
+    },
+    {
+      "zh": "绑牙",
+      "oldEn": "Tied On Teeth",
+      "newEn": "Braces"
+    },
+    {
+      "zh": "口误",
+      "oldEn": "Slip Of The Tounge",
+      "newEn": "Slip Of The Tongue"
+    },
+    {
+      "zh": "露出马脚",
+      "oldEn": "Eluded Capture",
+      "newEn": "Exposed"
+    },
+    {
+      "zh": "天真",
+      "oldEn": "Na?ve",
+      "newEn": "Naive"
+    },
+    {
+      "zh": "硬乐餐厅",
+      "oldEn": "Hard Rock Caf?",
+      "newEn": "Hard Rock Cafe"
+    },
+    {
+      "zh": "抢劫幼儿园",
+      "oldEn": "Kindergarden Robbery",
+      "newEn": "Kindergarten Robbery"
+    },
+    {
+      "zh": "辛福快乐",
+      "oldEn": "Happy Forever",
+      "newEn": "Happiness"
+    },
+    {
+      "zh": "机场快线",
+      "oldEn": "Airport Erl",
+      "newEn": "Airport Express Rail"
+    },
+    {
+      "zh": "邮轮失火",
+      "oldEn": "Tanker Catches Fire",
+      "newEn": "Cruise Ship Fire"
+    },
+    {
+      "zh": "飞机被截",
+      "oldEn": "Airplane Intercepted?",
+      "newEn": "Airplane Intercepted"
+    },
+    {
+      "zh": "监听国家机密",
+      "oldEn": "Monitor State Secrtes",
+      "newEn": "Monitor State Secrets"
+    },
+    {
+      "zh": "谋杀",
+      "oldEn": "Manslaughter",
+      "newEn": "Murder"
+    },
+    {
+      "zh": "人赃并获",
+      "oldEn": "Catch With Steal Goods",
+      "newEn": "Caught Red-handed"
+    },
+    {
+      "zh": "挖鼻孔",
+      "oldEn": "Pick You Nose",
+      "newEn": "Pick Your Nose"
+    },
+    {
+      "zh": "风火轮",
+      "oldEn": "Hot Wheels",
+      "newEn": "Wind Fire Wheels"
+    },
+    {
+      "zh": "洗衣机绞死",
+      "oldEn": "Died In Washing Machine",
+      "newEn": "Death By Washing Machine"
+    },
+    {
+      "zh": "饥饿游戏",
+      "oldEn": "Hunger Game",
+      "newEn": "Hunger Games"
+    },
+    {
+      "zh": "超级杯",
+      "oldEn": "Super Bawl",
+      "newEn": "Super Bowl"
+    },
+    {
+      "zh": "新秀大赛",
+      "oldEn": "Astro Star Quest",
+      "newEn": "Talent Competition"
+    },
+    {
+      "zh": "下降头",
+      "oldEn": "Cursed Drop",
+      "newEn": "Black Magic Curse"
+    },
+    {
+      "zh": "养鬼仔",
+      "oldEn": "Foster Ghost",
+      "newEn": "Raising A Ghost Child"
+    },
+    {
+      "zh": "枪手自尽",
+      "oldEn": "Gunner Kill Himself",
+      "newEn": "Gunman Suicide"
+    },
+    {
+      "zh": "漠视文化",
+      "oldEn": "Cultural Indifferent",
+      "newEn": "Cultural Indifference"
+    },
+    {
+      "zh": "花车游行",
+      "oldEn": "Fancy Car Parade",
+      "newEn": "Float Parade"
+    },
+    {
+      "zh": "母情节",
+      "oldEn": "Mother Day",
+      "newEn": "Mother's Day"
+    },
+    {
+      "zh": "少年杀人",
+      "oldEn": "Teenage Murdered",
+      "newEn": "Teenager Murdered"
+    },
+    {
+      "zh": "暗杀",
+      "oldEn": "Thuggery Activities",
+      "newEn": "Assassination"
+    },
+    {
+      "zh": "偷工减料",
+      "oldEn": "Jerry-build",
+      "newEn": "Jerry-built"
+    },
+    {
+      "zh": "鲶鱼效应",
+      "oldEn": "Weever Effect",
+      "newEn": "Catfish Effect"
+    },
+    {
+      "zh": "花絮",
+      "oldEn": "Flower Festival",
+      "newEn": "Behind The Scenes"
+    },
+    {
+      "zh": "力争上游",
+      "oldEn": "Striving To Greatest",
+      "newEn": "Striving For Excellence"
+    },
+    {
+      "zh": "汽车炸弹袭击",
+      "oldEn": "Car Suicide Bombing",
+      "newEn": "Car Bomb Attack"
+    },
+    {
+      "zh": "名人死了",
+      "oldEn": "Celebritys Death",
+      "newEn": "Celebrity Death"
+    },
+    {
+      "zh": "东主被射杀",
+      "oldEn": "Shop Owner Shot Death",
+      "newEn": "Shop Owner Shot Dead"
+    },
+    {
+      "zh": "就职率低",
+      "oldEn": "Employment Rate Low",
+      "newEn": "Low Employment Rate"
+    },
+    {
+      "zh": "司机被枪杀",
+      "oldEn": "Driver Shot Death",
+      "newEn": "Driver Shot Dead"
+    },
+    {
+      "zh": "波子棋",
+      "oldEn": "Chinese Checker",
+      "newEn": "Chinese Checkers"
+    },
+    {
+      "zh": "三八妇女节",
+      "oldEn": "Womens Day",
+      "newEn": "Women's Day"
+    },
+    {
+      "zh": "棒大脚",
+      "oldEn": "Adulation",
+      "newEn": "Flattery"
+    },
+    {
+      "zh": "大妗",
+      "oldEn": "Marriage Counselor",
+      "newEn": "Wedding Chaperone"
+    },
+    {
+      "zh": "大舅",
+      "oldEn": "Eldest Brother In Law",
+      "newEn": "Maternal Uncle"
+    },
+    {
+      "zh": "大伯",
+      "oldEn": "Elder Uncle",
+      "newEn": "Paternal Uncle"
+    },
+    {
+      "zh": "大将军",
+      "oldEn": "General Bee",
+      "newEn": "Carpenter Bee"
+    },
+    {
+      "zh": "包点小贩",
+      "oldEn": "Pastry Seller",
+      "newEn": "Bun Seller"
+    },
+    {
+      "zh": "小红眼",
+      "oldEn": "Small Ladybird",
+      "newEn": "Small Ladybug"
+    },
+    {
+      "zh": "怪小鸟",
+      "oldEn": "Four Legged Bird",
+      "newEn": "Four-Legged Bird"
+    },
+    {
+      "zh": "蛇吃兔",
+      "oldEn": "Snake Strangled A Rabbit",
+      "newEn": "Snake Eating Rabbit"
+    },
+    {
+      "zh": "飞蛇",
+      "oldEn": "Tree Skink",
+      "newEn": "Flying Snake"
+    },
+    {
+      "zh": "黑人拳手",
+      "oldEn": "Negro Boxer",
+      "newEn": "Black Boxer"
+    },
+    {
+      "zh": "佣人",
+      "oldEn": "Lady Maid",
+      "newEn": "Maid"
+    },
+    {
+      "zh": "传递三万的人",
+      "oldEn": "Summons Issuer",
+      "newEn": "Summons Server"
+    },
+    {
+      "zh": "菲律宾人",
+      "oldEn": "Philippino",
+      "newEn": "Filipino"
+    },
+    {
+      "zh": "丝绸商人",
+      "oldEn": "Silk Merchandise",
+      "newEn": "Silk Merchant"
+    },
+    {
+      "zh": "黑人",
+      "oldEn": "South African",
+      "newEn": "Black Person"
+    },
+    {
+      "zh": "水马",
+      "oldEn": "Water Beetle",
+      "newEn": "Water Strider"
+    },
+    {
+      "zh": "考试吃鸡蛋",
+      "oldEn": "Failed An Exam",
+      "newEn": "Eating Eggs During Exam"
+    },
+    {
+      "zh": "魭鱼",
+      "oldEn": "Sciaena Umbra",
+      "newEn": "Croaker"
+    },
+    {
+      "zh": "喋喋鱼",
+      "oldEn": "Russian Flatfish",
+      "newEn": "Flatfish"
+    },
+    {
+      "zh": "石基鱼",
+      "oldEn": "Stone Fish",
+      "newEn": "Stonefish"
+    },
+    {
+      "zh": "达摩鱼",
+      "oldEn": "Damon Fish",
+      "newEn": "Dory Fish"
+    },
+    {
+      "zh": "孔雀鱼",
+      "oldEn": "White Herring",
+      "newEn": "Guppy"
+    },
+    {
+      "zh": "塘鲤鱼",
+      "oldEn": "Japenese Koi",
+      "newEn": "Gudgeon"
+    },
+    {
+      "zh": "鳗鱼",
+      "oldEn": "Giant Eel",
+      "newEn": "Eel"
+    },
+    {
+      "zh": "鲭鱼",
+      "oldEn": "Scomber Fish",
+      "newEn": "Mackerel"
+    },
+    {
+      "zh": "苦肠鱼",
+      "oldEn": "Bronze Cory",
+      "newEn": "Bitterling"
+    },
+    {
+      "zh": "电丝鱼",
+      "oldEn": "Tiny Thin Fish",
+      "newEn": "Electric Eel"
+    },
+    {
+      "zh": "银眼鱼",
+      "oldEn": "Sliver Eye Fish",
+      "newEn": "Silver Eye Fish"
+    },
+    {
+      "zh": "安鱼",
+      "oldEn": "Angler Fish",
+      "newEn": "Loach"
+    },
+    {
+      "zh": "鳟鱼",
+      "oldEn": "Trouts",
+      "newEn": "Trout"
+    },
+    {
+      "zh": "勒鱼",
+      "oldEn": "Shad Fish",
+      "newEn": "Shad"
+    },
+    {
+      "zh": "真旗鱼",
+      "oldEn": "Sail Fish",
+      "newEn": "Billfish"
+    },
+    {
+      "zh": "旗鱼",
+      "oldEn": "Flat Fish",
+      "newEn": "Sailfish"
+    },
+    {
+      "zh": "西刀鱼",
+      "oldEn": "West Saury",
+      "newEn": "Wolf Herring"
+    },
+    {
+      "zh": "鲢鱼",
+      "oldEn": "Tarpon Fish",
+      "newEn": "Silver Carp"
+    },
+    {
+      "zh": "花布鱼",
+      "oldEn": "Bowfin Fish",
+      "newEn": "Patterned Fish"
+    },
+    {
+      "zh": "鳞鱼",
+      "oldEn": "Capelin Fish",
+      "newEn": "Scale Fish"
+    },
+    {
+      "zh": "鲥鱼",
+      "oldEn": "Globe Fish",
+      "newEn": "Hilsa Herring"
+    },
+    {
+      "zh": "接吻鱼",
+      "oldEn": "Dussumiers Halfbeak",
+      "newEn": "Kissing Gourami"
+    },
+    {
+      "zh": "鳅鮀鱼",
+      "oldEn": "Weather Loach",
+      "newEn": "Loach Gudgeon"
+    },
+    {
+      "zh": "白条鱼",
+      "oldEn": "Banded Jawfish",
+      "newEn": "Pale Chub"
+    },
+    {
+      "zh": "阿苏咒鸟",
+      "oldEn": "Brown Bird",
+      "newEn": "Aso Bird"
+    },
+    {
+      "zh": "日眠鸟",
+      "oldEn": "Nightingale",
+      "newEn": "Nightjar"
+    },
+    {
+      "zh": "冲水母",
+      "oldEn": "Jellyfish",
+      "newEn": "Water Jellyfish"
+    },
+    {
+      "zh": "风船虫",
+      "oldEn": "Four Legged Insect",
+      "newEn": "Dragonfly"
+    },
+    {
+      "zh": "火柴",
+      "oldEn": "Match Box",
+      "newEn": "Matchstick"
+    },
+    {
+      "zh": "山虾",
+      "oldEn": "Anaspidacea Shrimp",
+      "newEn": "Mountain Shrimp"
+    },
+    {
+      "zh": "蔓星",
+      "oldEn": "Starfish",
+      "newEn": "Star-shaped Vine"
+    },
+    {
+      "zh": "鬓角金夹",
+      "oldEn": "Northern Sea Robin",
+      "newEn": "Hairpin"
+    },
+    {
+      "zh": "金玲子",
+      "oldEn": "Golden Cricket",
+      "newEn": "Golden Bell Cricket"
+    },
+    {
+      "zh": "司机",
+      "oldEn": "Chauffer",
+      "newEn": "Chauffeur"
+    },
+    {
+      "zh": "造桥虫",
+      "oldEn": "Tree Caterpillar",
+      "newEn": "Inchworm"
+    },
+    {
+      "zh": "油画颜色",
+      "oldEn": "Oil Panting Color",
+      "newEn": "Oil Painting Colors"
+    },
+    {
+      "zh": "原子笔",
+      "oldEn": "Writing Pen",
+      "newEn": "Ballpoint Pen"
+    },
+    {
+      "zh": "豆茶蟹",
+      "oldEn": "Crab",
+      "newEn": "Pea Crab"
+    },
+    {
+      "zh": "蓬菜惠赠",
+      "oldEn": "Achovy",
+      "newEn": "Peng Lai Gift"
+    },
+    {
+      "zh": "网油",
+      "oldEn": "Skin Oiltment",
+      "newEn": "Caul Fat"
+    },
+    {
+      "zh": "怪象",
+      "oldEn": "Two Trunks Elephant",
+      "newEn": "Strange Elephant"
+    },
+    {
+      "zh": "怪龟",
+      "oldEn": "Six Legged Turtle",
+      "newEn": "Strange Turtle"
+    },
+    {
+      "zh": "怪鹿",
+      "oldEn": "Four Antlers Deer",
+      "newEn": "Strange Deer"
+    },
+    {
+      "zh": "姬蜂",
+      "oldEn": "Poison Wasp",
+      "newEn": "Ichneumon Wasp"
+    },
+    {
+      "zh": "蟹",
+      "oldEn": "Red Crab",
+      "newEn": "Crab"
+    },
+    {
+      "zh": "野虫",
+      "oldEn": "Wild Flies",
+      "newEn": "Wild Insects"
+    },
+    {
+      "zh": "莺虫",
+      "oldEn": "Yellow Ant",
+      "newEn": "Small Insect"
+    },
+    {
+      "zh": "骆驼虫",
+      "oldEn": "Snakefly",
+      "newEn": "Camel Cricket"
+    },
+    {
+      "zh": "鸱鸥虫",
+      "oldEn": "Small Fly",
+      "newEn": "Owl Moth"
+    },
+    {
+      "zh": "碰到蝴蝶",
+      "oldEn": "Butterfly",
+      "newEn": "Touching Butterfly"
+    },
+    {
+      "zh": "怪鸭",
+      "oldEn": "Four Legged Duck",
+      "newEn": "Strange Duck"
+    },
+    {
+      "zh": "怪鸭仔",
+      "oldEn": "Two Headed Ducking",
+      "newEn": "Strange Duckling"
+    },
+    {
+      "zh": "怪鹅",
+      "oldEn": "Four Legged Goose",
+      "newEn": "Strange Goose"
+    },
+    {
+      "zh": "仙丹",
+      "oldEn": "Collagen",
+      "newEn": "Elixir Of Life"
+    },
+    {
+      "zh": "印度女总理",
+      "oldEn": "Lady President Of India",
+      "newEn": "Indian Prime Minister"
+    },
+    {
+      "zh": "女沙盖",
+      "oldEn": "Female Aboriginal",
+      "newEn": "Female Orang Asli"
+    },
+    {
+      "zh": "侄女",
+      "oldEn": "Nephew",
+      "newEn": "Niece"
+    },
+    {
+      "zh": "青鲛",
+      "oldEn": "Green Mackerel",
+      "newEn": "Green Shark"
+    },
+    {
+      "zh": "破头",
+      "oldEn": "Headless Body",
+      "newEn": "Broken Head"
+    },
+    {
+      "zh": "大光灯",
+      "oldEn": "Lamp",
+      "newEn": "Floodlight"
+    },
+    {
+      "zh": "香烟盒",
+      "oldEn": "Cigarette Holder",
+      "newEn": "Cigarette Case"
+    },
+    {
+      "zh": "饲养鸡鸭",
+      "oldEn": "Rearing Poulty",
+      "newEn": "Rearing Poultry"
+    },
+    {
+      "zh": "饭盏",
+      "oldEn": "Food Container",
+      "newEn": "Rice Bowl"
+    },
+    {
+      "zh": "石磨",
+      "oldEn": "Soya Bean Miller",
+      "newEn": "Stone Mill"
+    },
+    {
+      "zh": "打篮球",
+      "oldEn": "Playing Ball",
+      "newEn": "Playing Basketball"
+    },
+    {
+      "zh": "卖面粉糕",
+      "oldEn": "Selling Roti Canai",
+      "newEn": "Selling Pan Mee"
+    },
+    {
+      "zh": "光头佬",
+      "oldEn": "Bold Head",
+      "newEn": "Bald Head"
+    },
+    {
+      "zh": "一见发财",
+      "oldEn": "Chinese Ghosts",
+      "newEn": "Wealth And Prosperity"
+    },
+    {
+      "zh": "近视佬",
+      "oldEn": "Man With Spectacle",
+      "newEn": "Man With Spectacles"
+    },
+    {
+      "zh": "虹鳟",
+      "oldEn": "Red Snapper",
+      "newEn": "Rainbow Trout"
+    },
+    {
+      "zh": "孤鲷",
+      "oldEn": "Porgy Fish",
+      "newEn": "Sea Bream"
+    },
+    {
+      "zh": "早鲈",
+      "oldEn": "Perch Fish",
+      "newEn": "Bass"
+    },
+    {
+      "zh": "柳君",
+      "oldEn": "Tetra Fish",
+      "newEn": "Tetra"
+    },
+    {
+      "zh": "信里",
+      "oldEn": "Shrine Fish",
+      "newEn": "Small Fish"
+    },
+    {
+      "zh": "岛锔",
+      "oldEn": "Frog Fish",
+      "newEn": "Frogfish"
+    },
+    {
+      "zh": "鳖",
+      "oldEn": "Sea Turtle",
+      "newEn": "Soft-shelled Turtle"
+    },
+    {
+      "zh": "四不像",
+      "oldEn": "Pere Davids Deer",
+      "newEn": "Milu Deer"
+    },
+    {
+      "zh": "玩烟花",
+      "oldEn": "Playing Sparkles",
+      "newEn": "Playing Fireworks"
+    },
+    {
+      "zh": "大舢舨",
+      "oldEn": "Boat",
+      "newEn": "Large Sampan"
+    },
+    {
+      "zh": "看大戏",
+      "oldEn": "Watching Movie",
+      "newEn": "Watching Chinese Opera"
+    },
+    {
+      "zh": "洗锡米",
+      "oldEn": "Tin Ore Plant",
+      "newEn": "Washing Tin Ore"
+    },
+    {
+      "zh": "牙皂",
+      "oldEn": "Tooth Soap",
+      "newEn": "Tooth Powder"
+    },
+    {
+      "zh": "上庙烧金纸",
+      "oldEn": "Praying In Temple",
+      "newEn": "Burning Joss Paper"
+    },
+    {
+      "zh": "渔翁",
+      "oldEn": "Catch Fish",
+      "newEn": "Fisherman"
+    },
+    {
+      "zh": "马来人搬屋",
+      "oldEn": "Muslim House Moving",
+      "newEn": "Malay House Moving"
+    },
+    {
+      "zh": "摩多车相撞",
+      "oldEn": "Accident",
+      "newEn": "Motorcycle Accident"
+    },
+    {
+      "zh": "卖粟子",
+      "oldEn": "Selling Chestnut",
+      "newEn": "Selling Chestnuts"
+    },
+    {
+      "zh": "摩多与汽车相撞",
+      "oldEn": "Accident",
+      "newEn": "Motorcycle Car Collision"
+    },
+    {
+      "zh": "大光灯网心",
+      "oldEn": "Lamp Wick",
+      "newEn": "Lamp Mantle"
+    },
+    {
+      "zh": "鳖",
+      "oldEn": "Turtle",
+      "newEn": "Soft-Shelled Turtle"
+    },
+    {
+      "zh": "马来人行礼",
+      "oldEn": "Muslim Greeting",
+      "newEn": "Malay Greeting"
+    },
+    {
+      "zh": "马来人祈祷",
+      "oldEn": "Muslim Praying",
+      "newEn": "Malay Praying"
+    },
+    {
+      "zh": "添油灯",
+      "oldEn": "Pump Petrol",
+      "newEn": "Refilling Kerosene"
+    },
+    {
+      "zh": "亚答树",
+      "oldEn": "Palm Tree",
+      "newEn": "Attap Palm"
+    },
+    {
+      "zh": "添电油",
+      "oldEn": "Filling Fuel",
+      "newEn": "Refilling Fuel"
+    },
+    {
+      "zh": "蝎子蜈蚣",
+      "oldEn": "Centipede And Scorpion",
+      "newEn": "Scorpion And Centipede"
+    },
+    {
+      "zh": "糊纸袋",
+      "oldEn": "Making Paper",
+      "newEn": "Making Paper Bags"
+    },
+    {
+      "zh": "茄子",
+      "oldEn": "Brinjal",
+      "newEn": "Eggplant"
+    },
+    {
+      "zh": "蝴蝶领结",
+      "oldEn": "Bou Tie",
+      "newEn": "Bow Tie"
+    },
+    {
+      "zh": "水鸟",
+      "oldEn": "Wooden Bird",
+      "newEn": "Water Bird"
+    },
+    {
+      "zh": "加令鸟",
+      "oldEn": "Pigeon",
+      "newEn": "Myna Bird"
+    },
+    {
+      "zh": "猪仔吸奶",
+      "oldEn": "Feeding Piglets With Milk",
+      "newEn": "Piglets Suckling"
+    },
+    {
+      "zh": "菜头",
+      "oldEn": "Carrot",
+      "newEn": "Radish"
+    },
+    {
+      "zh": "牛仔吸奶",
+      "oldEn": "Feeding Calf With Milk",
+      "newEn": "Calf Suckling"
+    },
+    {
+      "zh": "羊仔吸奶",
+      "oldEn": "Feed Milk To Baby Lamb",
+      "newEn": "Lamb Suckling"
+    },
+    {
+      "zh": "脚车熄灯",
+      "oldEn": "Turn Off Bicycle Lamp",
+      "newEn": "Bicycle Lamp Off"
+    },
+    {
+      "zh": "打风",
+      "oldEn": "Pump Air",
+      "newEn": "Pumping Air"
+    },
+    {
+      "zh": "树茨",
+      "oldEn": "Topioca",
+      "newEn": "Tapioca"
+    },
+    {
+      "zh": "卖鸡毛扫",
+      "oldEn": "Sell Brush",
+      "newEn": "Selling Feather Duster"
+    }
+  ]
+}

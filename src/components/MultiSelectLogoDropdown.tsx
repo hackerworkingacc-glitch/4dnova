@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Check, ChevronDown, X, XCircle } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export interface LogoSelectOption<T extends string = string> {
   id: T;
@@ -35,6 +36,7 @@ export function MultiSelectLogoDropdown<T extends string = string>({
 }: MultiSelectLogoDropdownProps<T>) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (!open) return;
@@ -67,31 +69,32 @@ export function MultiSelectLogoDropdown<T extends string = string>({
         aria-label={ariaLabel}
         onClick={() => setOpen((v) => !v)}
         onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return;
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             setOpen((v) => !v);
           }
         }}
-        className={`flex min-h-[50px] w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-2.5 py-2 transition ${
+        className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-1.5 rounded-xl border px-2 py-1.5 transition sm:min-h-[50px] sm:gap-2 sm:px-2.5 sm:py-2 ${
           open
             ? 'border-[#C89B3C] bg-white ring-2 ring-[#C89B3C]/20'
             : 'border-[#E5DFD2] bg-[#FAF8F4] hover:border-[#C89B3C]/70 hover:bg-white'
         }`}
       >
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+        <div className="no-scrollbar flex min-w-0 flex-1 flex-nowrap items-center gap-1 overflow-x-auto sm:gap-1.5">
           {selectedOptions.length === 0 ? (
-            <span className="px-1.5 text-sm font-medium text-gray-400">{placeholder}</span>
+            <span className="truncate px-1.5 text-sm font-medium text-gray-400">{placeholder}</span>
           ) : (
             selectedOptions.map((opt) => (
               <span
                 key={opt.id}
                 title={opt.label}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#E5DFD2] bg-white py-1 pr-1 pl-1.5 shadow-2xs transition hover:border-[#C89B3C]/70"
+                className="inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-[#E5DFD2] bg-white py-0.5 pr-0.5 pl-1 shadow-2xs transition hover:border-[#C89B3C]/70 sm:gap-1 sm:py-1 sm:pr-1 sm:pl-1.5"
               >
                 <img
                   src={opt.logo}
                   alt={opt.label}
-                  className="h-6 w-6 shrink-0 rounded object-contain"
+                  className="h-5 w-5 shrink-0 rounded object-contain sm:h-6 sm:w-6"
                 />
                 <button
                   type="button"
@@ -100,16 +103,16 @@ export function MultiSelectLogoDropdown<T extends string = string>({
                     e.stopPropagation();
                     onToggle(opt.id);
                   }}
-                  className="flex h-5 w-5 items-center justify-center rounded-md text-gray-400 transition hover:bg-[#F3EFE6] hover:text-[#111827]"
+                  className="flex h-5 w-5 items-center justify-center rounded-md text-[#6B7280] transition hover:bg-[#F3EFE6] hover:text-[#111827]"
                 >
-                  <X className="h-3.5 w-3.5" strokeWidth={2.5} />
+                  <X className="h-3 w-3 sm:h-3.5 sm:w-3.5" strokeWidth={2.5} />
                 </button>
               </span>
             ))
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1 pl-1">
+        <div className="flex shrink-0 items-center gap-0.5 pl-0.5 sm:gap-1 sm:pl-1">
           {onClearAll && selectedOptions.length > 0 && (
             <button
               type="button"
@@ -119,13 +122,13 @@ export function MultiSelectLogoDropdown<T extends string = string>({
                 e.stopPropagation();
                 onClearAll();
               }}
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 transition hover:bg-[#F3EFE6] hover:text-[#111827]"
+              className="flex h-6 w-6 items-center justify-center rounded-lg text-gray-400 transition hover:bg-[#F3EFE6] hover:text-[#111827] sm:h-7 sm:w-7"
             >
               <XCircle className="h-4 w-4" />
             </button>
           )}
           <span
-            className={`flex h-7 w-7 items-center justify-center rounded-lg text-gray-500 transition ${
+            className={`flex h-6 w-6 items-center justify-center rounded-lg text-gray-500 transition sm:h-7 sm:w-7 ${
               open ? 'bg-[#FBF5E6] text-[#9A7020]' : ''
             }`}
           >
@@ -161,9 +164,9 @@ export function MultiSelectLogoDropdown<T extends string = string>({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-2 py-1 text-xs font-bold text-[#9A7020] hover:bg-[#FBF5E6]"
+                className="rounded-lg border border-[#E5DFD2] bg-white px-2.5 py-1 text-xs font-bold text-[#9A7020] transition hover:border-[#C89B3C] hover:bg-[#FBF5E6]"
               >
-                ✓
+                {t('Done', '完成')}
               </button>
             </div>
           )}

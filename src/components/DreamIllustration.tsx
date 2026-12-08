@@ -1,45 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  Sparkles,
-  Car,
-  Plane,
-  Ship,
-  Home,
-  Coins,
-  Crown,
-  Flame,
-  Droplets,
-  CloudRain,
-  Sun,
-  Moon,
-  TreePine,
-  Flower2,
-  Fish,
-  Bird,
-  Bug,
-  Cat,
-  Dog,
-  Utensils,
-  Coffee,
-  Wine,
-  Sword,
-  Scissors,
-  Watch,
-  Smartphone,
-  BookOpen,
-  Music,
-  Heart,
-  Users,
-  Shield,
-  Shirt,
-  Gem,
-  Mountain,
-  Compass,
-  ZoomIn,
-  X
-} from 'lucide-react';
+import { Sparkles, ZoomIn, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { DICT_SOURCE_MAP } from '../constants/operators';
+import { getCachedArtManifest, loadArtManifest, type DictArtManifest } from '../utils/staticData';
 import type { DictSourceKey } from '../types/lottery';
 
 interface DreamIllustrationProps {
@@ -50,33 +14,6 @@ interface DreamIllustrationProps {
   compact?: boolean;
 }
 
-interface DictArtManifest {
-  version: number;
-  sheetsCount: number;
-  covered: number;
-  // [sheetId, slot] for 2x2 quad, or [sheetId, slot, 4] for 4x4 16-panel sheet
-  map: Record<string, [string, number] | [string, number, number]>;
-  // Optional pixel-exact crop boxes keyed by `${sheetId}:${slot}` -> [cx_10k, cy_10k, size_10k]
-  crops?: Record<string, [number, number, number]>;
-}
-
-let manifestCache: DictArtManifest | null = null;
-let manifestPromise: Promise<DictArtManifest | null> | null = null;
-
-function loadArtManifest(): Promise<DictArtManifest | null> {
-  if (manifestCache) return Promise.resolve(manifestCache);
-  if (!manifestPromise) {
-    manifestPromise = fetch('/data/dict-art-manifest.json?v=6', { cache: 'no-cache' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: DictArtManifest | null) => {
-        if (data && data.map) manifestCache = data;
-        return manifestCache;
-      })
-      .catch(() => null);
-  }
-  return manifestPromise;
-}
-
 function normalizeConceptKey(en = '', zh = ''): string {
   const cleanZh = String(zh || '').trim().replace(/\s+/g, '');
   if (cleanZh && cleanZh !== '—' && cleanZh !== '-') return `zh:${cleanZh}`;
@@ -85,7 +22,6 @@ function normalizeConceptKey(en = '', zh = ''): string {
   return '';
 }
 
-// Exact crop positions (trims ~1.5% on each side so gridlines never peek into the card!)
 const SLOT_BG_2X2: Record<number, string> = {
   0: '1% 1%',
   1: '99% 1%',
@@ -93,7 +29,6 @@ const SLOT_BG_2X2: Record<number, string> = {
   3: '99% 99%'
 };
 
-// For 4x4 sheet with backgroundSize 414% 414%: cell centers cleanly trimmed inside 25%/50%/75% gridlines
 const GRID4_POS = ['0.52%', '33.51%', '66.49%', '99.48%'];
 function getBgStyleForSheet(
   sheetId: string,
@@ -131,45 +66,6 @@ function getBgStyleForSheet(
   };
 }
 
-function pickIcon(text: string) {
-  const s = text.toLowerCase();
-  if (/car|bus|truck|taxi|lorry|motor|bike|train|wheel|车|驾/.test(s)) return Car;
-  if (/plane|flight|airport|rocket|fly|机|飞/.test(s)) return Plane;
-  if (/boat|ship|ferry|sail|anchor|船|舟/.test(s)) return Ship;
-  if (/house|home|building|hotel|temple|palace|door|bridge|屋|房|楼|庙|桥|门/.test(s)) return Home;
-  if (/money|coin|bank|cash|dollar|rich|wealth|lottery|钱|财|银|币/.test(s)) return Coins;
-  if (/gold|diamond|ring|jewel|pearl|treasure|金|钻|宝|戒|玉/.test(s)) return Gem;
-  if (/king|queen|emperor|prince|crown|dragon|phoenix|王|帝|皇|龙|凤/.test(s)) return Crown;
-  if (/fire|burn|candle|lamp|light|explosion|火|灯|烛|燃/.test(s)) return Flame;
-  if (/rain|storm|thunder|typhoon|雨|雷|暴/.test(s)) return CloudRain;
-  if (/water|river|sea|ocean|swim|well|bath|水|河|海|游|洗/.test(s)) return Droplets;
-  if (/sun|day|dawn|bright|日|阳|晴/.test(s)) return Sun;
-  if (/moon|night|star|sky|月|星|夜/.test(s)) return Moon;
-  if (/mountain|hill|forest|island|山|峰|岛/.test(s)) return Mountain;
-  if (/tree|wood|bamboo|leaf|树|木|竹|林/.test(s)) return TreePine;
-  if (/flower|rose|lotus|fruit|apple|durian|mango|花|果|莲/.test(s)) return Flower2;
-  if (/fish|shrimp|crab|lobster|prawn|shark|whale|arowana|鱼|虾|蟹/.test(s)) return Fish;
-  if (/bird|chicken|duck|eagle|owl|pigeon|rooster|swan|鸟|鸡|鸭|鹅|鹰|鸽/.test(s)) return Bird;
-  if (/insect|ant|bee|butterfly|spider|worm|mosquito|虫|蚁|蜂|蝶/.test(s)) return Bug;
-  if (/cat|tiger|lion|leopard|panther|猫|虎|狮|豹/.test(s)) return Cat;
-  if (/dog|wolf|fox|puppy|狗|犬|狼|狐/.test(s)) return Dog;
-  if (/knife|cutter|scissor|axe|剪|裁/.test(s)) return Scissors;
-  if (/sword|gun|spear|arrow|weapon|war|soldier|刀|剑|枪|炮|战|兵/.test(s)) return Sword;
-  if (/watch|clock|time|表|钟/.test(s)) return Watch;
-  if (/phone|computer|tv|radio|camera|电|话|视|机/.test(s)) return Smartphone;
-  if (/book|pen|letter|school|exam|paper|书|笔|纸|学|考/.test(s)) return BookOpen;
-  if (/music|song|dance|drum|piano|guitar|歌|舞|鼓|琴|乐/.test(s)) return Music;
-  if (/wine|beer|cocktail|drink|alcohol|酒|饮/.test(s)) return Wine;
-  if (/tea|coffee|cup|茶|咖|杯/.test(s)) return Coffee;
-  if (/food|rice|eat|noodle|cake|meat|egg|bread|soup|饭|菜|肉|蛋|面|吃|饼|汤/.test(s)) return Utensils;
-  if (/love|wedding|marry|kiss|heart|婚|爱|亲|心/.test(s)) return Heart;
-  if (/police|guard|army|judge|doctor|警|官|医|护/.test(s)) return Shield;
-  if (/hat|clothes|shirt|shoe|dress|coat|umbrella|帽|衣|鞋|裤|裙|伞/.test(s)) return Shirt;
-  if (/man|woman|baby|child|family|friend|mother|father|ghost|god|人|男|女|老|少|父|母|子|鬼|神|佛/.test(s)) return Users;
-  if (/compass|map|road|travel|路|行|游/.test(s)) return Compass;
-  return Sparkles;
-}
-
 const SOURCE_ACCENT: Record<DictSourceKey, { ring: string; bg: string; icon: string; stamp: string }> = {
   magnum: {
     ring: 'ring-[#EAB308]/40',
@@ -197,16 +93,8 @@ const SOURCE_ACCENT: Record<DictSourceKey, { ring: string; bg: string; icon: str
   }
 };
 
-// Dedicated singular/disambiguated artwork overrides keyed by `${zh}|${en.toLowerCase()}`
 const EXACT_OVERRIDES: Record<string, string> = {
   '金条|gold bar': '/images/dict-overrides/gold-bar-single.webp'
-};
-
-const SOURCE_META: Record<DictSourceKey, { name: string; logo: string }> = {
-  magnum: { name: 'Magnum', logo: '/images/logo_magnum.gif' },
-  sportstoto: { name: 'Toto', logo: '/images/logo_toto.gif' },
-  damacai: { name: 'Damacai', logo: '/images/logo_damacai.gif' },
-  tpk: { name: '大伯公 3D', logo: '/images/tpk.jpg' }
 };
 
 export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
@@ -217,8 +105,10 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
   compact = false
 }) => {
   const { isZh, t } = useLanguage();
-  const [manifest, setManifest] = useState<DictArtManifest | null>(manifestCache);
+  const [manifest, setManifest] = useState<DictArtManifest | null>(() => getCachedArtManifest());
   const [zoomed, setZoomed] = useState(false);
+  const [inView, setInView] = useState(() => compact || typeof IntersectionObserver === 'undefined');
+  const containerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (!manifest) {
@@ -227,6 +117,31 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
       });
     }
   }, [manifest]);
+
+  const exactOverrideKey = `${String(zh || '').trim()}|${String(en || '').trim().toLowerCase()}`;
+  const overrideUrl = EXACT_OVERRIDES[exactOverrideKey];
+  const conceptKey = normalizeConceptKey(en, zh);
+  const artHit = conceptKey && manifest?.map ? manifest.map[conceptKey] : undefined;
+  const hasArt = Boolean(overrideUrl || artHit);
+
+  // Defer downloading 4K sprite sheets until the illustration card scrolls near the viewport.
+  // Must re-run when hasArt flips true (e.g. manifest cached before async dictShard arrives).
+  useEffect(() => {
+    if (inView || !hasArt || typeof IntersectionObserver === 'undefined') return;
+    const el = containerRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true);
+          obs.disconnect();
+        }
+      },
+      { root: null, rootMargin: '280px 0px', threshold: 0 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [inView, hasArt]);
 
   useEffect(() => {
     if (!zoomed) return;
@@ -245,6 +160,7 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
   const openZoom = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    setInView(true);
     setZoomed(true);
   };
 
@@ -257,7 +173,8 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
   };
 
   const caption = isZh ? zh || en || '—' : en || zh || '—';
-  const srcMeta = SOURCE_META[source] || SOURCE_META.tpk;
+  const srcMeta = DICT_SOURCE_MAP[source] || DICT_SOURCE_MAP.tpk;
+  const srcDisplayName = isZh ? srcMeta.nameZh : srcMeta.name;
 
   const renderLightbox = (artNode: React.ReactNode) => {
     if (!zoomed || typeof document === 'undefined') return null;
@@ -267,18 +184,17 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
         onClick={closeZoom}
         role="dialog"
         aria-modal="true"
-        aria-label={`${srcMeta.name} ${num} ${caption}`}
+        aria-label={`${srcDisplayName} ${num} ${caption}`}
       >
         <div
           className="animate-tab-enter relative w-full max-w-[440px] overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-2xl sm:max-w-[500px]"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Header */}
           <div className="flex items-center justify-between border-b border-[#EFECE4] bg-[#FAF8F4] px-4 py-3 sm:px-5">
             <div className="flex items-center gap-2.5">
-              <img src={srcMeta.logo} alt={srcMeta.name} className="h-6 w-6 rounded object-contain" />
-              <span className="text-base font-extrabold text-[#111827]">{srcMeta.name}</span>
-              <span className="font-mono-num rounded-md bg-[#0F1218] px-2.5 py-0.5 text-base font-extrabold text-[#E6B958]">
+              <img src={srcMeta.logo} alt={srcDisplayName} className="h-6 w-6 rounded object-contain" />
+              <span className="text-[15px] font-extrabold text-[#111827] sm:text-base">{srcDisplayName}</span>
+              <span className="font-mono-num rounded-md bg-[#0F1218] px-2.5 py-0.5 text-sm font-extrabold text-[#E6B958]">
                 {num}
               </span>
             </div>
@@ -292,16 +208,14 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
             </button>
           </div>
 
-          {/* Enlarged Artwork */}
           <div className="bg-[#FAF6EC] p-3.5 sm:p-4">
             <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-[#E6DCC6] shadow-md">
               {artNode}
             </div>
           </div>
 
-          {/* Large Readable Caption */}
           <div className="border-t border-[#EFECE4] bg-white px-5 py-4 text-center">
-            <div className="text-xl leading-relaxed font-bold tracking-wide text-[#111827] break-words sm:text-2xl">
+            <div className="text-[18px] leading-relaxed font-bold tracking-wide text-[#111827] break-words sm:text-xl">
               {caption}
             </div>
             <p className="mt-1.5 text-xs font-medium text-[#6B7280]">
@@ -314,13 +228,12 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
     );
   };
 
-  const exactOverrideKey = `${String(zh || '').trim()}|${String(en || '').trim().toLowerCase()}`;
-  const overrideUrl = EXACT_OVERRIDES[exactOverrideKey];
   if (overrideUrl) {
     const sizeCls = compact ? 'h-24 w-24' : 'w-full aspect-square';
     return (
       <>
         <button
+          ref={containerRef}
           type="button"
           onClick={openZoom}
           className={`group btn-tactile relative block cursor-zoom-in overflow-hidden rounded-xl border border-[#E6DCC6] bg-[#FAF6EC] shadow-sm ring-1 ring-[#C89B3C]/20 focus:ring-2 focus:ring-[#C89B3C] focus:outline-none ${sizeCls}`}
@@ -330,6 +243,7 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
             src={overrideUrl}
             alt={`${num} ${en} ${zh}`.trim()}
             loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
           <span className="pointer-events-none absolute right-1.5 bottom-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/45 text-white opacity-75 backdrop-blur-2xs transition group-hover:opacity-100">
@@ -343,9 +257,6 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
     );
   }
 
-  const conceptKey = normalizeConceptKey(en, zh);
-  const artHit = conceptKey && manifest?.map ? manifest.map[conceptKey] : undefined;
-
   if (artHit) {
     const [sheetId, slot, grid = 2] = artHit;
     const crop = manifest?.crops?.[`${sheetId}:${slot}`];
@@ -354,12 +265,17 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
     return (
       <>
         <button
+          ref={containerRef}
           type="button"
           onClick={openZoom}
           className={`group btn-tactile relative block cursor-zoom-in overflow-hidden rounded-xl border border-[#E6DCC6] bg-[#FAF6EC] shadow-sm ring-1 ring-[#C89B3C]/20 focus:ring-2 focus:ring-[#C89B3C] focus:outline-none ${sizeCls}`}
           aria-label={t(`Enlarge ${num} ${caption}`, `点击放大 ${num} ${caption}`)}
         >
-          <div className="h-full w-full transition-transform duration-300 group-hover:scale-105" style={bgStyle} />
+          {inView ? (
+            <div className="h-full w-full transition-transform duration-300 group-hover:scale-105" style={bgStyle} />
+          ) : (
+            <div className="h-full w-full animate-pulse bg-[#F3EAD3]/70" />
+          )}
           <span className="pointer-events-none absolute right-1.5 bottom-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/45 text-white opacity-75 backdrop-blur-2xs transition group-hover:opacity-100">
             <ZoomIn className="h-3.5 w-3.5" />
           </span>
@@ -369,7 +285,6 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
     );
   }
 
-  const Icon = pickIcon(`${en} ${zh}`);
   const theme = SOURCE_ACCENT[source] || SOURCE_ACCENT.tpk;
   const sealChar = (zh || '').replace(/[^\u4e00-\u9fff]/g, '').slice(0, 1) || num.slice(-1);
 
@@ -383,7 +298,7 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
       <div className="pointer-events-none absolute -top-3 -right-3 h-12 w-12 rounded-full bg-white/50 blur-md" />
       <div className="pointer-events-none absolute -bottom-3 -left-3 h-10 w-10 rounded-full bg-[#C89B3C]/10 blur-md" />
 
-      <Icon className={`${compact ? 'h-9 w-9' : 'h-14 w-14'} ${theme.icon} drop-shadow-2xs`} strokeWidth={1.65} />
+      <Sparkles className={`${compact ? 'h-9 w-9' : 'h-14 w-14'} ${theme.icon} drop-shadow-2xs`} strokeWidth={1.65} />
 
       <span
         className={`absolute right-2 bottom-2 rounded-md px-2 py-0.5 text-xs leading-none font-bold shadow-2xs ${theme.stamp}`}

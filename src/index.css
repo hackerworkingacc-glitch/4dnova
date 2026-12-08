@@ -8,6 +8,19 @@
   }
 }
 
+/* Hide viewport scrollbar on mobile/tablet (<1024px) so narrow screens never lose 15-17px gutter */
+@media (max-width: 1023px) {
+  html,
+  body {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 .font-mono-num {
   font-family: "JetBrains Mono", "Plus Jakarta Sans", ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
@@ -188,6 +201,23 @@ button:not(:disabled):active,
   display: inline-block;
   vertical-align: middle;
   margin-right: 0.5rem;
+}
+.prose-4dnova .panel {
+  border: 1px solid #E5DFD2;
+  border-radius: 12px;
+  margin: 1rem 0;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+.prose-4dnova .panel-heading {
+  background: #F1EDE4;
+  color: #4A3C22;
+  font-weight: 700;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid #E5DFD2;
+}
+.prose-4dnova .panel-body {
+  padding: 0.9rem 1rem;
 }
 
 /* Styled rendering for legacy past-draw HTML fragments inside modern 4DNova cards */

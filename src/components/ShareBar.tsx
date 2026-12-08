@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { toCanvas } from 'html-to-image';
 import {
   Share2,
   Copy,
@@ -90,6 +89,7 @@ async function renderBrandedCardSnapshot(
   el: HTMLElement,
   isZh: boolean
 ): Promise<{ blob: Blob; dataUrl: string }> {
+  const { toCanvas } = await import('html-to-image');
   const cardCanvas = await toCanvas(el, {
     pixelRatio: 2,
     cacheBust: true,
@@ -157,7 +157,9 @@ async function renderBrandedCardSnapshot(
   ctx.fillStyle = '#D1D5DB';
   ctx.font = '600 18px ui-monospace, SFMono-Regular, Menlo, monospace';
   ctx.textAlign = 'right';
-  ctx.fillText('dresults-4f6ef.web.app', fx + fw - 22, footerY + fh / 2);
+  const hostLabel =
+    typeof window !== 'undefined' && window.location.host ? window.location.host : 'dresults-4f6ef.web.app';
+  ctx.fillText(hostLabel, fx + fw - 22, footerY + fh / 2);
 
   const dataUrl = out.toDataURL('image/png');
   const blob = await new Promise<Blob>((resolve, reject) =>
@@ -184,6 +186,13 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
   const [capturing, setCapturing] = useState(false);
   const [snapUrl, setSnapUrl] = useState<string | null>(null);
   const [snapBlob, setSnapBlob] = useState<Blob | null>(null);
+  const flashTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current) window.clearTimeout(flashTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -230,7 +239,8 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
 
   const flashMsg = (msg: string, durationMs = 3600) => {
     setFeedback({ kind: 'info', msg });
-    window.setTimeout(() => setFeedback({ kind: 'none', msg: '' }), durationMs);
+    if (flashTimerRef.current) window.clearTimeout(flashTimerRef.current);
+    flashTimerRef.current = window.setTimeout(() => setFeedback({ kind: 'none', msg: '' }), durationMs);
   };
 
   const makePngFile = () => (snapBlob ? new File([snapBlob], cleanFileName, { type: 'image/png' }) : null);
@@ -340,7 +350,7 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
   const handlePlatformClick = async (
     e: React.MouseEvent,
     platform: 'whatsapp' | 'telegram' | 'facebook' | 'x',
-    fallbackUrl: string
+    _fallbackUrl: string
   ) => {
     // On mobile (iOS / Android) when a snapshot image exists: send the PURE HD PNG IMAGE directly!
     if (captureRef && snapBlob && canShareImageFile()) {
@@ -348,20 +358,20 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
       await handleShareImageNative();
       return;
     }
-    // On Desktop PC when a snapshot image exists: copy the HD PNG image into clipboard too, then open web share!
+    // On Desktop PC when a snapshot image exists: let native <a target="_blank"> open synchronously (avoids popup blockers)
+    // while copying the HD PNG image into clipboard in parallel.
     if (captureRef && snapBlob && (platform === 'whatsapp' || platform === 'telegram')) {
-      e.preventDefault();
-      const copiedImg = await copyImageBlobSafe(snapBlob);
-      if (copiedImg) {
-        flashMsg(
-          t(
-            `HD Snapshot copied! Opening ${platform === 'whatsapp' ? 'WhatsApp' : 'Telegram'} — press Ctrl+V in any chat to send the image.`,
-            `高清成绩图已复制！正在打开 ${platform === 'whatsapp' ? 'WhatsApp' : 'Telegram'}，聊天框按 Ctrl+V 即可直接发送图片！`
-          ),
-          5000
-        );
-      }
-      window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+      void copyImageBlobSafe(snapBlob).then((copiedImg) => {
+        if (copiedImg) {
+          flashMsg(
+            t(
+              `HD Snapshot copied! Opening ${platform === 'whatsapp' ? 'WhatsApp' : 'Telegram'} — press Ctrl+V in any chat to send the image.`,
+              `高清成绩图已复制！正在打开 ${platform === 'whatsapp' ? 'WhatsApp' : 'Telegram'}，聊天框按 Ctrl+V 即可直接发送图片！`
+            ),
+            5000
+          );
+        }
+      });
     }
   };
 
@@ -369,7 +379,7 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
     variant === 'card-dark'
       ? 'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/10 text-[#111827] ring-1 ring-black/15 transition hover:bg-black/20 active:scale-95'
       : variant === 'pill'
-        ? 'inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#E5DFD2] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111827] shadow-2xs transition hover:border-[#C89B3C] hover:bg-[#FBF5E6]'
+        ? 'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[#E5DFD2] bg-white px-3 text-xs font-bold text-[#111827] shadow-2xs transition hover:border-[#C89B3C] hover:bg-[#FBF5E6]'
         : 'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/25 backdrop-blur-xs transition hover:bg-white/25 active:scale-95';
 
   return (

@@ -402,40 +402,47 @@ function forceSyncAllRegionsToFirestore() {
 function syncLiveToFirestore() {
   if (!isLiveDrawWindowMYT()) return;
 
-  var myt = getMYTNow();
-  var dow = myt.getUTCDay(); // 0=Sun, 2=Tue, 3=Wed, 6=Sat
-  var checkEastSg = dow === 0 || dow === 2 || dow === 3 || dow === 6;
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
 
-  var started = Date.now();
-  var maxRunMs = 48000; // stay safely under 1-minute trigger cadence
+  try {
+    var myt = getMYTNow();
+    var dow = myt.getUTCDay(); // 0=Sun, 2=Tue, 3=Wed, 6=Sat
+    var checkEastSg = dow === 0 || dow === 2 || dow === 3 || dow === 6;
 
-  while (Date.now() - started < maxRunMs) {
-    try {
-      var westRaw = fetchFeedText(FEED_MAP.west_en);
-      var westObj = westRaw ? JSON.parse(westRaw) : null;
-      if (westRaw) {
-        // Push West MY if changed
-        var wHash = md5Hex(westRaw);
-        var cache = CacheService.getScriptCache();
-        if (cache.get('fs_hash_v4_west') !== wHash) {
-          var westZh = fetchFeedText(FEED_MAP.west_zh) || westRaw;
-          var wLive = detectRegionLive(westObj, 'west');
-          if (writeLiveDocToFirestore('west', westRaw, westZh, wLive, wHash)) {
-            cache.put('fs_hash_v4_west', wHash, 21600);
+    var started = Date.now();
+    var maxRunMs = 48000; // stay safely under 1-minute trigger cadence
+
+    while (Date.now() - started < maxRunMs) {
+      try {
+        var westRaw = fetchFeedText(FEED_MAP.west_en);
+        var westObj = westRaw ? JSON.parse(westRaw) : null;
+        if (westRaw) {
+          // Push West MY if changed
+          var wHash = md5Hex(westRaw);
+          var cache = CacheService.getScriptCache();
+          if (cache.get('fs_hash_v4_west') !== wHash) {
+            var westZh = fetchFeedText(FEED_MAP.west_zh) || westRaw;
+            var wLive = detectRegionLive(westObj, 'west');
+            if (writeLiveDocToFirestore('west', westRaw, westZh, wLive, wHash)) {
+              cache.put('fs_hash_v4_west', wHash, 21600);
+            }
           }
         }
+        // ALWAYS poll all 4 daily Cambodia operators (Grand Dragon, Nine Lotto, Perdana, Lucky Hari Hari)!
+        syncRegionIfChanged('cambodia', false, westObj);
+        if (checkEastSg) {
+          syncRegionIfChanged('east', false);
+          syncRegionIfChanged('sg', false);
+        }
+      } catch (err) {
+        Logger.log('Live poll tick error: ' + err);
       }
-      // ALWAYS poll all 4 daily Cambodia operators (Grand Dragon, Nine Lotto, Perdana, Lucky Hari Hari)!
-      syncRegionIfChanged('cambodia', false, westObj);
-      if (checkEastSg) {
-        syncRegionIfChanged('east', false);
-        syncRegionIfChanged('sg', false);
-      }
-    } catch (err) {
-      Logger.log('Live poll tick error: ' + err);
+      if (Date.now() - started >= maxRunMs) break;
+      Utilities.sleep(4000);
     }
-    if (Date.now() - started >= maxRunMs) break;
-    Utilities.sleep(4000);
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -474,86 +481,93 @@ function checkAndArchiveIfComplete() {
   var mins = myt.getUTCHours() * 60 + myt.getUTCMinutes();
   if (mins < 1185 || mins > 1380) return;
 
-  var yyyy = myt.getUTCFullYear();
-  var mmNum = myt.getUTCMonth();
-  var ddNum = myt.getUTCDate();
-  var ddStr = (ddNum < 10 ? '0' : '') + ddNum;
-  var isoToday = yyyy + '-' + (mmNum + 1 < 10 ? '0' : '') + (mmNum + 1) + '-' + ddStr;
-  var ddToken = ddStr + '-' + MONTHS_SHORT[mmNum] + '-' + yyyy;
-  var dow = myt.getUTCDay();
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
 
-  var props = PropertiesService.getScriptProperties();
-  if (props.getProperty('LAST_ARCHIVED_DATE') === isoToday) {
-    return;
-  }
+  try {
+    var yyyy = myt.getUTCFullYear();
+    var mmNum = myt.getUTCMonth();
+    var ddNum = myt.getUTCDate();
+    var ddStr = (ddNum < 10 ? '0' : '') + ddNum;
+    var isoToday = yyyy + '-' + (mmNum + 1 < 10 ? '0' : '') + (mmNum + 1) + '-' + ddStr;
+    var ddToken = ddStr + '-' + MONTHS_SHORT[mmNum] + '-' + yyyy;
+    var dow = myt.getUTCDay();
 
-  var west = fetchFeedJson(FEED_MAP.west_en) || {};
-  var east = fetchFeedJson(FEED_MAP.east_en) || {};
-  var sg = fetchFeedJson(FEED_MAP.sg_en) || {};
-  var camb = buildCambodiaLiveObject('en', west) || {};
-
-  var allOps = {
-    M: west.M,
-    D: west.D,
-    T: west.T,
-    G: camb.G || west.G,
-    N: camb.N || west.N,
-    P: camb.P,
-    H: camb.H,
-    K: east.K,
-    B: east.B,
-    W: east.W,
-    S: sg.S
-  };
-
-  var expected = { G: true, N: true, P: true, H: true };
-  if (dow === 0 || dow === 3 || dow === 6) {
-    expected.M = true;
-    expected.D = true;
-    expected.T = true;
-    expected.K = true;
-    expected.B = true;
-    expected.W = true;
-    expected.S = true;
-  }
-  var opKeys = Object.keys(allOps);
-  for (var k = 0; k < opKeys.length; k++) {
-    var code = opKeys[k];
-    var opObj = allOps[code];
-    if (opObj && typeof opObj.DD === 'string' && opObj.DD.indexOf(ddToken) !== -1) {
-      expected[code] = true;
+    var props = PropertiesService.getScriptProperties();
+    if (props.getProperty('LAST_ARCHIVED_DATE') === isoToday) {
+      return;
     }
-  }
 
-  var pending = [];
-  var expectedCodes = Object.keys(expected);
-  for (var eIdx = 0; eIdx < expectedCodes.length; eIdx++) {
-    var c = expectedCodes[eIdx];
-    var opData = allOps[c];
-    var hasTodayDate = opData && typeof opData.DD === 'string' && opData.DD.indexOf(ddToken) !== -1;
-    if (!hasTodayDate || !isOperatorComplete(opData)) {
-      pending.push(c);
+    var west = fetchFeedJson(FEED_MAP.west_en) || {};
+    var east = fetchFeedJson(FEED_MAP.east_en) || {};
+    var sg = fetchFeedJson(FEED_MAP.sg_en) || {};
+    var camb = buildCambodiaLiveObject('en', west) || {};
+
+    var allOps = {
+      M: west.M,
+      D: west.D,
+      T: west.T,
+      G: camb.G || west.G,
+      N: camb.N || west.N,
+      P: camb.P,
+      H: camb.H,
+      K: east.K,
+      B: east.B,
+      W: east.W,
+      S: sg.S
+    };
+
+    var expected = { G: true, N: true, P: true, H: true };
+    if (dow === 0 || dow === 3 || dow === 6) {
+      expected.M = true;
+      expected.D = true;
+      expected.T = true;
+      expected.K = true;
+      expected.B = true;
+      expected.W = true;
+      expected.S = true;
     }
-  }
-
-  var isSafetyFallbackTime = mins >= 1350; // 22:30 MYT safety fallback
-
-  if (pending.length === 0 || isSafetyFallbackTime) {
-    // Also do a final Firestore sync so all 3 live docs hold the finalized draw
-    forceSyncAllRegionsToFirestore();
-    Logger.log(
-      'Triggering archive for ' +
-        isoToday +
-        (pending.length === 0
-          ? ' (ALL operators 23/23 complete!)'
-          : ' (22:30 safety fallback, pending: ' + pending.join(',') + ')')
-    );
-    var ok = triggerDailyArchive();
-    if (ok) {
-      props.setProperty('LAST_ARCHIVED_DATE', isoToday);
+    var opKeys = Object.keys(allOps);
+    for (var k = 0; k < opKeys.length; k++) {
+      var code = opKeys[k];
+      var opObj = allOps[code];
+      if (opObj && typeof opObj.DD === 'string' && opObj.DD.indexOf(ddToken) !== -1) {
+        expected[code] = true;
+      }
     }
-  } else {
-    Logger.log('Waiting for operators to finish today (' + isoToday + '): ' + pending.join(', '));
+
+    var pending = [];
+    var expectedCodes = Object.keys(expected);
+    for (var eIdx = 0; eIdx < expectedCodes.length; eIdx++) {
+      var c = expectedCodes[eIdx];
+      var opData = allOps[c];
+      var hasTodayDate = opData && typeof opData.DD === 'string' && opData.DD.indexOf(ddToken) !== -1;
+      if (!hasTodayDate || !isOperatorComplete(opData)) {
+        pending.push(c);
+      }
+    }
+
+    var isSafetyFallbackTime = mins >= 1350; // 22:30 MYT safety fallback
+
+    if (pending.length === 0 || isSafetyFallbackTime) {
+      // Also do a final Firestore sync so all 3 live docs hold the finalized draw
+      forceSyncAllRegionsToFirestore();
+      Logger.log(
+        'Triggering archive for ' +
+          isoToday +
+          (pending.length === 0
+            ? ' (ALL operators 23/23 complete!)'
+            : ' (22:30 safety fallback, pending: ' + pending.join(',') + ')')
+      );
+      var ok = triggerDailyArchive();
+      if (ok) {
+        props.setProperty('LAST_ARCHIVED_DATE', isoToday);
+      }
+    } else {
+      Logger.log('Waiting for operators to finish today (' + isoToday + '): ' + pending.join(', '));
+    }
+  } finally {
+    lock.releaseLock();
   }
 }
 

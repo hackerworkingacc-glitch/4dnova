@@ -102,15 +102,25 @@ function main() {
     }
   }
 
+  // Build per-date operator bitmask (aligned with OP_CODES) so PastResultsPage can filter & disable non-draw dates per operator in O(1)
+  const opBitMap = Object.fromEntries(OP_CODES.map((c, i) => [c, 1 << i]));
+  const dateOpMask = new Map();
+  for (const r of allDrawRows) {
+    const bit = opBitMap[r.operator_code];
+    if (bit) {
+      dateOpMask.set(r.draw_date, (dateOpMask.get(r.draw_date) || 0) | bit);
+    }
+  }
+
   const allPastDates = [...allPastDatesSet].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
-  const myDates = [...mySgDatesSet].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+  const masks = allPastDates.map((d) => dateOpMask.get(d) || 0);
 
   for (const [ym, obj] of Object.entries(byMonth)) {
     fs.writeFileSync(path.join(PAST_DIR, `${ym}.json`), JSON.stringify(obj));
   }
   fs.writeFileSync(
     path.join(DATA_DIR, 'past-index.json'),
-    JSON.stringify({ dates: allPastDates, myDates })
+    JSON.stringify({ dates: allPastDates, ops: OP_CODES, masks })
   );
 
   // 2. Export 64 canonical-permutation shards for all-time 4D History!

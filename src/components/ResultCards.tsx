@@ -2,6 +2,8 @@ import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import type { Standard4DFeed } from '../types/lottery';
 import { useLanguage } from '../context/LanguageContext';
+import { localizeZodiac } from '../constants/operators';
+import { formatDrawDate } from '../utils/dateFormat';
 import { ShareMenuButton } from './ShareBar';
 
 interface NumberCellProps {
@@ -28,8 +30,8 @@ const NumberCell: React.FC<NumberCellProps> = ({
 
   const cls =
     size === 'hero'
-      ? 'font-mono-num text-[31px] sm:text-[34px] font-extrabold tracking-tight text-[#111827] leading-none py-1'
-      : 'font-mono-num text-[19px] sm:text-[20px] font-bold text-[#1F2937]';
+      ? 'font-mono-num text-[26px] sm:text-[32px] font-extrabold tracking-tight text-[#111827] leading-none py-1'
+      : 'font-mono-num text-[18px] sm:text-xl font-bold text-[#1F2937]';
 
   const revealAnim = isNew
     ? size === 'hero'
@@ -94,9 +96,10 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
   jp2Label,
   flashKeys
 }) => {
-  const { t } = useLanguage();
+  const { isZh, t } = useLanguage();
   const cardRef = useRef<HTMLElement>(null);
   const isLive = data?.LS === '1';
+  const ddDisplay = formatDrawDate(data?.DD, isZh);
 
   const specials = Array.from({ length: specialCount }, (_, i) => ({
     key: `S${i + 1}`,
@@ -119,13 +122,13 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
 
   const shareVariant = headerText.includes('111827') ? 'card-dark' : 'card-light';
   const shareText = (() => {
-    const datePart = [data?.DD, data?.DN].filter(Boolean).join(' · ');
+    const datePart = [ddDisplay !== '—' ? ddDisplay : '', data?.DN].filter(Boolean).join(' · ');
     const lines = [
       `${title}${datePart ? ` (${datePart})` : ''}`,
       `${t('1st', '首奖')}: ${data?.P1 || '----'} | ${t('2nd', '二奖')}: ${data?.P2 || '----'} | ${t('3rd', '三奖')}: ${data?.P3 || '----'}`
     ];
     if (showZodiac && data?.ZODIAC) {
-      lines.push(`${t('Zodiac', '生肖')}: ${data.ZODIAC}`);
+      lines.push(`${t('Zodiac', '生肖')}: ${localizeZodiac(data.ZODIAC, isZh)}`);
     }
     const specNums = specials.map((s) => s.val).filter((v) => v && v !== '----');
     if (specNums.length > 0) {
@@ -149,15 +152,15 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
       className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] transition-shadow hover:shadow-[0_8px_28px_-6px_rgba(17,24,39,0.1)]"
     >
       {/* Operator Brand Header */}
-      <div className={`flex items-center justify-between gap-2.5 px-4 py-3 ${headerBg} ${headerText}`}>
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1 shadow-xs">
+      <div className={`flex items-center justify-between gap-2 px-3.5 py-3 sm:px-4 ${headerBg} ${headerText}`}>
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
             <img src={logo} alt={title} className="h-full w-full object-contain" />
           </div>
           <div className="min-w-0">
-            <h2 className="truncate text-[18px] font-extrabold leading-tight">{title}</h2>
-            <p className="mt-0.5 truncate text-[13px] font-semibold opacity-95">
-              {data?.DD || '—'} {data?.DN ? `· ${data.DN}` : ''}
+            <h2 className="truncate text-[15px] font-extrabold leading-tight sm:text-base">{title}</h2>
+            <p className="mt-0.5 truncate text-xs font-semibold opacity-95">
+              {ddDisplay} {data?.DN ? `· ${data.DN}` : ''}
             </p>
           </div>
         </div>
@@ -202,8 +205,8 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
           { key: 'P2', label: t('2nd Prize', '二奖'), val: data?.P2, prev: prevData?.P2 },
           { key: 'P3', label: t('3rd Prize', '三奖'), val: data?.P3, prev: prevData?.P3 }
         ].map((prize) => (
-          <div key={prize.key} className="flex flex-col items-center px-1.5 py-3.5 text-center">
-            <span className="mb-1.5 text-[13px] font-extrabold tracking-wide text-[#5C4B2C] uppercase">
+          <div key={prize.key} className="flex flex-col items-center px-1.5 py-3 text-center sm:py-3.5">
+            <span className="mb-1 text-[11px] font-extrabold tracking-wide text-[#5C4B2C] uppercase sm:text-xs">
               {prize.label}
             </span>
             <NumberCell
@@ -219,15 +222,15 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
 
       {/* Optional SportsToto Zodiac Row */}
       {showZodiac && (
-        <div className="flex items-center justify-center gap-2 border-b border-[#E5DFD2] bg-[#FBF5E6] px-4 py-2 text-sm font-bold text-[#4A3C22]">
+        <div className="flex items-center justify-center gap-2 border-b border-[#E5DFD2] bg-[#FBF5E6] px-4 py-2 text-xs font-bold text-[#4A3C22] sm:text-sm">
           <span className="tracking-wider uppercase opacity-80">{t('Zodiac', '生肖')}:</span>
-          <span className="font-mono-num text-[15px] tracking-wide">{data?.ZODIAC || '----'}</span>
+          <span className="font-mono-num tracking-wide">{localizeZodiac(data?.ZODIAC, isZh)}</span>
         </div>
       )}
 
       {/* Special Section */}
       <div className="border-b border-[#E5DFD2]">
-        <div className="bg-[#F1EDE4]/80 py-2 text-center text-[13px] font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase">
+        <div className="bg-[#F1EDE4]/80 py-1.5 text-center text-[11px] font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase sm:py-2 sm:text-xs">
           {t('Special', '特别奖')}
         </div>
         <div className="grid grid-cols-5 divide-x divide-y divide-[#F3F0E8] px-1 py-1 text-center">
@@ -262,7 +265,7 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
 
       {/* Consolation Section */}
       <div className={showJackpot ? 'border-b border-[#E5DFD2]' : ''}>
-        <div className="bg-[#F1EDE4]/80 py-2 text-center text-[13px] font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase">
+        <div className="bg-[#F1EDE4]/80 py-1.5 text-center text-[11px] font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase sm:py-2 sm:text-xs">
           {t('Consolation', '安慰奖')}
         </div>
         <div className="grid grid-cols-5 divide-x divide-y divide-[#F3F0E8] px-1 py-1 text-center">
@@ -302,7 +305,7 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
             </div>
           </div>
           <p className="mt-2 text-center text-[11px] text-gray-500">
-            {t('* Estimated pool synced live; verify with official operator.', '* 实时同步官方预计奖池，最终金额以官方公布为准。')}
+            {t('* Estimated amount — confirm with official operator.', '* 预计奖金仅供参考，最终金额以官方公布为准。')}
           </p>
         </div>
       )}
@@ -312,8 +315,9 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
 
 /* SportsToto 4D Fireball */
 export const SportsTotoFireballCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
-  const { t } = useLanguage();
+  const { isZh, t } = useLanguage();
   const cardRef = useRef<HTMLElement>(null);
+  const ddDisplay = formatDrawDate(data?.DD, isZh);
   const extract4D = (raw?: string) => (raw ? raw.match(/\d{4}/g) || [] : []);
   const fb1 = extract4D(data?.FB1);
   const fb2 = extract4D(data?.FB2);
@@ -325,25 +329,25 @@ export const SportsTotoFireballCard: React.FC<{ data?: Standard4DFeed }> = ({ da
 
   return (
     <article ref={cardRef} className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
-      <div className="flex items-center justify-between gap-3 bg-[#B91C1C] px-4 py-3 text-white">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1">
+      <div className="flex items-center justify-between gap-2 bg-[#B91C1C] px-3.5 py-3 text-white sm:gap-3 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
             <img src="/images/logo_toto_fireball.png" alt="Toto 4D Fireball" className="h-full w-full object-contain" />
           </div>
-          <div>
-            <h2 className="text-[16px] font-bold leading-tight">{t('SportsToto 4D Fireball', '多多万字火球')}</h2>
-            <p className="mt-0.5 text-[12px] font-medium opacity-90">
-              {data?.DD || '—'} {data?.DN ? `· ${data.DN}` : ''}
+          <div className="min-w-0">
+            <h2 className="truncate text-[15px] font-extrabold leading-tight sm:text-base">{t('SportsToto 4D Fireball', '多多万字火球')}</h2>
+            <p className="mt-0.5 truncate text-xs font-semibold opacity-95">
+              {ddDisplay} {data?.DN ? `· ${data.DN}` : ''}
             </p>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="font-mono-num flex h-9 w-9 items-center justify-center rounded-full bg-white text-lg font-extrabold text-[#B91C1C] shadow-xs">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <span className="font-mono-num flex h-8 w-8 items-center justify-center rounded-full bg-white text-base font-extrabold text-[#B91C1C] shadow-xs sm:h-9 sm:w-9 sm:text-lg">
             {data.FB}
           </span>
           <ShareMenuButton
             title={t('SportsToto 4D Fireball', '多多万字火球')}
-            text={`${t('SportsToto 4D Fireball', '多多万字火球')} (${data?.DD || '—'})\nFireball: ${data.FB}\n1st: ${fb1.join(', ')}\n2nd: ${fb2.join(', ')}\n3rd: ${fb3.join(', ')}`}
+            text={`${t('SportsToto 4D Fireball', '多多万字火球')} (${ddDisplay})\nFireball: ${data.FB}\n1st: ${fb1.join(', ')}\n2nd: ${fb2.join(', ')}\n3rd: ${fb3.join(', ')}`}
             captureRef={cardRef}
             variant="card-light"
           />
@@ -398,8 +402,9 @@ export const SportsTotoFireballCard: React.FC<{ data?: Standard4DFeed }> = ({ da
 
 /* Magnum 4D Jackpot Gold */
 export const MagnumJackpotGoldCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
-  const { t } = useLanguage();
+  const { isZh, t } = useLanguage();
   const cardRef = useRef<HTMLElement>(null);
+  const ddDisplay = formatDrawDate(data?.DD, isZh);
   const p = (i: number) => data?.[`P${i}`] || '-';
 
   const DigitBox: React.FC<{ val?: string; muted?: boolean }> = ({ val, muted }) => (
@@ -416,21 +421,21 @@ export const MagnumJackpotGoldCard: React.FC<{ data?: Standard4DFeed }> = ({ dat
 
   return (
     <article ref={cardRef} className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
-      <div className="flex items-center justify-between gap-2.5 bg-[#FACC15] px-4 py-3 text-[#111827]">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1">
+      <div className="flex items-center justify-between gap-2.5 bg-[#FACC15] px-3.5 py-3 text-[#111827] sm:px-4">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
             <img src="/images/logo-m4d-jackpot-gold.png" alt="Magnum Jackpot Gold" className="h-full w-full object-contain" />
           </div>
           <div className="min-w-0">
-            <h2 className="truncate text-[16px] font-bold leading-tight">{t('Magnum 4D Jackpot Gold', '黄金万字积宝')}</h2>
-            <p className="mt-0.5 truncate text-[12px] font-medium opacity-80">
-              {data?.DD || '—'} {data?.DN ? `· ${data.DN}` : ''}
+            <h2 className="truncate text-[15px] font-extrabold leading-tight sm:text-base">{t('Magnum 4D Jackpot Gold', '黄金万字积宝')}</h2>
+            <p className="mt-0.5 truncate text-xs font-semibold opacity-95">
+              {ddDisplay} {data?.DN ? `· ${data.DN}` : ''}
             </p>
           </div>
         </div>
         <ShareMenuButton
           title={t('Magnum 4D Jackpot Gold', '黄金万字积宝')}
-          text={`${t('Magnum 4D Jackpot Gold', '黄金万字积宝')} (${data?.DD || '—'})\n${t('Jackpot 1', '积宝 1')}: ${p(1)}${p(2)} + ${p(3)}${p(4)} + ${p(5)}${p(6)} + ${p(7)}${p(8)}`}
+          text={`${t('Magnum 4D Jackpot Gold', '黄金万字积宝')} (${ddDisplay})\n${t('Jackpot 1', '积宝 1')}: ${p(1)}${p(2)} + ${p(3)}${p(4)} + ${p(5)}${p(6)} + ${p(7)}${p(8)}`}
           captureRef={cardRef}
           variant="card-dark"
         />
@@ -480,14 +485,14 @@ export const MagnumJackpotGoldCard: React.FC<{ data?: Standard4DFeed }> = ({ dat
         </div>
       </div>
 
-      <div className="mt-auto border-t border-[#E5DFD2] bg-[#FAF8F4] px-4 py-3 text-xs space-y-1.5">
+      <div className="mt-auto border-t border-[#E5DFD2] bg-[#FAF8F4] px-4 py-3 text-xs sm:text-sm space-y-1.5">
         <div className="flex items-center justify-between">
-          <span className="font-semibold text-gray-600">{t('Jackpot 1', '积宝 1')}</span>
-          <span className="font-mono-num text-[14px] font-bold text-[#C81E1E]">{data?.JP1 || '—'}</span>
+          <span className="font-bold text-[#374151]">{t('Jackpot 1', '积宝 1')}</span>
+          <span className="font-mono-num text-[15px] font-extrabold whitespace-nowrap text-[#C81E1E]">{data?.JP1 || '—'}</span>
         </div>
         <div className="flex items-center justify-between">
-          <span className="font-semibold text-gray-600">{t('Jackpot 2', '积宝 2')}</span>
-          <span className="font-mono-num text-[14px] font-bold text-[#C81E1E]">{data?.JP2 || '—'}</span>
+          <span className="font-bold text-[#374151]">{t('Jackpot 2', '积宝 2')}</span>
+          <span className="font-mono-num text-[15px] font-extrabold whitespace-nowrap text-[#C81E1E]">{data?.JP2 || '—'}</span>
         </div>
       </div>
     </article>
@@ -496,28 +501,29 @@ export const MagnumJackpotGoldCard: React.FC<{ data?: Standard4DFeed }> = ({ dat
 
 /* Magnum Life */
 export const MagnumLifeCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
-  const { t } = useLanguage();
+  const { isZh, t } = useLanguage();
   const cardRef = useRef<HTMLElement>(null);
+  const ddDisplay = formatDrawDate(data?.DD, isZh);
   const winNums = Array.from({ length: 8 }, (_, i) => data?.[`L${i + 1}`] || '--');
   const bonusNums = [data?.LB1 || '--', data?.LB2 || '--'];
 
   return (
     <article ref={cardRef} className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
-      <div className="flex items-center justify-between gap-2.5 bg-[#FACC15] px-4 py-3 text-[#111827]">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1">
+      <div className="flex items-center justify-between gap-2.5 bg-[#FACC15] px-3.5 py-3 text-[#111827] sm:px-4">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
             <img src="/images/logo-m4d-life.png" alt="Magnum Life" className="h-full w-full object-contain" />
           </div>
           <div className="min-w-0">
-            <h2 className="truncate text-[16px] font-bold leading-tight">{t('Magnum Life', '万能天天彩')}</h2>
-            <p className="mt-0.5 truncate text-[12px] font-medium opacity-80">
-              {data?.DD || '—'} {data?.DN ? `· ${data.DN}` : ''}
+            <h2 className="truncate text-[15px] font-extrabold leading-tight sm:text-base">{t('Magnum Life', '万能天天彩')}</h2>
+            <p className="mt-0.5 truncate text-xs font-semibold opacity-95">
+              {ddDisplay} {data?.DN ? `· ${data.DN}` : ''}
             </p>
           </div>
         </div>
         <ShareMenuButton
           title={t('Magnum Life', '万能天天彩')}
-          text={`${t('Magnum Life', '万能天天彩')} (${data?.DD || '—'})\n${t('Winning Numbers', '开彩号码')}: ${winNums.join(' ')}\n${t('Bonus', '特别号码')}: ${bonusNums.join(' ')}`}
+          text={`${t('Magnum Life', '万能天天彩')} (${ddDisplay})\n${t('Winning Numbers', '开彩号码')}: ${winNums.join(' ')}\n${t('Bonus', '特别号码')}: ${bonusNums.join(' ')}`}
           captureRef={cardRef}
           variant="card-dark"
         />
@@ -562,28 +568,31 @@ export const MagnumLifeCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) =>
 
 /* SportsToto 5D & 6D */
 export const SportsToto5D6DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
-  const { t } = useLanguage();
+  const { isZh, t } = useLanguage();
   const card5dRef = useRef<HTMLElement>(null);
   const card6dRef = useRef<HTMLElement>(null);
+  const ddDisplay = formatDrawDate(data?.DD, isZh);
+  const rankLabel = (idx: number) =>
+    isZh ? ['首奖', '二奖', '三奖', '四奖', '五奖', '六奖'][idx - 1] || `${idx}奖` : idx === 1 ? '1st' : idx === 2 ? '2nd' : idx === 3 ? '3rd' : `${idx}th`;
   return (
     <div className="space-y-5">
       {/* 5D */}
       <article ref={card5dRef} className="overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
-        <div className="flex items-center justify-between gap-2.5 bg-[#B91C1C] px-4 py-3 text-white">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1">
+        <div className="flex items-center justify-between gap-2.5 bg-[#B91C1C] px-3.5 py-3 text-white sm:px-4">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
               <img src="/images/logo_toto5d.gif" alt="SportsToto 5D" className="h-full w-full object-contain" />
             </div>
             <div className="min-w-0">
-              <h2 className="truncate text-[16px] font-bold leading-tight">{t('SportsToto 5D', '多多 5D')}</h2>
-              <p className="mt-0.5 truncate text-[12px] font-medium opacity-90">
-                {data?.DD || '—'} {data?.DN ? `· ${data.DN}` : ''}
+              <h2 className="truncate text-[15px] font-extrabold leading-tight sm:text-base">{t('SportsToto 5D', '多多 5D')}</h2>
+              <p className="mt-0.5 truncate text-xs font-semibold opacity-95">
+                {ddDisplay} {data?.DN ? `· ${data.DN}` : ''}
               </p>
             </div>
           </div>
           <ShareMenuButton
             title={t('SportsToto 5D', '多多 5D')}
-            text={`${t('SportsToto 5D', '多多 5D')} (${data?.DD || '—'})\n1st: ${data?.P5D1 || '-'} | 2nd: ${data?.P5D2 || '-'} | 3rd: ${data?.P5D3 || '-'}\n4th: ${data?.P5D4 || '-'} | 5th: ${data?.P5D5 || '-'} | 6th: ${data?.P5D6 || '-'}`}
+            text={`${t('SportsToto 5D', '多多 5D')} (${ddDisplay})\n1st: ${data?.P5D1 || '-'} | 2nd: ${data?.P5D2 || '-'} | 3rd: ${data?.P5D3 || '-'}\n4th: ${data?.P5D4 || '-'} | 5th: ${data?.P5D5 || '-'} | 6th: ${data?.P5D6 || '-'}`}
             captureRef={card5dRef}
             variant="card-light"
           />
@@ -592,7 +601,7 @@ export const SportsToto5D6DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
           {[1, 4, 2, 5, 3, 6].map((idx) => (
             <div key={idx} className="flex items-center justify-between px-4 py-2.5">
               <span className="rounded-md bg-[#F1EDE4] px-2 py-0.5 text-[11px] font-bold text-[#4A3C22]">
-                {idx === 1 ? '1st' : idx === 2 ? '2nd' : idx === 3 ? '3rd' : `${idx}th`}
+                {rankLabel(idx)}
               </span>
               <span className="font-mono-num text-lg font-bold text-[#111827]">
                 {data?.[`P5D${idx}`] || '-'}
@@ -604,34 +613,34 @@ export const SportsToto5D6DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
 
       {/* 6D */}
       <article ref={card6dRef} className="overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
-        <div className="flex items-center justify-between gap-2.5 bg-[#B91C1C] px-4 py-3 text-white">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1">
+        <div className="flex items-center justify-between gap-2.5 bg-[#B91C1C] px-3.5 py-3 text-white sm:px-4">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
               <img src="/images/logo_toto6d.gif" alt="SportsToto 6D" className="h-full w-full object-contain" />
             </div>
             <div className="min-w-0">
-              <h2 className="truncate text-[16px] font-bold leading-tight">{t('SportsToto 6D', '多多 6D')}</h2>
-              <p className="mt-0.5 truncate text-[12px] font-medium opacity-90">
-                {data?.DD || '—'} {data?.DN ? `· ${data.DN}` : ''}
+              <h2 className="truncate text-[15px] font-extrabold leading-tight sm:text-base">{t('SportsToto 6D', '多多 6D')}</h2>
+              <p className="mt-0.5 truncate text-xs font-semibold opacity-95">
+                {ddDisplay} {data?.DN ? `· ${data.DN}` : ''}
               </p>
             </div>
           </div>
           <ShareMenuButton
             title={t('SportsToto 6D', '多多 6D')}
-            text={`${t('SportsToto 6D', '多多 6D')} (${data?.DD || '—'})\n1st: ${data?.P6D1 || '-'}\n2nd: ${data?.P6D2A || '-'} / ${data?.P6D2B || '-'}`}
+            text={`${t('SportsToto 6D', '多多 6D')} (${ddDisplay})\n1st: ${data?.P6D1 || '-'}\n2nd: ${data?.P6D2A || '-'} / ${data?.P6D2B || '-'}`}
             captureRef={card6dRef}
             variant="card-light"
           />
         </div>
         <div className="divide-y divide-[#EFECE4] text-sm">
           <div className="flex items-center justify-between px-4 py-2.5">
-            <span className="rounded-md bg-[#FBF5E6] px-2.5 py-0.5 text-xs font-bold text-[#9A7020]">1st</span>
+            <span className="rounded-md bg-[#FBF5E6] px-2.5 py-0.5 text-xs font-bold text-[#9A7020]">{rankLabel(1)}</span>
             <span className="font-mono-num text-xl font-extrabold text-[#111827]">{data?.P6D1 || '-'}</span>
           </div>
           {[2, 3, 4, 5].map((tier) => (
             <div key={tier} className="flex items-center justify-between gap-2 px-4 py-2">
               <span className="rounded-md bg-[#F1EDE4] px-2 py-0.5 text-xs font-bold text-[#4A3C22]">
-                {tier === 2 ? '2nd' : tier === 3 ? '3rd' : `${tier}th`}
+                {rankLabel(tier)}
               </span>
               <div className="flex items-center gap-2 font-mono-num text-sm font-semibold text-[#111827]">
                 <span>{data?.[`P6D${tier}A`] || '-'}</span>
@@ -648,8 +657,9 @@ export const SportsToto5D6DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
 
 /* SportsToto Lotto 6/50, 6/55, 6/58 */
 export const SportsTotoLottoCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
-  const { t } = useLanguage();
+  const { isZh, t } = useLanguage();
   const cardRef = useRef<HTMLElement>(null);
+  const ddDisplay = formatDrawDate(data?.DD, isZh);
   const Ball: React.FC<{ n?: string; extra?: boolean }> = ({ n, extra }) => (
     <span
       className={`font-mono-num inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold ${
@@ -664,21 +674,21 @@ export const SportsTotoLottoCard: React.FC<{ data?: Standard4DFeed }> = ({ data 
 
   return (
     <article ref={cardRef} className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
-      <div className="flex items-center justify-between gap-2.5 bg-[#B91C1C] px-4 py-3 text-white">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1">
+      <div className="flex items-center justify-between gap-2.5 bg-[#B91C1C] px-3.5 py-3 text-white sm:px-4">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
             <img src="/images/logo_toto.gif" alt="SportsToto Lotto" className="h-full w-full object-contain" />
           </div>
           <div className="min-w-0">
-            <h2 className="truncate text-[16px] font-bold leading-tight">{t('SportsToto Lotto', '多多乐透六合彩')}</h2>
-            <p className="mt-0.5 truncate text-[12px] font-medium opacity-90">
-              {data?.DD || '—'} {data?.DN ? `· ${data.DN}` : ''}
+            <h2 className="truncate text-[15px] font-extrabold leading-tight sm:text-base">{t('SportsToto Lotto', '多多乐透六合彩')}</h2>
+            <p className="mt-0.5 truncate text-xs font-semibold opacity-95">
+              {ddDisplay} {data?.DN ? `· ${data.DN}` : ''}
             </p>
           </div>
         </div>
         <ShareMenuButton
           title={t('SportsToto Lotto', '多多乐透六合彩')}
-          text={`${t('SportsToto Lotto', '多多乐透六合彩')} (${data?.DD || '—'})\n6/50: ${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P650${i}`] || '--').join(' ')} + ${data?.P650EX || '--'}\n6/55: ${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P655${i}`] || '--').join(' ')}\n6/58: ${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P658${i}`] || '--').join(' ')}`}
+          text={`${t('SportsToto Lotto', '多多乐透六合彩')} (${ddDisplay})\n6/50: ${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P650${i}`] || '--').join(' ')} + ${data?.P650EX || '--'}\n6/55: ${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P655${i}`] || '--').join(' ')}\n6/58: ${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P658${i}`] || '--').join(' ')}`}
           captureRef={cardRef}
           variant="card-light"
         />
@@ -695,14 +705,14 @@ export const SportsTotoLottoCard: React.FC<{ data?: Standard4DFeed }> = ({ data 
             <span className="px-0.5 font-bold text-[#C81E1E]">+</span>
             <Ball n={data?.P650EX} extra />
           </div>
-          <div className="mt-3 space-y-1 text-xs">
+          <div className="mt-3 space-y-1 text-xs sm:text-sm">
             <div className="flex justify-between">
-              <span className="text-gray-500">{t('Jackpot 1', '积宝 1')}</span>
-              <span className="font-mono-num font-bold text-[#C81E1E]">{data?.P650JP1 || '—'}</span>
+              <span className="font-bold text-[#374151]">{t('Jackpot 1', '积宝 1')}</span>
+              <span className="font-mono-num text-[15px] font-extrabold whitespace-nowrap text-[#C81E1E]">{data?.P650JP1 || '—'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500">{t('Jackpot 2', '积宝 2')}</span>
-              <span className="font-mono-num font-bold text-[#C81E1E]">{data?.P650JP2 || '—'}</span>
+              <span className="font-bold text-[#374151]">{t('Jackpot 2', '积宝 2')}</span>
+              <span className="font-mono-num text-[15px] font-extrabold whitespace-nowrap text-[#C81E1E]">{data?.P650JP2 || '—'}</span>
             </div>
           </div>
         </div>
@@ -715,9 +725,9 @@ export const SportsTotoLottoCard: React.FC<{ data?: Standard4DFeed }> = ({ data 
           <div className="flex flex-wrap items-center justify-center gap-1.5">
             {[1, 2, 3, 4, 5, 6].map((i) => <Ball key={i} n={data?.[`P655${i}`]} />)}
           </div>
-          <div className="mt-3 flex justify-between text-xs">
-            <span className="text-gray-500">{t('Jackpot', '积宝')}</span>
-            <span className="font-mono-num font-bold text-[#C81E1E]">{data?.P655JP || '—'}</span>
+          <div className="mt-3 flex justify-between text-xs sm:text-sm">
+            <span className="font-bold text-[#374151]">{t('Jackpot', '积宝')}</span>
+            <span className="font-mono-num text-[15px] font-extrabold whitespace-nowrap text-[#C81E1E]">{data?.P655JP || '—'}</span>
           </div>
         </div>
 
@@ -729,9 +739,9 @@ export const SportsTotoLottoCard: React.FC<{ data?: Standard4DFeed }> = ({ data 
           <div className="flex flex-wrap items-center justify-center gap-1.5">
             {[1, 2, 3, 4, 5, 6].map((i) => <Ball key={i} n={data?.[`P658${i}`]} />)}
           </div>
-          <div className="mt-3 flex justify-between text-xs">
-            <span className="text-gray-500">{t('Jackpot', '积宝')}</span>
-            <span className="font-mono-num font-bold text-[#C81E1E]">{data?.P658JP || '—'}</span>
+          <div className="mt-3 flex justify-between text-xs sm:text-sm">
+            <span className="font-bold text-[#374151]">{t('Jackpot', '积宝')}</span>
+            <span className="font-mono-num text-[15px] font-extrabold whitespace-nowrap text-[#C81E1E]">{data?.P658JP || '—'}</span>
           </div>
         </div>
       </div>
@@ -741,25 +751,26 @@ export const SportsTotoLottoCard: React.FC<{ data?: Standard4DFeed }> = ({ data 
 
 /* Damacai 3+3D Bonus */
 export const Damacai3Plus3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
-  const { t } = useLanguage();
+  const { isZh, t } = useLanguage();
   const cardRef = useRef<HTMLElement>(null);
+  const ddDisplay = formatDrawDate(data?.DD, isZh);
   return (
     <article ref={cardRef} className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
-      <div className="flex items-center justify-between gap-2.5 bg-[#14247B] px-4 py-3 text-white">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1">
+      <div className="flex items-center justify-between gap-2.5 bg-[#14247B] px-3.5 py-3 text-white sm:px-4">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
             <img src="/images/logo_damacai.gif" alt="Damacai 3+3D" className="h-full w-full object-contain" />
           </div>
           <div className="min-w-0">
-            <h2 className="truncate text-[16px] font-bold leading-tight">{t('Damacai 3+3D Bonus', '大马彩 3+3D 花红')}</h2>
-            <p className="mt-0.5 truncate text-[12px] font-medium opacity-90">
-              {data?.DD || '—'} {data?.DN ? `· ${data.DN}` : ''}
+            <h2 className="truncate text-[15px] font-extrabold leading-tight sm:text-base">{t('Damacai 3+3D Bonus', '大马彩 3+3D 花红')}</h2>
+            <p className="mt-0.5 truncate text-xs font-semibold opacity-95">
+              {ddDisplay} {data?.DN ? `· ${data.DN}` : ''}
             </p>
           </div>
         </div>
         <ShareMenuButton
           title={t('Damacai 3+3D Bonus', '大马彩 3+3D 花红')}
-          text={`${t('Damacai 3+3D Bonus', '大马彩 3+3D 花红')} (${data?.DD || '—'})\n1st: ${data?.P1 || '------'} (${data?.PB1 || '---'})\n2nd: ${data?.P2 || '------'} (${data?.PB2 || '---'})\n3rd: ${data?.P3 || '------'} (${data?.PB3 || '---'})`}
+          text={`${t('Damacai 3+3D Bonus', '大马彩 3+3D 花红')} (${ddDisplay})\n1st: ${data?.P1 || '------'} (${localizeZodiac(data?.PB1, isZh)})\n2nd: ${data?.P2 || '------'} (${localizeZodiac(data?.PB2, isZh)})\n3rd: ${data?.P3 || '------'} (${localizeZodiac(data?.PB3, isZh)})`}
           captureRef={cardRef}
           variant="card-light"
         />
@@ -767,9 +778,9 @@ export const Damacai3Plus3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
 
       <div className="grid grid-cols-3 divide-x divide-[#EFECE4] border-b border-[#E5DFD2] text-center">
         {[
-          { l: t('1st Prize', '首奖'), v: data?.P1, b: data?.PB1 },
-          { l: t('2nd Prize', '二奖'), v: data?.P2, b: data?.PB2 },
-          { l: t('3rd Prize', '三奖'), v: data?.P3, b: data?.PB3 }
+          { l: t('1st Prize', '首奖'), v: data?.P1, b: localizeZodiac(data?.PB1, isZh) },
+          { l: t('2nd Prize', '二奖'), v: data?.P2, b: localizeZodiac(data?.PB2, isZh) },
+          { l: t('3rd Prize', '三奖'), v: data?.P3, b: localizeZodiac(data?.PB3, isZh) }
         ].map((item) => (
           <div key={item.l} className="px-1.5 py-3">
             <div className="text-[11px] font-bold text-[#6B5B3E] uppercase">{item.l}</div>
@@ -782,7 +793,7 @@ export const Damacai3Plus3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
       </div>
 
       <div className="border-b border-[#E5DFD2]">
-        <div className="bg-[#F1EDE4]/70 py-1.5 text-center text-[11px] font-bold tracking-wider text-[#4A3C22] uppercase">
+        <div className="bg-[#F1EDE4]/80 py-1.5 text-center text-[11px] font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase sm:py-2 sm:text-xs">
           {t('Special', '特别奖')}
         </div>
         <div className="grid grid-cols-2 divide-x divide-y divide-[#F3F0E8] text-center sm:grid-cols-4">
@@ -795,7 +806,7 @@ export const Damacai3Plus3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
       </div>
 
       <div className="border-b border-[#E5DFD2]">
-        <div className="bg-[#F1EDE4]/70 py-1.5 text-center text-[11px] font-bold tracking-wider text-[#4A3C22] uppercase">
+        <div className="bg-[#F1EDE4]/80 py-1.5 text-center text-[11px] font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase sm:py-2 sm:text-xs">
           {t('Consolation', '安慰奖')}
         </div>
         <div className="grid grid-cols-2 divide-x divide-y divide-[#F3F0E8] text-center sm:grid-cols-4">
@@ -807,18 +818,18 @@ export const Damacai3Plus3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
         </div>
       </div>
 
-      <div className="mt-auto bg-[#FAF8F4] px-4 py-3 text-xs space-y-1">
+      <div className="mt-auto bg-[#FAF8F4] px-4 py-3 text-xs sm:text-sm space-y-1.5">
         <div className="flex justify-between">
-          <span className="text-gray-600">{t('1st Bonus', '首奖花红')}</span>
-          <span className="font-mono-num font-bold text-[#C81E1E]">{data?.JP1 || '—'}</span>
+          <span className="font-bold text-[#374151]">{t('1st Bonus', '首奖花红')}</span>
+          <span className="font-mono-num text-[15px] font-extrabold whitespace-nowrap text-[#C81E1E]">{data?.JP1 || '—'}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-600">{t('2nd Bonus', '二奖花红')}</span>
-          <span className="font-mono-num font-bold text-[#C81E1E]">{data?.JP2 || '—'}</span>
+          <span className="font-bold text-[#374151]">{t('2nd Bonus', '二奖花红')}</span>
+          <span className="font-mono-num text-[15px] font-extrabold whitespace-nowrap text-[#C81E1E]">{data?.JP2 || '—'}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-600">{t('3rd Bonus', '三奖花红')}</span>
-          <span className="font-mono-num font-bold text-[#C81E1E]">{data?.JP3 || '—'}</span>
+          <span className="font-bold text-[#374151]">{t('3rd Bonus', '三奖花红')}</span>
+          <span className="font-mono-num text-[15px] font-extrabold whitespace-nowrap text-[#C81E1E]">{data?.JP3 || '—'}</span>
         </div>
       </div>
     </article>
@@ -827,25 +838,26 @@ export const Damacai3Plus3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
 
 /* Sabah 3D */
 export const Sabah3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
-  const { t } = useLanguage();
+  const { isZh, t } = useLanguage();
   const cardRef = useRef<HTMLElement>(null);
+  const ddDisplay = formatDrawDate(data?.DD, isZh);
   return (
     <article ref={cardRef} className="overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
-      <div className="flex items-center justify-between gap-2.5 bg-[#2563EB] px-4 py-3 text-white">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1">
+      <div className="flex items-center justify-between gap-2.5 bg-[#2563EB] px-3.5 py-3 text-white sm:px-4">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
             <img src="/images/logo_sabah88.gif" alt="Sabah 3D" className="h-full w-full object-contain" />
           </div>
           <div className="min-w-0">
-            <h2 className="truncate text-[16px] font-bold leading-tight">{t('Sabah 3D', '沙巴 3D')}</h2>
-            <p className="mt-0.5 truncate text-[12px] font-medium opacity-90">
-              {data?.DD || '—'} {data?.DN ? `· ${data.DN}` : ''}
+            <h2 className="truncate text-[15px] font-extrabold leading-tight sm:text-base">{t('Sabah 3D', '沙巴 3D')}</h2>
+            <p className="mt-0.5 truncate text-xs font-semibold opacity-95">
+              {ddDisplay} {data?.DN ? `· ${data.DN}` : ''}
             </p>
           </div>
         </div>
         <ShareMenuButton
           title={t('Sabah 3D', '沙巴 3D')}
-          text={`${t('Sabah 3D', '沙巴 3D')} (${data?.DD || '—'})\n1st: ${data?.P13D || '---'} | 2nd: ${data?.P23D || '---'} | 3rd: ${data?.P33D || '---'}`}
+          text={`${t('Sabah 3D', '沙巴 3D')} (${ddDisplay})\n1st: ${data?.P13D || '---'} | 2nd: ${data?.P23D || '---'} | 3rd: ${data?.P33D || '---'}`}
           captureRef={cardRef}
           variant="card-light"
         />
@@ -868,25 +880,26 @@ export const Sabah3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
 
 /* Sabah Lotto 6/45 */
 export const SabahLottoCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
-  const { t } = useLanguage();
+  const { isZh, t } = useLanguage();
   const cardRef = useRef<HTMLElement>(null);
+  const ddDisplay = formatDrawDate(data?.DD, isZh);
   return (
     <article ref={cardRef} className="overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
-      <div className="flex items-center justify-between gap-2.5 bg-[#2563EB] px-4 py-3 text-white">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1">
+      <div className="flex items-center justify-between gap-2.5 bg-[#2563EB] px-3.5 py-3 text-white sm:px-4">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
             <img src="/images/logo_sabah88.gif" alt="Sabah Lotto" className="h-full w-full object-contain" />
           </div>
           <div className="min-w-0">
-            <h2 className="truncate text-[16px] font-bold leading-tight">{t('Sabah Lotto 6/45', '沙巴乐透 6/45')}</h2>
-            <p className="mt-0.5 truncate text-[12px] font-medium opacity-90">
-              {data?.DD || '—'} {data?.DN ? `· ${data.DN}` : ''}
+            <h2 className="truncate text-[15px] font-extrabold leading-tight sm:text-base">{t('Sabah Lotto 6/45', '沙巴乐透 6/45')}</h2>
+            <p className="mt-0.5 truncate text-xs font-semibold opacity-95">
+              {ddDisplay} {data?.DN ? `· ${data.DN}` : ''}
             </p>
           </div>
         </div>
         <ShareMenuButton
           title={t('Sabah Lotto 6/45', '沙巴乐透 6/45')}
-          text={`${t('Sabah Lotto 6/45', '沙巴乐透 6/45')} (${data?.DD || '—'})\n${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P645${i}`] || '--').join(' ')} + ${data?.P645EX || '--'}`}
+          text={`${t('Sabah Lotto 6/45', '沙巴乐透 6/45')} (${ddDisplay})\n${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P645${i}`] || '--').join(' ')} + ${data?.P645EX || '--'}`}
           captureRef={cardRef}
           variant="card-light"
         />
@@ -907,14 +920,14 @@ export const SabahLottoCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) =>
           </span>
         </div>
       </div>
-      <div className="border-t border-[#E5DFD2] bg-[#FAF8F4] px-4 py-3 text-xs space-y-1">
+      <div className="border-t border-[#E5DFD2] bg-[#FAF8F4] px-4 py-3 text-xs sm:text-sm space-y-1.5">
         <div className="flex justify-between">
-          <span className="text-gray-600">{t('Jackpot 1', '积宝 1')}</span>
-          <span className="font-mono-num font-bold text-[#C81E1E]">{data?.P645JP1 || '—'}</span>
+          <span className="font-bold text-[#374151]">{t('Jackpot 1', '积宝 1')}</span>
+          <span className="font-mono-num text-[15px] font-extrabold whitespace-nowrap text-[#C81E1E]">{data?.P645JP1 || '—'}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-600">{t('Jackpot 2', '积宝 2')}</span>
-          <span className="font-mono-num font-bold text-[#C81E1E]">{data?.P645JP2 || '—'}</span>
+          <span className="font-bold text-[#374151]">{t('Jackpot 2', '积宝 2')}</span>
+          <span className="font-mono-num text-[15px] font-extrabold whitespace-nowrap text-[#C81E1E]">{data?.P645JP2 || '—'}</span>
         </div>
       </div>
     </article>
@@ -923,25 +936,26 @@ export const SabahLottoCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) =>
 
 /* Singapore Toto */
 export const SingaporeTotoCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
-  const { t } = useLanguage();
+  const { isZh, t } = useLanguage();
   const cardRef = useRef<HTMLElement>(null);
+  const ddDisplay = formatDrawDate(data?.DD, isZh);
   return (
     <article ref={cardRef} className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
-      <div className="flex items-center justify-between gap-2.5 bg-[#0284C7] px-4 py-3 text-white">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1">
+      <div className="flex items-center justify-between gap-2.5 bg-[#0284C7] px-3.5 py-3 text-white sm:px-4">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
             <img src="/images/logo_sg4d.gif" alt="Singapore Toto" className="h-full w-full object-contain" />
           </div>
           <div className="min-w-0">
-            <h2 className="truncate text-[16px] font-bold leading-tight">{t('Singapore Toto', '新加坡多多')}</h2>
-            <p className="mt-0.5 truncate text-[12px] font-medium opacity-90">
-              {data?.DD || '—'} {data?.DN ? `· ${data.DN}` : ''}
+            <h2 className="truncate text-[15px] font-extrabold leading-tight sm:text-base">{t('Singapore Toto', '新加坡多多')}</h2>
+            <p className="mt-0.5 truncate text-xs font-semibold opacity-95">
+              {ddDisplay} {data?.DN ? `· ${data.DN}` : ''}
             </p>
           </div>
         </div>
         <ShareMenuButton
           title={t('Singapore Toto', '新加坡多多')}
-          text={`${t('Singapore Toto', '新加坡多多')} (${data?.DD || '—'})\n${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P${i}`] || '--').join(' ')} + ${data?.P7 || '--'}`}
+          text={`${t('Singapore Toto', '新加坡多多')} (${ddDisplay})\n${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P${i}`] || '--').join(' ')} + ${data?.P7 || '--'}`}
           captureRef={cardRef}
           variant="card-light"
         />

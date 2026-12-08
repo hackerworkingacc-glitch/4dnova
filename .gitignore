@@ -9,4 +9,6 @@ database/*.db-shm
 .env
 .env.local
 *.sa.json
+*-service-account.json
+4d-service-account.json
 secrets/

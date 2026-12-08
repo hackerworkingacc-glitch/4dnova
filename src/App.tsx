@@ -1,15 +1,36 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
-import { AddToHomeModal } from './components/AddToHomeModal';
-import { LiveResultsPage } from './pages/LiveResultsPage';
-import { PastResultsPage } from './pages/PastResultsPage';
-import { HistoryPage } from './pages/HistoryPage';
-import { DictionaryPage } from './pages/DictionaryPage';
-import { AiPicksPage } from './pages/AiPicksPage';
-import { InfoPage } from './pages/InfoPage';
+
+const AddToHomeModal = lazy(() =>
+  import('./components/AddToHomeModal').then((m) => ({ default: m.AddToHomeModal }))
+);
+const LiveResultsPage = lazy(() =>
+  import('./pages/LiveResultsPage').then((m) => ({ default: m.LiveResultsPage }))
+);
+const PastResultsPage = lazy(() =>
+  import('./pages/PastResultsPage').then((m) => ({ default: m.PastResultsPage }))
+);
+const HistoryPage = lazy(() =>
+  import('./pages/HistoryPage').then((m) => ({ default: m.HistoryPage }))
+);
+const DictionaryPage = lazy(() =>
+  import('./pages/DictionaryPage').then((m) => ({ default: m.DictionaryPage }))
+);
+const AiPicksPage = lazy(() =>
+  import('./pages/AiPicksPage').then((m) => ({ default: m.AiPicksPage }))
+);
+const InfoPage = lazy(() =>
+  import('./pages/InfoPage').then((m) => ({ default: m.InfoPage }))
+);
+
+const RouteFallback: React.FC = () => (
+  <div className="mx-auto max-w-7xl px-3 pt-4 pb-8 sm:px-6 sm:pt-6">
+    <div className="h-40 animate-pulse rounded-2xl border border-[#E5DFD2] bg-white/80" />
+  </div>
+);
 
 const INFO_SLUGS = [
   'how-to-play-4d',
@@ -65,14 +86,20 @@ const AppShell: React.FC = () => {
     <div className="flex min-h-screen flex-col bg-[#F7F5F0]">
       <Navbar onOpenInstall={() => setInstallOpen(true)} />
       <main className="flex-1">
-        <Routes>
-          {renderLocaleRoutes('')}
-          {renderLocaleRoutes('/zh-cn')}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            {renderLocaleRoutes('')}
+            {renderLocaleRoutes('/zh-cn')}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </main>
       <Footer />
-      <AddToHomeModal open={installOpen} onClose={() => setInstallOpen(false)} />
+      {installOpen && (
+        <Suspense fallback={null}>
+          <AddToHomeModal open={installOpen} onClose={() => setInstallOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 };
