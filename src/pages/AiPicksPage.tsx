@@ -769,91 +769,7 @@ export const AiPicksPage: React.FC = () => {
           key={`${idx}-${num}`}
           className={`group relative overflow-hidden rounded-xl border border-[#E5DFD2] bg-white p-3.5 shadow-2xs transition hover:-translate-y-0.5 hover:border-[#C89B3C]/60 hover:shadow-md sm:p-4 ${options?.className || ''}`}
         >
-          <div className="flex items-stretch gap-3 sm:gap-4">
-            {/* Left Column: Badges, Number, Meaning, Stats & Trait Pills */}
-            <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
-              <div>
-                <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center rounded-md bg-[#0F1218] px-2.5 py-0.5 text-xs font-bold tracking-wider text-[#E6B958] uppercase">
-                    {badgeText || (isZh ? `心水 #${idx + 1}` : `PICK #${idx + 1}`)}
-                  </span>
-                  <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#E5DFD2] bg-[#FAF8F4] px-2 py-0.5 text-xs font-bold text-[#4A3C22]">
-                    {scopeBadgeInfo.logo && (
-                      <img
-                        src={scopeBadgeInfo.logo}
-                        alt={scopeBadgeInfo.en}
-                        className="h-3.5 w-3.5 shrink-0 rounded-xs object-contain"
-                      />
-                    )}
-                    <span className="truncate">{isZh ? scopeBadgeInfo.zh : scopeBadgeInfo.en}</span>
-                  </span>
-                </div>
-
-                <Link
-                  to={toPath(`/4d-history/${shownNum}`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={t(`Open 4D history for ${shownNum} in new tab`, `在新分页查看 ${shownNum} 历年开彩记录`)}
-                  className={`font-mono-num inline-flex items-center gap-1 text-[26px] leading-tight font-extrabold tracking-[0.08em] text-[#0F1218] transition group-hover:text-[#9A7020] sm:text-[30px] ${
-                    rolling ? 'opacity-70 blur-[0.5px]' : ''
-                  }`}
-                >
-                  <span>{shownNum}</span>
-                  <ArrowUpRight className="h-4 w-4 text-[#C89B3C] opacity-80 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
-                </Link>
-
-                <div className="mt-1">
-                  {dictLabel ? (
-                    <p className="text-base leading-snug font-bold break-words text-[#2A241A] sm:text-[17px]">{dictLabel}</p>
-                  ) : (
-                    <p className="text-sm leading-snug text-[#4B5563]">
-                      {t('Tap number to inspect 42-year history', '点击号码查看 42 年历年记录')}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 rounded-lg bg-[#F9F6EE] px-2.5 py-1.5 text-xs">
-                  {stat ? (
-                    <>
-                      <span className="font-semibold text-[#5C461B]">
-                        {stat.totalHits > 0
-                          ? t(`${stat.totalHits} hits (${stat.top3Hits} Top 3)`, `开出 ${stat.totalHits} 次 (头二三奖 ${stat.top3Hits})`)
-                          : t('No straight hits yet', '历年未曾正字开出')}
-                      </span>
-                      {stat.lastDate && (
-                        <span className="font-mono-num text-xs text-[#4B5563]">
-                          {t(`Last ${stat.lastDate}`, `最近 ${stat.lastDate}`)}
-                        </span>
-                      )}
-                    </>
-                  ) : (
-                    <span className="text-[#4B5563]">{t('Checking 42-year archive…', '读取 42 年历史数据…')}</span>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {traits.map((tr) => (
-                    <span key={tr} className="rounded-md bg-[#F3F4F6] px-2 py-0.5 text-xs font-semibold text-[#374151]">
-                      {tr}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Vertical Dashed Divider + Centered Illustration */}
-            <div className="flex shrink-0 items-center border-l border-dashed border-[#D6CDBB] pl-3 sm:pl-4">
-              <DreamIllustration
-                en={dictHit?.en || ''}
-                zh={dictHit?.zh || ''}
-                num={dictHit?.num || shownNum}
-                source={dictHit?.source || 'tpk'}
-                size="large"
-              />
-            </div>
-          </div>
+          {innerContent}
         </div>
       );
     }
@@ -899,7 +815,7 @@ export const AiPicksPage: React.FC = () => {
   }[] = [
     { id: 'jackpot', en: '4D Jackpot Pairs', shortEn: '4D Jackpot', zh: '4D 积宝配对', shortZh: '积宝配对', icon: Trophy },
     { id: 'trends', en: 'Hot & Cold', shortEn: 'Hot & Cold', zh: '红字冷门', shortZh: '红字冷门', icon: Flame },
-    { id: 'digits', en: '0–9 Digit Trend', shortEn: '0–9 Digits', zh: '千百十个位', shortZh: '千百十个位', icon: BarChart3 }
+    { id: 'digits', en: '0–9 Digit Trend', shortEn: '0–9 Digits', zh: '0-9分布', shortZh: '0-9分布', icon: BarChart3 }
   ];
 
   const trendSubTabs: { id: TrendSubTab; en: string; zh: string; icon: React.FC<{ className?: string }> }[] = [
@@ -1033,7 +949,7 @@ export const AiPicksPage: React.FC = () => {
                   <div
                     role="tablist"
                     aria-label={t('Trend Radar Sub-Tabs', '冷热均衡切换')}
-                    className="mb-4 grid grid-cols-3 gap-1.5 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] p-1"
+                    className="mb-4 inline-flex w-fit max-w-full flex-wrap items-center gap-1 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] p-1"
                   >
                     {trendSubTabs.map((sub) => {
                       const SubIcon = sub.icon;
@@ -1045,7 +961,7 @@ export const AiPicksPage: React.FC = () => {
                           role="tab"
                           aria-selected={active}
                           onClick={() => setTrendSubTab(sub.id)}
-                          className={`btn-tactile flex items-center justify-center gap-1.5 rounded-lg px-2 py-2.5 text-sm font-bold whitespace-nowrap transition sm:text-base ${
+                          className={`btn-tactile flex w-auto items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-[13px] font-bold whitespace-nowrap transition sm:px-3.5 sm:py-2.5 sm:text-sm ${
                             active
                               ? 'bg-[#0F1218] text-[#F0CB75] shadow-xs'
                               : 'text-[#4B5563] hover:bg-white hover:text-[#111827]'
@@ -1104,7 +1020,7 @@ export const AiPicksPage: React.FC = () => {
                     <div key={`${trendSubTab}-${activeOpsKey}`} className="animate-tab-enter space-y-6">
                       {trendSubTab === 'hot' && (
                         <>
-                          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                             {activeNumbers.picks.map((num, idx) => renderPickCard(num, idx))}
                           </div>
 
@@ -1177,7 +1093,7 @@ export const AiPicksPage: React.FC = () => {
 
                       {trendSubTab === 'balanced' && (
                         <>
-                          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                             {activeNumbers.picks.map((num, idx) => renderPickCard(num, idx))}
                           </div>
 
@@ -1241,7 +1157,7 @@ export const AiPicksPage: React.FC = () => {
 
                       {trendSubTab === 'cold' && (
                         <>
-                          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                             {activeNumbers.picks.map((num, idx) => renderPickCard(num, idx))}
                           </div>
 

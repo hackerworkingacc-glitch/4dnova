@@ -48,7 +48,7 @@ export const OPERATORS: CanonicalOperatorMeta[] = [
     code: 'T',
     label: 'SportsToto 4D',
     labelZh: '多多博彩 4D',
-    shortEn: 'SportsToto',
+    shortEn: 'Toto',
     shortZh: '多多',
     logo: '/images/logo_toto.gif',
     dotColor: 'bg-[#B91C1C]',

@@ -65,20 +65,6 @@ const OPERATOR_EARLIEST_YEAR: Record<OperatorCode, number> = {
   N: 2022
 };
 
-const OP_CHART_PALETTE: Record<OperatorCode, string> = {
-  M: '#EAB308',
-  D: '#2563EB',
-  T: '#DC2626',
-  K: '#D97706',
-  B: '#0284C7',
-  W: '#059669',
-  S: '#4F46E5',
-  G: '#B45309',
-  N: '#7C3AED',
-  P: '#0D9488',
-  H: '#65A30D'
-};
-
 function getTodayMytIso(): string {
   // Malaysia Time (UTC+8) YYYY-MM-DD
   const now = new Date(Date.now() + 8 * 3600 * 1000);
@@ -585,7 +571,6 @@ export const HistoryPage: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState('');
   const [summaryYears, setSummaryYears] = useState<number>(0); // 0 = All Time, >0 = Last N Years
   const [summaryMode, setSummaryMode] = useState<'straight' | 'perm'>('straight');
-  const [activeSummaryOp, setActiveSummaryOp] = useState<OperatorCode | null>(null);
   const resultsTopRef = useRef<HTMLElement | null>(null);
   const canGoBack = typeof window !== 'undefined' && window.history.length > 1;
 
@@ -1074,7 +1059,7 @@ export const HistoryPage: React.FC = () => {
             </section>
           )}
 
-          {/* Per-Operator Winning Summary — Editorial SVG Donut + Axis Chart */}
+          {/* Per-Operator Winning Summary Table */}
           <section className="rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
             <div className="border-b border-[#EFECE4] px-4 py-3.5 sm:px-5 sm:py-4">
               <div className="flex items-center justify-between gap-2">
@@ -1142,376 +1127,81 @@ export const HistoryPage: React.FC = () => {
                 {t('Select at least one operator above to view winning totals.', '请在上方至少选择一家万字公司以查看统计数据。')}
               </div>
             ) : (
-              <div className="p-4 sm:p-5">
-                {(() => {
-                  const totalSum = summaryTotals.total;
-                  const r = 64;
-                  const circ = 2 * Math.PI * r;
-                  const nonZeroOps = summaryRows.filter((row) => row.total > 0);
-                  const gap = nonZeroOps.length > 1 ? 3.5 : 0;
-
-                  let accOffset = 0;
-                  const opSlices = summaryRows.map((row) => {
-                    const color = OP_CHART_PALETTE[row.op] || '#C89B3C';
-                    const metaOp = OP_META_MAP[row.op];
-                    const pct = totalSum > 0 ? Math.round((row.total / totalSum) * 100) : 0;
-                    if (row.total <= 0 || totalSum <= 0) {
-                      return { ...row, metaOp, color, pct, dashArray: '', dashOffset: '' };
-                    }
-                    const rawLen = (row.total / totalSum) * circ;
-                    const segLen = Math.max(4, rawLen - gap);
-                    const slice = {
-                      ...row,
-                      metaOp,
-                      color,
-                      pct,
-                      dashArray: `${segLen.toFixed(2)} ${(circ - segLen).toFixed(2)}`,
-                      dashOffset: (-accOffset).toFixed(2)
-                    };
-                    accOffset += rawLen;
-                    return slice;
-                  });
-
-                  const focusedSlice = activeSummaryOp
-                    ? opSlices.find((s) => s.op === activeSummaryOp && selectedOps.has(s.op)) || null
-                    : null;
-
-                  const tierKPIs = [
-                    {
-                      key: 'top3',
-                      label: t('Top 3', '头二三奖'),
-                      shortLabel: t('Top 3', '头二三'),
-                      count: summaryTotals.top3,
-                      pct: totalSum > 0 ? Math.round((summaryTotals.top3 / totalSum) * 100) : 0,
-                      dotCls: 'bg-[#B91C1C]',
-                      textCls: 'text-[#B91C1C]'
-                    },
-                    {
-                      key: 'special',
-                      label: t('Special', '特别奖'),
-                      shortLabel: t('Special', '特别'),
-                      count: summaryTotals.special,
-                      pct: totalSum > 0 ? Math.round((summaryTotals.special / totalSum) * 100) : 0,
-                      dotCls: 'bg-[#C89B3C]',
-                      textCls: 'text-[#9A7020]'
-                    },
-                    {
-                      key: 'consolation',
-                      label: t('Consolation', '安慰奖'),
-                      shortLabel: t('Cons.', '安慰'),
-                      count: summaryTotals.consolation,
-                      pct: totalSum > 0 ? Math.round((summaryTotals.consolation / totalSum) * 100) : 0,
-                      dotCls: 'bg-[#334155]',
-                      textCls: 'text-[#334155]'
-                    }
-                  ];
-
-                  // Clean round max scale for axis ticks
-                  const rawMax = Math.max(...summaryRows.map((row) => row.total), 1);
-                  const step = rawMax <= 8 ? 2 : rawMax <= 20 ? 5 : rawMax <= 40 ? 10 : Math.ceil(rawMax / 4 / 5) * 5;
-                  const axisMax = Math.max(step * 4, Math.ceil(rawMax / step) * step);
-                  const ticks = [0, 1, 2, 3, 4].map((i) => Math.round((axisMax / 4) * i));
-
-                  return (
-                    <div className="space-y-4">
-                      {/* Dual-Panel Bento Analytics Grid */}
-                      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
-                        {/* Left Panel: Operator Distribution Interactive Donut */}
-                        <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#E5DFD2] bg-gradient-to-b from-[#FAF8F4] to-white p-4 lg:col-span-5">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-extrabold tracking-wider text-[#4A3C22] uppercase">
-                              {t('Share by Operator', '各万字机构占比')}
-                            </span>
-                            {focusedSlice ? (
-                              <button
-                                type="button"
-                                onClick={() => setActiveSummaryOp(null)}
-                                className="text-xs font-bold text-[#9A7020] hover:underline"
-                              >
-                                {t('Reset', '显示全部')}
-                              </button>
-                            ) : (
-                              <span className="hidden text-xs font-medium text-[#6B7280] sm:inline">
-                                {t('Tap slice to inspect', '点击查看占比')}
+              <div className="overflow-x-auto rounded-b-2xl">
+                <table className="w-full table-auto text-left">
+                  <thead className="border-b border-[#EFECE4] bg-[#FAF8F4] text-xs font-extrabold tracking-wider text-[#4B5563] uppercase">
+                    <tr>
+                      <th className="py-2.5 pr-1 pl-3 sm:py-3 sm:pr-3 sm:pl-5">{t('Operator', '万字公司')}</th>
+                      <th className="px-1.5 py-2.5 text-center sm:px-3 sm:py-3">{t('Total', '累计')}</th>
+                      <th className="px-1.5 py-2.5 text-center sm:px-3 sm:py-3">{t('Top 3', '头二三奖')}</th>
+                      <th className="px-1.5 py-2.5 text-center sm:px-3 sm:py-3">
+                        <span className="sm:hidden">{t('Spec.', '特别')}</span>
+                        <span className="hidden sm:inline">{t('Special', '特别奖')}</span>
+                      </th>
+                      <th className="py-2.5 pr-3 pl-1.5 text-center sm:py-3 sm:pr-5 sm:pl-3">
+                        <span className="sm:hidden">{t('Cons.', '安慰')}</span>
+                        <span className="hidden sm:inline">{t('Consolation', '安慰奖')}</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F3F0E8] text-xs sm:text-sm">
+                    {summaryRows.map((row) => {
+                      const metaOp = OP_META_MAP[row.op];
+                      const muted = row.total === 0;
+                      const numDimClass = muted ? 'opacity-45' : '';
+                      return (
+                        <tr key={row.op} className="transition hover:bg-[#FAF8F4]/70">
+                          <td className="py-2.5 pr-1 pl-3 sm:py-3 sm:pr-3 sm:pl-5">
+                            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+                              <img
+                                src={metaOp.logo}
+                                alt={metaOp.shortEn}
+                                className="h-5 w-5 shrink-0 rounded border border-[#E5DFD2] bg-white object-contain p-0.5 sm:h-6 sm:w-6"
+                              />
+                              <span className="truncate font-bold text-[#111827] sm:hidden">
+                                {isZh ? metaOp.shortZh : metaOp.shortEn}
                               </span>
-                            )}
-                          </div>
-
-                          <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-around lg:flex-col">
-                            <div className="relative flex h-44 w-44 shrink-0 items-center justify-center">
-                              <svg viewBox="0 0 180 180" className="h-full w-full drop-shadow-xs">
-                                {/* Soft outer ambient track */}
-                                <circle
-                                  cx="90"
-                                  cy="90"
-                                  r={76}
-                                  fill="none"
-                                  stroke="#EFECE4"
-                                  strokeWidth="1.5"
-                                />
-                                {/* Base ring */}
-                                <circle
-                                  cx="90"
-                                  cy="90"
-                                  r={r}
-                                  fill="none"
-                                  stroke="#EAE3D3"
-                                  strokeWidth="20"
-                                />
-                                {/* Crisp white inner hub */}
-                                <circle cx="90" cy="90" r={48} fill="#FFFFFF" />
-                                {opSlices
-                                  .filter((s) => s.dashArray)
-                                  .map((slice) => {
-                                    const isActive = activeSummaryOp === slice.op;
-                                    const dimmed = activeSummaryOp !== null && !isActive;
-                                    return (
-                                      <circle
-                                        key={slice.op}
-                                        cx="90"
-                                        cy="90"
-                                        r={r}
-                                        fill="none"
-                                        stroke={slice.color}
-                                        strokeWidth={isActive ? 24 : 20}
-                                        strokeDasharray={slice.dashArray}
-                                        strokeDashoffset={slice.dashOffset}
-                                        strokeLinecap="butt"
-                                        transform="rotate(-90 90 90)"
-                                        className="cursor-pointer transition-all duration-200"
-                                        style={{ opacity: dimmed ? 0.35 : 1 }}
-                                        onMouseEnter={() => setActiveSummaryOp(slice.op)}
-                                        onMouseLeave={() => setActiveSummaryOp(null)}
-                                        onClick={() =>
-                                          setActiveSummaryOp((prev) => (prev === slice.op ? null : slice.op))
-                                        }
-                                      >
-                                        <title>{`${isZh ? slice.metaOp.labelZh : slice.metaOp.label}: ${slice.total} (${slice.pct}%)`}</title>
-                                      </circle>
-                                    );
-                                  })}
-                              </svg>
-                              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
-                                {focusedSlice ? (
-                                  <>
-                                    <span className="truncate max-w-full text-xs font-extrabold text-[#4A3C22]">
-                                      {isZh ? focusedSlice.metaOp.shortZh : focusedSlice.metaOp.shortEn}
-                                    </span>
-                                    <span className="font-mono-num mt-0.5 text-2xl leading-none font-extrabold text-[#111827]">
-                                      {focusedSlice.total}
-                                    </span>
-                                    <span className="font-mono-num mt-1 text-xs font-bold text-[#9A7020]">
-                                      {focusedSlice.pct}%
-                                    </span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <span className="font-mono-num text-3xl leading-none font-extrabold text-[#111827]">
-                                      {totalSum}
-                                    </span>
-                                    <span className="mt-1 text-xs font-bold text-[#6B7280]">
-                                      {t('Total Hits', '累计开出')}
-                                    </span>
-                                  </>
-                                )}
-                              </div>
+                              <span className="hidden font-bold text-[#111827] sm:inline">
+                                {isZh ? metaOp.labelZh : metaOp.label}
+                              </span>
                             </div>
-
-                            {/* Interactive Operator Distribution Legend */}
-                            <div className="grid w-full grid-cols-1 gap-1.5 sm:max-w-[235px] lg:max-w-none">
-                              {opSlices.map((slice) => {
-                                const isActive = activeSummaryOp === slice.op;
-                                return (
-                                  <button
-                                    key={slice.op}
-                                    type="button"
-                                    onMouseEnter={() => setActiveSummaryOp(slice.op)}
-                                    onMouseLeave={() => setActiveSummaryOp(null)}
-                                    onClick={() =>
-                                      setActiveSummaryOp((prev) => (prev === slice.op ? null : slice.op))
-                                    }
-                                    className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs transition ${
-                                      isActive
-                                        ? 'border-[#C89B3C] bg-[#FBF5E6] shadow-2xs'
-                                        : 'border-[#E5DFD2]/85 bg-white hover:border-[#C89B3C]/60'
-                                    } ${slice.total === 0 ? 'opacity-55' : ''}`}
-                                  >
-                                    <span className="flex min-w-0 items-center gap-2">
-                                      <span
-                                        className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white shadow-2xs"
-                                        style={{ backgroundColor: slice.color }}
-                                      />
-                                      <img
-                                        src={slice.metaOp.logo}
-                                        alt={slice.metaOp.shortEn}
-                                        className="h-5 w-5 shrink-0 rounded border border-[#EFECE4] bg-white object-contain p-0.5"
-                                      />
-                                      <span className="truncate font-bold text-[#111827]">
-                                        {isZh ? slice.metaOp.shortZh : slice.metaOp.shortEn}
-                                      </span>
-                                    </span>
-                                    <span className="font-mono-num flex shrink-0 items-baseline gap-1 font-extrabold text-[#111827]">
-                                      <span>{slice.total}</span>
-                                      <span className="text-xs font-semibold text-[#6B7280]">({slice.pct}%)</span>
-                                    </span>
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Right Panel: Sleek Operator Prize Tier Telemetry Chart */}
-                        <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/60 p-4 lg:col-span-7">
-                          {/* Prize Tier KPI Strip */}
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5DFD2]/80 pb-3">
-                            <span className="text-xs font-extrabold tracking-wider text-[#4A3C22] uppercase">
-                              {t('Prize Breakdown', '奖项分布明细')}
-                            </span>
-                            <div className="flex flex-wrap items-center gap-2.5">
-                              {tierKPIs.map((kpi) => (
-                                <span
-                                  key={kpi.key}
-                                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E5DFD2] bg-white px-2.5 py-0.5 text-xs font-bold text-[#374151]"
-                                >
-                                  <span className={`h-2 w-2 rounded-full ${kpi.dotCls}`} />
-                                  <span>{kpi.shortLabel}</span>
-                                  <span className={`font-mono-num font-extrabold ${kpi.textCls}`}>{kpi.count}</span>
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-
-                          {/* Scale Axis Header */}
-                          <div className="space-y-3.5">
-                            <div className="flex items-center gap-2 sm:gap-3">
-                              <div className="w-20 shrink-0 text-xs font-bold text-[#6B7280] sm:w-32">
-                                {t('Operator', '万字公司')}
-                              </div>
-                              <div className="relative flex flex-1 justify-between font-mono-num text-xs font-semibold text-[#6B7280]">
-                                {ticks.map((tk, idx) => (
-                                  <span key={idx}>{tk}</span>
-                                ))}
-                              </div>
-                              <div className="w-8 shrink-0 text-right text-xs font-bold text-[#6B7280] sm:w-10">
-                                {t('Hits', '总计')}
-                              </div>
-                            </div>
-
-                            {summaryRows.map((row) => {
-                              const metaOp = OP_META_MAP[row.op];
-                              const barPct = row.total > 0 ? Math.min(100, Math.round((row.total / axisMax) * 100)) : 0;
-                              const isHighlighted = activeSummaryOp === row.op;
-                              const isDimmed = activeSummaryOp !== null && !isHighlighted;
-
-                              return (
-                                <div
-                                  key={row.op}
-                                  onMouseEnter={() => setActiveSummaryOp(row.op)}
-                                  onMouseLeave={() => setActiveSummaryOp(null)}
-                                  onClick={() =>
-                                    setActiveSummaryOp((prev) => (prev === row.op ? null : row.op))
-                                  }
-                                  className={`cursor-pointer rounded-xl border px-2.5 py-2 transition ${
-                                    isHighlighted
-                                      ? 'border-[#C89B3C] bg-white shadow-xs'
-                                      : 'border-transparent bg-white/75 hover:border-[#E5DFD2] hover:bg-white'
-                                  } ${isDimmed ? 'opacity-50' : ''}`}
-                                >
-                                  <div className="flex items-center gap-2 sm:gap-3">
-                                    <div className="flex w-20 shrink-0 items-center gap-1.5 sm:w-32 sm:gap-2">
-                                      <img
-                                        src={metaOp.logo}
-                                        alt={metaOp.shortEn}
-                                        className="h-6 w-6 shrink-0 rounded-md border border-[#E5DFD2] bg-white object-contain p-0.5 sm:h-7 sm:w-7"
-                                      />
-                                      <span className="truncate text-xs font-bold text-[#111827] sm:text-sm">
-                                        {isZh ? metaOp.shortZh : metaOp.shortEn}
-                                      </span>
-                                    </div>
-
-                                    <div className="relative min-w-0 flex-1">
-                                      {/* Subtle dashed vertical reference ticks */}
-                                      <div className="pointer-events-none absolute inset-0 flex justify-between px-0.5">
-                                        {ticks.map((_, i) => (
-                                          <span key={i} className="h-full border-l border-dashed border-[#DFD7C8]/80" />
-                                        ))}
-                                      </div>
-
-                                      {/* Sleek Pill-Rounded Telemetry Track */}
-                                      <div className="relative h-4 w-full overflow-hidden rounded-full bg-[#EFECE4]/85 ring-1 ring-inset ring-black/5">
-                                        {row.total > 0 && (
-                                          <div
-                                            className="flex h-full overflow-hidden rounded-full transition-all duration-300"
-                                            style={{ width: `${Math.max(8, barPct)}%` }}
-                                          >
-                                            {row.top3 > 0 && (
-                                              <div
-                                                title={`${t('Top 3', '头二三奖')}: ${row.top3}`}
-                                                style={{ flexGrow: row.top3 }}
-                                                className="h-full border-r border-white/80 bg-[#B91C1C] last:border-r-0"
-                                              />
-                                            )}
-                                            {row.special > 0 && (
-                                              <div
-                                                title={`${t('Special', '特别奖')}: ${row.special}`}
-                                                style={{ flexGrow: row.special }}
-                                                className="h-full border-r border-white/80 bg-[#C89B3C] last:border-r-0"
-                                              />
-                                            )}
-                                            {row.consolation > 0 && (
-                                              <div
-                                                title={`${t('Consolation', '安慰奖')}: ${row.consolation}`}
-                                                style={{ flexGrow: row.consolation }}
-                                                className="h-full bg-[#334155]"
-                                              />
-                                            )}
-                                          </div>
-                                        )}
-                                      </div>
-                                    </div>
-
-                                    <div className="font-mono-num w-8 shrink-0 text-right text-sm font-extrabold text-[#111827] sm:w-10 sm:text-base">
-                                      {row.total}
-                                    </div>
-                                  </div>
-
-                                  {/* Crisp Tier Split Sub-Line (Zero Cramped Numbers Inside Bars) */}
-                                  <div className="mt-1.5 flex items-center justify-end gap-3 text-xs">
-                                    <span className="inline-flex items-center gap-1 font-semibold text-[#6B7280]">
-                                      <span className="h-1.5 w-1.5 rounded-full bg-[#B91C1C]" />
-                                      <span className="font-mono-num font-bold text-[#B91C1C]">{row.top3}</span>
-                                    </span>
-                                    <span className="inline-flex items-center gap-1 font-semibold text-[#6B7280]">
-                                      <span className="h-1.5 w-1.5 rounded-full bg-[#C89B3C]" />
-                                      <span className="font-mono-num font-bold text-[#9A7020]">{row.special}</span>
-                                    </span>
-                                    <span className="inline-flex items-center gap-1 font-semibold text-[#6B7280]">
-                                      <span className="h-1.5 w-1.5 rounded-full bg-[#334155]" />
-                                      <span className="font-mono-num font-bold text-[#334155]">{row.consolation}</span>
-                                    </span>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-
-                          <div className="flex items-center justify-between border-t border-[#E5DFD2]/80 pt-2.5 text-xs text-[#6B7280]">
-                            <span>
-                              {t(
-                                `Showing ${summaryRows.length} selected operators`,
-                                `统计已选 ${summaryRows.length} 家万字公司`
-                              )}
-                            </span>
-                            <span className="font-mono-num font-bold text-[#111827]">
-                              {t('Total', '合计')}: {totalSum}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })()}
+                          </td>
+                          <td className={`font-mono-num px-1.5 py-2.5 text-center font-extrabold text-[#111827] sm:px-3 sm:py-3 ${numDimClass}`}>
+                            {row.total}
+                          </td>
+                          <td className={`font-mono-num px-1.5 py-2.5 text-center font-bold text-[#B91C1C] sm:px-3 sm:py-3 ${numDimClass}`}>
+                            {row.top3}
+                          </td>
+                          <td className={`font-mono-num px-1.5 py-2.5 text-center font-semibold text-[#4A3C22] sm:px-3 sm:py-3 ${numDimClass}`}>
+                            {row.special}
+                          </td>
+                          <td className={`font-mono-num py-2.5 pr-3 pl-1.5 text-center font-semibold text-[#4B5563] sm:py-3 sm:pr-5 sm:pl-3 ${numDimClass}`}>
+                            {row.consolation}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                  <tfoot className="border-t border-[#E5DFD2] bg-[#FBF5E6]/70 text-xs font-extrabold text-[#111827] sm:text-sm">
+                    <tr>
+                      <td className="py-2.5 pr-1 pl-3 sm:py-3 sm:pr-3 sm:pl-5">
+                        {t('Total', '合计')}
+                      </td>
+                      <td className="font-mono-num px-1.5 py-2.5 text-center sm:px-3 sm:py-3">
+                        {summaryTotals.total}
+                      </td>
+                      <td className="font-mono-num px-1.5 py-2.5 text-center text-[#B91C1C] sm:px-3 sm:py-3">
+                        {summaryTotals.top3}
+                      </td>
+                      <td className="font-mono-num px-1.5 py-2.5 text-center text-[#4A3C22] sm:px-3 sm:py-3">
+                        {summaryTotals.special}
+                      </td>
+                      <td className="font-mono-num py-2.5 pr-3 pl-1.5 text-center text-[#4B5563] sm:py-3 sm:pr-5 sm:pl-3">
+                        {summaryTotals.consolation}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
               </div>
             )}
           </section>

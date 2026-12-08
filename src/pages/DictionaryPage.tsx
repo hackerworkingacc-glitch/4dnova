@@ -11,7 +11,7 @@ import type { DictionaryDatabase, DictSourceKey } from '../types/lottery';
 const QUICK_CHIPS = [
   { en: '1234', zh: '1234', q: '1234', qZh: '1234' },
   { en: 'Dragon', zh: '龙', q: 'dragon', qZh: '龙' },
-  { en: 'Dream of God of Wealth', zh: '梦见财神', q: 'dream of god of wealth', qZh: '梦见财神' }
+  { en: 'Dream of God', zh: '梦见财神', q: 'dream of god', qZh: '梦见财神' }
 ];
 
 const EN_STOP_WORDS = new Set([
