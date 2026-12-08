@@ -164,7 +164,7 @@ export const AddToHomeModal: React.FC<AddToHomeModalProps> = ({ open, onClose })
                     <span className="text-xs font-extrabold text-[#E6B958]">4D</span>
                     <span className="text-xs font-extrabold text-white">Nova</span>
                   </div>
-                  <div className="my-3 rounded-md bg-[#F7F5F0] px-2 py-1 text-center font-mono-num text-[10px] text-gray-500 truncate">
+                  <div className="my-3 rounded-md bg-[#F7F5F0] px-2 py-1 text-center font-mono-num text-xs text-gray-600 truncate">
                     {host}
                   </div>
                   <div className="flex items-center justify-around border-t border-[#EFECE4] pt-2 text-gray-400">
@@ -187,14 +187,14 @@ export const AddToHomeModal: React.FC<AddToHomeModalProps> = ({ open, onClose })
                   <span className="text-xs font-bold text-[#111827]">{t('Add to Home Screen', '选择添加到主屏幕')}</span>
                 </div>
                 <div className="mt-2 flex flex-1 flex-col justify-center gap-2 rounded-xl border border-[#E5DFD2] bg-white p-3">
-                  <div className="rounded-lg bg-[#F7F5F0] px-3 py-1.5 text-[11px] text-gray-400">
+                  <div className="rounded-lg bg-[#F7F5F0] px-3 py-1.5 text-xs text-gray-500">
                     {t('Copy Link', '拷贝链接')}
                   </div>
                   <div className="flex items-center justify-between rounded-lg bg-[#FBF5E6] px-3 py-2 text-xs font-bold text-[#4A3C22] ring-2 ring-[#C89B3C]">
                     <span>{t('Add to Home Screen', '添加到主屏幕')}</span>
                     <PlusSquare className="h-4 w-4 text-[#9A7020]" />
                   </div>
-                  <div className="rounded-lg bg-[#F7F5F0] px-3 py-1.5 text-[11px] text-gray-400">
+                  <div className="rounded-lg bg-[#F7F5F0] px-3 py-1.5 text-xs text-gray-500">
                     {t('Add Bookmark', '添加书签')}
                   </div>
                 </div>
@@ -211,8 +211,8 @@ export const AddToHomeModal: React.FC<AddToHomeModalProps> = ({ open, onClose })
                 <div className="mt-2 flex flex-1 flex-col items-center justify-center gap-2 rounded-xl border border-[#E5DFD2] bg-white p-3 text-center">
                   <NovaMiniAppIcon />
                   <div className="text-xs font-extrabold text-[#111827]">4DNova</div>
-                  <div className="font-mono-num text-[10px] text-gray-400 truncate max-w-full">{host}</div>
-                  <span className="mt-1 rounded-full bg-[#0F1218] px-3 py-1 text-[10px] font-bold text-[#E6B958]">
+                  <div className="font-mono-num text-xs text-gray-500 truncate max-w-full">{host}</div>
+                  <span className="mt-1 rounded-full bg-[#0F1218] px-3 py-1 text-xs font-bold text-[#E6B958]">
                     {t('Ready on Home Screen', '已就绪')}
                   </span>
                 </div>
@@ -230,7 +230,7 @@ export const AddToHomeModal: React.FC<AddToHomeModalProps> = ({ open, onClose })
                 </div>
                 <div className="mt-2 flex flex-1 flex-col justify-between rounded-xl border border-[#E5DFD2] bg-white p-3">
                   <div className="flex items-center justify-between rounded-lg bg-[#F7F5F0] px-2.5 py-1.5">
-                    <span className="font-mono-num text-[10px] text-gray-600 truncate">{host}</span>
+                    <span className="font-mono-num text-xs text-gray-600 truncate">{host}</span>
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#FBF5E6] text-[#9A7020] ring-2 ring-[#C89B3C]">
                       <MoreVertical className="h-3.5 w-3.5" />
                     </span>
@@ -251,14 +251,14 @@ export const AddToHomeModal: React.FC<AddToHomeModalProps> = ({ open, onClose })
                   <span className="text-xs font-bold text-[#111827]">{t('Tap Install App', '点击安装应用')}</span>
                 </div>
                 <div className="mt-2 flex flex-1 flex-col justify-center gap-2 rounded-xl border border-[#E5DFD2] bg-white p-3">
-                  <div className="rounded-lg bg-[#F7F5F0] px-3 py-1.5 text-[11px] text-gray-400">
+                  <div className="rounded-lg bg-[#F7F5F0] px-3 py-1.5 text-xs text-gray-500">
                     {t('Share...', '分享...')}
                   </div>
                   <div className="flex items-center justify-between rounded-lg bg-[#FBF5E6] px-3 py-2 text-xs font-bold text-[#4A3C22] ring-2 ring-[#C89B3C]">
                     <span>{t('Add to Home screen', '添加到主屏幕')}</span>
                     <Download className="h-4 w-4 text-[#9A7020]" />
                   </div>
-                  <div className="rounded-lg bg-[#F7F5F0] px-3 py-1.5 text-[11px] text-gray-400">
+                  <div className="rounded-lg bg-[#F7F5F0] px-3 py-1.5 text-xs text-gray-500">
                     {t('Desktop site', '桌面版网站')}
                   </div>
                 </div>
@@ -275,8 +275,8 @@ export const AddToHomeModal: React.FC<AddToHomeModalProps> = ({ open, onClose })
                 <div className="mt-2 flex flex-1 flex-col items-center justify-center gap-2 rounded-xl border border-[#E5DFD2] bg-white p-3 text-center">
                   <NovaMiniAppIcon />
                   <div className="text-xs font-extrabold text-[#111827]">4DNova</div>
-                  <div className="text-[10px] text-gray-500">{t('One-tap live 4D access', '桌面一键看开彩')}</div>
-                  <span className="mt-1 rounded-full bg-[#C89B3C] px-3 py-1 text-[10px] font-bold text-white">
+                  <div className="text-xs text-gray-600">{t('One-tap live 4D access', '桌面一键看开彩')}</div>
+                  <span className="mt-1 rounded-full bg-[#C89B3C] px-3 py-1 text-xs font-bold text-white">
                     {t('Add / Install', '添加 / 安装')}
                   </span>
                 </div>

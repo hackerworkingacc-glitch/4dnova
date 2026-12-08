@@ -12,6 +12,7 @@ interface DreamIllustrationProps {
   num: string;
   source: DictSourceKey;
   compact?: boolean;
+  size?: 'compact' | 'large' | 'full';
 }
 
 function normalizeConceptKey(en = '', zh = ''): string {
@@ -102,12 +103,20 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
   zh = '',
   num,
   source,
-  compact = false
+  compact = false,
+  size
 }) => {
+  const effectiveSize = size || (compact ? 'compact' : 'full');
+  const sizeCls =
+    effectiveSize === 'compact'
+      ? 'h-24 w-24'
+      : effectiveSize === 'large'
+        ? 'h-28 w-28 sm:h-32 sm:w-32'
+        : 'w-full aspect-square';
   const { isZh, t } = useLanguage();
   const [manifest, setManifest] = useState<DictArtManifest | null>(() => getCachedArtManifest());
   const [zoomed, setZoomed] = useState(false);
-  const [inView, setInView] = useState(() => compact || typeof IntersectionObserver === 'undefined');
+  const [inView, setInView] = useState(() => effectiveSize !== 'full' || typeof IntersectionObserver === 'undefined');
   const containerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
@@ -229,7 +238,6 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
   };
 
   if (overrideUrl) {
-    const sizeCls = compact ? 'h-24 w-24' : 'w-full aspect-square';
     return (
       <>
         <button
@@ -261,7 +269,6 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
     const [sheetId, slot, grid = 2] = artHit;
     const crop = manifest?.crops?.[`${sheetId}:${slot}`];
     const bgStyle = getBgStyleForSheet(sheetId, slot, grid, crop);
-    const sizeCls = compact ? 'h-24 w-24' : 'w-full aspect-square';
     return (
       <>
         <button
@@ -290,15 +297,13 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
 
   return (
     <div
-      className={`relative flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br ${theme.bg} ring-1 ${theme.ring} ${
-        compact ? 'h-24 w-24' : 'w-full aspect-square'
-      }`}
+      className={`relative flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br ${theme.bg} ring-1 ${theme.ring} ${sizeCls}`}
       aria-label={`${num} ${en} ${zh}`.trim()}
     >
       <div className="pointer-events-none absolute -top-3 -right-3 h-12 w-12 rounded-full bg-white/50 blur-md" />
       <div className="pointer-events-none absolute -bottom-3 -left-3 h-10 w-10 rounded-full bg-[#C89B3C]/10 blur-md" />
 
-      <Sparkles className={`${compact ? 'h-9 w-9' : 'h-14 w-14'} ${theme.icon} drop-shadow-2xs`} strokeWidth={1.65} />
+      <Sparkles className={`${effectiveSize !== 'full' ? 'h-10 w-10' : 'h-14 w-14'} ${theme.icon} drop-shadow-2xs`} strokeWidth={1.65} />
 
       <span
         className={`absolute right-2 bottom-2 rounded-md px-2 py-0.5 text-xs leading-none font-bold shadow-2xs ${theme.stamp}`}

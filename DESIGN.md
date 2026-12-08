@@ -26,7 +26,7 @@ Light, editorial **Modern Nanyang Heritage** canvas — crisp typography, genero
 - **Display / UI Sans**: `Plus Jakarta Sans`, `Noto Sans SC`, system sans-serif.
 - **Monospace Numerals**: `JetBrains Mono` (`.font-mono-num`) with `font-variant-numeric: tabular-nums` for 4D numbers, dates, timestamps, and prize money.
 
-1. **Micro Badges & Table Headers**: `10px–11px` (`text-[10px] sm:text-xs font-extrabold tracking-wider uppercase`)
+1. **Minimum Global Font Size (`12px` / `text-xs`)**: No typography smaller than `12px` (`text-xs`) is permitted anywhere on the site. Micro badges, chart counts, table headers, and legal footers start at `12px` (`text-xs font-bold tracking-wider uppercase`).
 2. **Body, Controls & Buttons**: `12px–14px` (`text-xs sm:text-sm font-medium/bold`)
 3. **Section / Card Headers & Sub-Tabs**: `15px–16px` (`text-[15px] sm:text-base font-bold`)
 4. **Page `<h1>` Titles**: `18px–24px` (`text-[18px] sm:text-2xl font-extrabold tracking-tight`)
@@ -46,9 +46,9 @@ Every route shares one calm editorial rhythm (`mx-auto max-w-7xl px-3 pt-4 pb-8 
 3. **Compact Action / Filter Header** (`~170–225px` mobile height so primary results appear cleanly above the fold):
    - **Live Results**: Slim single-row Next Draw + `HH:MM:SS` countdown card (`~56px`) above an anchored board bar (`<h1>` + `Latest: YYYY-MM-DD` / `LIVE` + `Sound` + `Refresh`).
    - **Past Results**: `<h1>` + draw-dates pill; desktop `lg:grid-cols-[1fr_auto]` pairing `MultiSelectLogoDropdown` (`lg:max-w-xl`) with `h-10` `< Older | Calendar | Newer >`.
-   - **4D History**: `<h1>` + archive pill; Row 1 `h-10` 4D input + `Search`; Row 2 `h-10` `From | To | Box`; `lg:max-w-xl` `MultiSelectLogoDropdown`.
-   - **4D Dictionary**: `<h1>` + `31k entries` pill; Row 1 `h-10` search + `Search` (`~20px` horizontal quick-example strip directly under search); `lg:max-w-lg` `MultiSelectLogoDropdown` + `h-10`-aligned `Images` toggle.
-   - **AI Picks**: Single workbench `<h1>` (no duplicate second hero box above it) + `Copy`, `Share`, `Generate` actions -> enlarged `14px/16px` description -> `lg:max-w-xl` `MultiSelectLogoDropdown` -> immediate Pick/Pair cards.
+   - **4D History**: `<h1>` + Back button + archive pill; Row 1 `h-10` 4D input + `Search`; Row 2 `h-10` clickable Calendar Date Pickers (`From: Select date` left, `To: today` right); Row 3 `MultiSelectLogoDropdown` + `Box` & `Dictionary` switches; `Winning Summary` 3-color stacked horizontal bar chart + dynamic lookback dropdown (`All / 1Y / 3Y / 5Y / 10Y`, or `1Y / 2Y / 3Y / 5Y` for newer operators).
+   - **4D Dictionary**: `<h1>` + `31k entries` pill; Row 1 `h-10` search + `Search`; 3 clean Example chips (`1234`, `Dragon`/`龙`, `God of Wealth`/`梦见财神`) with flexible keyword extraction; `lg:max-w-lg` `MultiSelectLogoDropdown` + `h-10`-aligned `Images` toggle.
+   - **AI Picks**: Open `#F7F5F0` editorial header (no triple nested card borders, no boxed disclaimer footer), large DreamIllustration (`size="large"`), operator scope badge in row 2 under the 4D number, `12px+` badges, and `target="_blank"` on pick `↗` links so generated picks stay preserved.
 4. **Content Grid (`rounded-2xl` outer -> `rounded-xl` nested -> `rounded-lg` leaf)** & subtle single-line footer note.
 
 ---

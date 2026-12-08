@@ -414,7 +414,7 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
               {/* Modal Header */}
               <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#EFECE4] bg-[#0F1218] px-5 py-3.5 text-white">
                 <div className="min-w-0">
-                  <div className="text-[10px] font-bold tracking-[0.14em] text-[#E6B958] uppercase">
+                  <div className="text-xs font-bold tracking-[0.12em] text-[#E6B958] uppercase">
                     {captureRef
                       ? t('HD Snapshot & Social Share', '高清成绩图 & 社交分享')
                       : t('Share To Social', '分享至社交平台')}
@@ -436,12 +436,12 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                 {captureRef && (
                   <div className="mb-4 overflow-hidden rounded-2xl border border-[#E5DFD2] bg-[#F7F5F0] p-3">
                     <div className="mb-2 flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#6B5B3E]">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6B5B3E]">
                         <ImageIcon className="h-3.5 w-3.5 text-[#C89B3C]" />
                         <span>{t('HD Result Snapshot', '高清成绩海报截图')}</span>
                       </span>
                       {snapUrl && (
-                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-700">
                           PNG · 2× HD
                         </span>
                       )}
@@ -514,7 +514,7 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                 )}
 
                 {/* 6-Platform Share Grid */}
-                <div className="mb-2 text-[10px] font-bold tracking-wider text-gray-400 uppercase">
+                <div className="mb-2 text-xs font-bold tracking-wider text-[#6B7280] uppercase">
                   {t('Share To Platform', '快捷分享平台')}
                 </div>
                 <div className="grid grid-cols-3 gap-2">
@@ -528,7 +528,7 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xs">
                       <WhatsAppIcon />
                     </span>
-                    <span className="text-[11px] font-bold text-[#111827]">WhatsApp</span>
+                    <span className="text-xs font-bold text-[#111827]">WhatsApp</span>
                   </a>
 
                   <button
@@ -539,7 +539,7 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#07C160] text-white shadow-xs">
                       <WeChatIcon />
                     </span>
-                    <span className="text-[11px] font-bold text-[#111827]">
+                    <span className="text-xs font-bold text-[#111827]">
                       {t('WeChat', '微信发图')}
                     </span>
                   </button>
@@ -554,7 +554,7 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#229ED9] text-white shadow-xs">
                       <TelegramIcon />
                     </span>
-                    <span className="text-[11px] font-bold text-[#111827]">Telegram</span>
+                    <span className="text-xs font-bold text-[#111827]">Telegram</span>
                   </a>
 
                   <a
@@ -567,7 +567,7 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1877F2] text-white shadow-xs">
                       <FacebookIcon />
                     </span>
-                    <span className="text-[11px] font-bold text-[#111827]">Facebook</span>
+                    <span className="text-xs font-bold text-[#111827]">Facebook</span>
                   </a>
 
                   <a
@@ -580,7 +580,7 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0F1218] text-white shadow-xs">
                       <XIcon />
                     </span>
-                    <span className="text-[11px] font-bold text-[#111827]">X</span>
+                    <span className="text-xs font-bold text-[#111827]">X</span>
                   </a>
 
                   <button
@@ -591,14 +591,14 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#4B5563] text-white shadow-xs">
                       <Copy className="h-4 w-4" />
                     </span>
-                    <span className="text-[11px] font-bold text-[#111827]">
+                    <span className="text-xs font-bold text-[#111827]">
                       {t('Copy Text', '复制文字')}
                     </span>
                   </button>
                 </div>
 
                 {/* Helpful WeChat note */}
-                <p className="mt-3 text-center text-[10px] leading-relaxed text-gray-400">
+                <p className="mt-3 text-center text-xs leading-relaxed text-[#6B7280]">
                   {t(
                     'Tip: On mobile, tap "WeChat" or "Send Snapshot" to send the PNG directly. On PC, it copies the HD image — just press Ctrl+V in WeChat or WhatsApp.',
                     '提示：手机端点击「微信发图」或「直接发送高清图」可直接唤起系统分享发图；电脑端会自动复制高清图片，在微信/WhatsApp 按 Ctrl+V 即可发送。'

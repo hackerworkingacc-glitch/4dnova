@@ -145,7 +145,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
 
             {moreOpen && (
               <div className="absolute right-0 mt-2 w-72 overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white p-2 shadow-2xl">
-                <div className="px-3 py-1.5 text-[11px] font-bold tracking-wider text-[#9A7020] uppercase">
+                <div className="px-3 py-1.5 text-xs font-bold tracking-wider text-[#9A7020] uppercase">
                   {t('Guides & Info', '玩法指南')}
                 </div>
                 {guideLinks.map((g) => (
@@ -159,7 +159,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
                   </Link>
                 ))}
                 <div className="my-1.5 border-t border-[#E5DFD2]" />
-                <div className="px-3 py-1.5 text-[11px] font-bold tracking-wider text-[#9A7020] uppercase">
+                <div className="px-3 py-1.5 text-xs font-bold tracking-wider text-[#9A7020] uppercase">
                   {t('Prize Structures', '各家奖金结构')}
                 </div>
                 {prizeLinks.map((p) => (
@@ -252,7 +252,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
           </div>
 
           <div className="mt-4 border-t border-white/10 pt-3">
-            <div className="mb-2 px-3 text-[11px] font-bold tracking-wider text-gray-400 uppercase">
+            <div className="mb-2 px-3 text-xs font-bold tracking-wider text-gray-300 uppercase">
               {t('Guides & Prize Structures', '玩法指南与奖金表')}
             </div>
             <div className="grid grid-cols-2 gap-1.5">

@@ -364,7 +364,7 @@ export const PastResultsPage: React.FC = () => {
           <h1 className="truncate text-[18px] font-extrabold tracking-tight text-[#111827] sm:text-2xl">
             {t('Past Draw Results', '过往开彩成绩')}
           </h1>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-[#6B7280] sm:text-xs">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-[#6B7280]">
             <Database className="h-3 w-3 shrink-0 text-[#C89B3C]" />
             {!indexData ? (
               <span>{t('Loading archive…', '加载档案…')}</span>
@@ -382,7 +382,7 @@ export const PastResultsPage: React.FC = () => {
           {/* 11-Operator Multi-Select Dropdown */}
           <div className="min-w-0 lg:max-w-xl">
             <div className="mb-1.5 flex items-center justify-between gap-2">
-              <span className="text-[11px] font-extrabold tracking-wider text-[#6B7280] uppercase">
+              <span className="text-xs font-extrabold tracking-wider text-[#6B7280] uppercase">
                 {t(`Operators (${selectedOps.size}/${OPERATORS.length})`, `万字公司（已选 ${selectedOps.size}/${OPERATORS.length}）`)}
               </span>
             </div>
@@ -503,7 +503,7 @@ export const PastResultsPage: React.FC = () => {
                       <ChevronRight className="h-4 w-4" />
                     </button>
                   </div>
-                  <div className="mb-1 grid grid-cols-7 text-center text-[11px] font-bold text-[#4B5563]">
+                  <div className="mb-1 grid grid-cols-7 text-center text-xs font-bold text-[#4B5563]">
                     {(isZh ? ['日', '一', '二', '三', '四', '五', '六'] : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']).map((d) => (
                       <div key={d}>{d}</div>
                     ))}
@@ -536,7 +536,7 @@ export const PastResultsPage: React.FC = () => {
                       );
                     })}
                   </div>
-                  <div className="mt-3 space-y-1.5 border-t border-[#EFECE4] pt-2.5 text-[11px] text-gray-600">
+                  <div className="mt-3 space-y-1.5 border-t border-[#EFECE4] pt-2.5 text-xs text-gray-600">
                     <div className="flex items-center gap-2">
                       <span className="inline-block h-3 w-3 shrink-0 rounded bg-[#FBF5E6] ring-1 ring-[#C89B3C]/60" />
                       <span>{t('Draw date for selected operators', '所选万字公司有开彩日期')}</span>

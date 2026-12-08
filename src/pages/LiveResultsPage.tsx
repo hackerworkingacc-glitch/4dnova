@@ -574,7 +574,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
                   <span className="hidden sm:inline">{tab.label}</span>
                   {isTabLive && (
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] leading-none font-extrabold tracking-wider uppercase ${
+                      className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs leading-none font-extrabold tracking-wider uppercase ${
                         active ? 'bg-[#10B981] text-white' : 'bg-[#DC2626] text-white shadow-2xs'
                       }`}
                     >
@@ -599,7 +599,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
       {otherLiveTabs.length > 0 && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#10B981]/50 bg-gradient-to-r from-[#0F1218] via-[#13221D] to-[#0F1218] px-4 py-2.5 text-white shadow-md">
           <div className="flex items-center gap-2.5 text-xs font-semibold sm:text-sm">
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#DC2626] px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-white uppercase">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#DC2626] px-2.5 py-0.5 text-xs font-extrabold tracking-wider text-white uppercase">
               <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white" />
               {t('LIVE NOW', '正在直播')}
             </span>
@@ -634,7 +634,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
       {anyLiveActive && (
         <div className="mb-4 overflow-hidden rounded-2xl border border-[#C89B3C]/35 bg-[#0F1218] px-4 py-3 text-white shadow-lg">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#10B981]/20 px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-[#34D399] uppercase ring-1 ring-[#10B981]/40">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#10B981]/20 px-2.5 py-1 text-xs font-extrabold tracking-wider text-[#34D399] uppercase ring-1 ring-[#10B981]/40">
               <Radio className="h-3.5 w-3.5 animate-pulse" />
               {t('LIVE FEED', '最新揭晓')}
             </span>
@@ -661,7 +661,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
                   >
                     <span className={`h-2 w-2 rounded-full ${ev.opDot}`} />
                     <span className="font-semibold">{ev.opName}</span>
-                    <span className="text-[11px] text-gray-400">{ev.tierLabel}</span>
+                    <span className="text-xs text-gray-300">{ev.tierLabel}</span>
                     <span
                       className={`font-mono-num text-sm font-extrabold ${
                         ev.isTop ? 'text-[#FACC15]' : 'text-[#34D399]'
@@ -669,7 +669,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
                     >
                       {ev.num}
                     </span>
-                    <span className="font-mono-num text-[10px] text-gray-500">{ev.timeStr}</span>
+                    <span className="font-mono-num text-xs text-gray-400">{ev.timeStr}</span>
                   </div>
                 ))}
               </div>
@@ -681,7 +681,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
       {/* Top Widget: Sleek Single-Row Next Official Draw & Countdown Strip */}
       <div className="mb-4 flex items-center justify-between gap-2.5 rounded-2xl border border-[#E5DFD2] bg-white px-3.5 py-2.5 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:px-5 sm:py-3">
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] uppercase sm:text-[11px]">
+          <div className="flex items-center gap-1.5 text-xs font-bold tracking-[0.08em] uppercase">
             <span className={nextDrawInfo.isSpecial ? 'text-[#C81E1E]' : nextDrawInfo.isTonight && anyLiveActive ? 'text-[#065F46]' : 'text-[#9A7020]'}>
               {nextDrawInfo.isSpecial
                 ? nextDrawInfo.partialOps.length > 0
@@ -703,7 +703,7 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
 
         <div className="flex shrink-0 items-center gap-2 rounded-xl bg-[#0F1218] px-3 py-1.5 sm:px-3.5 sm:py-2">
           <Clock className="hidden h-3.5 w-3.5 text-[#C89B3C] sm:block" />
-          <span className="hidden text-[11px] font-semibold text-gray-300 sm:inline">
+          <span className="hidden text-xs font-semibold text-gray-300 sm:inline">
             {t('7:00 PM MYT', '晚 7:00')}
           </span>
           <span className="font-mono-num text-sm font-extrabold tracking-wider text-[#F0CB75] sm:text-base">

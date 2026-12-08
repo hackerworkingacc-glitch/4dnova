@@ -1,6 +1,20 @@
 import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Search, BookOpen, ArrowRight, Target, Shuffle, ShieldCheck, Database, Loader2, BarChart3 } from 'lucide-react';
+import {
+  Search,
+  BookOpen,
+  ArrowLeft,
+  ArrowRight,
+  Target,
+  Shuffle,
+  Database,
+  Loader2,
+  BarChart3,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  X
+} from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { DreamIllustration } from '../components/DreamIllustration';
 import { MultiSelectLogoDropdown } from '../components/MultiSelectLogoDropdown';
@@ -35,6 +49,262 @@ interface OperatorSummaryRow {
   special: number;
   consolation: number;
 }
+
+const OPERATOR_EARLIEST_YEAR: Record<OperatorCode, number> = {
+  M: 1985,
+  D: 1992,
+  T: 1992,
+  K: 1995,
+  W: 1996,
+  B: 2001,
+  S: 2007,
+  P: 2018,
+  H: 2019,
+  G: 2020,
+  N: 2022
+};
+
+function getTodayMytIso(): string {
+  // Malaysia Time (UTC+8) YYYY-MM-DD
+  const now = new Date(Date.now() + 8 * 3600 * 1000);
+  return now.toISOString().slice(0, 10);
+}
+
+interface HistoryDatePickerProps {
+  value: string;
+  onChange: (iso: string) => void;
+  placeholder: string;
+  labelPrefix: string;
+  allowClear?: boolean;
+  align?: 'left' | 'right';
+  maxIso?: string;
+  isZh: boolean;
+  t: (en: string, zh: string) => string;
+}
+
+const HistoryDatePicker: React.FC<HistoryDatePickerProps> = ({
+  value,
+  onChange,
+  placeholder,
+  labelPrefix,
+  allowClear = false,
+  align = 'left',
+  maxIso = getTodayMytIso(),
+  isZh,
+  t
+}) => {
+  const [open, setOpen] = useState(false);
+  const popRef = useRef<HTMLDivElement>(null);
+  const maxYear = Number(maxIso.slice(0, 4)) || new Date().getFullYear();
+
+  const initParts = (value || maxIso).split('-').map(Number);
+  const [calYear, setCalYear] = useState(initParts[0] || maxYear);
+  const [calMonth, setCalMonth] = useState((initParts[1] || 1) - 1);
+
+  useEffect(() => {
+    if (!open) return;
+    const onOutside = (e: MouseEvent) => {
+      if (popRef.current && !popRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const toggleOpen = () => {
+    if (!open) {
+      const refIso = value || maxIso;
+      const [y, m] = refIso.split('-').map(Number);
+      if (y && m) {
+        setCalYear(y);
+        setCalMonth(m - 1);
+      }
+    }
+    setOpen((v) => !v);
+  };
+
+  const shiftMonth = (delta: number) => {
+    let m = calMonth + delta;
+    let y = calYear;
+    if (m < 0) {
+      m = 11;
+      y = Math.max(1985, y - 1);
+    } else if (m > 11) {
+      m = 0;
+      y = Math.min(maxYear, y + 1);
+    }
+    setCalYear(y);
+    setCalMonth(m);
+  };
+
+  const yearsList = useMemo(() => {
+    const arr: number[] = [];
+    for (let y = maxYear; y >= 1985; y--) arr.push(y);
+    return arr;
+  }, [maxYear]);
+
+  const firstDow = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+  return (
+    <div ref={popRef} className="relative min-w-0">
+      <div className="flex h-10 w-full items-center overflow-hidden rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] transition hover:border-[#C89B3C]">
+        <button
+          type="button"
+          onClick={toggleOpen}
+          aria-expanded={open}
+          className="flex h-full min-w-0 flex-1 items-center gap-1.5 px-2.5 text-left text-xs font-semibold text-[#111827] sm:px-3 sm:text-sm"
+        >
+          <Calendar className="h-4 w-4 shrink-0 text-[#9A7020]" />
+          <span className="truncate font-mono-num">
+            <span className="hidden text-[#6B7280] sm:inline">{labelPrefix} </span>
+            <span className={value ? 'font-bold text-[#111827]' : 'font-medium text-[#6B7280]'}>
+              {value || placeholder}
+            </span>
+          </span>
+        </button>
+        {allowClear && value && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onChange('');
+              setOpen(false);
+            }}
+            aria-label={t('Clear start date', '清除开始日期')}
+            className="mr-1.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#6B7280] transition hover:bg-[#EFECE4] hover:text-[#111827]"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
+
+      {open && (
+        <div
+          className={`absolute top-full z-40 mt-2 w-[min(18.5rem,calc(100vw-2rem))] rounded-2xl border border-[#E5DFD2] bg-white p-3.5 shadow-2xl sm:w-76 sm:p-4 ${
+            align === 'right' ? 'right-0' : 'left-0'
+          }`}
+        >
+          <div className="mb-3 flex items-center justify-between gap-1">
+            <button
+              type="button"
+              onClick={() => shiftMonth(-1)}
+              className="rounded-lg p-1.5 text-gray-600 hover:bg-[#F1EDE4]"
+              aria-label={t('Previous month', '上个月')}
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <div className="flex items-center gap-1.5">
+              <select
+                value={calYear}
+                onChange={(e) => setCalYear(Number(e.target.value))}
+                className="rounded-lg border border-[#E5DFD2] bg-[#FAF8F4] px-2 py-1 font-mono-num text-xs font-bold text-[#111827]"
+              >
+                {yearsList.map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={calMonth}
+                onChange={(e) => setCalMonth(Number(e.target.value))}
+                className="rounded-lg border border-[#E5DFD2] bg-[#FAF8F4] px-2 py-1 text-xs font-bold text-[#111827]"
+              >
+                {Array.from({ length: 12 }, (_, m) => (
+                  <option key={m} value={m}>
+                    {new Date(2026, m, 1).toLocaleString(isZh ? 'zh-CN' : 'en-US', { month: 'short' })}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button
+              type="button"
+              onClick={() => shiftMonth(1)}
+              className="rounded-lg p-1.5 text-gray-600 hover:bg-[#F1EDE4]"
+              aria-label={t('Next month', '下个月')}
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="mb-1.5 grid grid-cols-7 text-center text-xs font-bold text-[#4B5563]">
+            {(isZh ? ['日', '一', '二', '三', '四', '五', '六'] : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']).map((d) => (
+              <div key={d}>{d}</div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-7 gap-1 text-center text-xs">
+            {Array.from({ length: firstDow }).map((_, idx) => (
+              <div key={`e-${idx}`} />
+            ))}
+            {Array.from({ length: daysInMonth }, (_, i) => {
+              const day = i + 1;
+              const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+              const disabled = iso > maxIso;
+              const isSel = iso === value;
+              return (
+                <button
+                  key={iso}
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => {
+                    onChange(iso);
+                    setOpen(false);
+                  }}
+                  className={`flex h-8 w-8 items-center justify-center rounded-lg font-mono-num font-semibold transition ${
+                    isSel
+                      ? 'bg-[#0F1218] font-bold text-[#E6B958]'
+                      : disabled
+                        ? 'cursor-not-allowed text-[#9CA3AF] opacity-55'
+                        : 'text-[#111827] hover:bg-[#FBF5E6] hover:font-bold hover:text-[#9A7020]'
+                  }`}
+                >
+                  {day}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-3 flex items-center justify-between border-t border-[#EFECE4] pt-2.5">
+            {allowClear ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onChange('');
+                  setOpen(false);
+                }}
+                className="text-xs font-bold text-[#6B7280] hover:text-[#111827]"
+              >
+                {t('All Dates', '不限开始日')}
+              </button>
+            ) : (
+              <span />
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                onChange(maxIso);
+                setOpen(false);
+              }}
+              className="text-xs font-bold text-[#9A7020] hover:underline"
+            >
+              {t('Today', '今天')}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
 
 interface LazyHistoryTableCardProps {
   title: React.ReactNode;
@@ -105,7 +375,7 @@ const LazyHistoryTableCard: React.FC<LazyHistoryTableCardProps> = ({
       <div className="overflow-x-auto">
         <table className="w-full text-xs sm:text-sm">
           <thead>
-            <tr className="border-b border-[#EFECE4] bg-[#FAF8F4] text-left text-[11px] font-extrabold text-[#4B5563] uppercase sm:text-xs">
+            <tr className="border-b border-[#EFECE4] bg-[#FAF8F4] text-left text-xs font-extrabold text-[#4B5563] uppercase">
               <th className="w-10 py-2.5 pr-1 pl-2.5 text-center sm:w-16 sm:py-3 sm:pr-1.5 sm:pl-5">{t('Op', '公司')}</th>
               <th className="px-1.5 py-2.5 sm:px-3.5 sm:py-3">4D</th>
               <th className="px-1.5 py-2.5 whitespace-nowrap sm:px-3.5 sm:py-3">{t('Draw Date', '开彩日期')}</th>
@@ -180,7 +450,7 @@ const LazyHistoryTableCard: React.FC<LazyHistoryTableCardProps> = ({
         </div>
       ) : (
         rows.length > INITIAL_BATCH && (
-          <div className="border-t border-[#EFECE4] bg-[#FAF8F4]/70 px-5 py-3 text-center text-[11px] font-medium text-[#6B7280]">
+          <div className="border-t border-[#EFECE4] bg-[#FAF8F4]/70 px-5 py-3 text-center text-xs font-medium text-[#6B7280]">
             {t(
               `All ${rows.length.toLocaleString()} matching records loaded`,
               `全部 ${rows.length.toLocaleString()} 条中奖记录已加载完毕`
@@ -201,11 +471,12 @@ export const HistoryPage: React.FC = () => {
   const [inputNum, setInputNum] = useState(initialNum);
   const [searchedNum, setSearchedNum] = useState(initialNum);
   const [permutation, setPermutation] = useState(true);
+  const [showDict, setShowDict] = useState(false);
   const [selectedOps, setSelectedOps] = useState<Set<OperatorCode>>(
     () => new Set(OPERATORS.filter((o) => o.defaultChecked).map((o) => o.code))
   );
   const [dtFrom, setDtFrom] = useState('');
-  const [dtTo, setDtTo] = useState('');
+  const [dtTo, setDtTo] = useState(() => getTodayMytIso());
 
   const [meta, setMeta] = useState<HistoryMeta | null>(null);
   const [shardRows, setShardRows] = useState<ShardTuple[]>([]);
@@ -213,9 +484,10 @@ export const HistoryPage: React.FC = () => {
   const [dictShard, setDictShard] = useState<Dict4DShard | null>(null);
   const [dbStats, setDbStats] = useState<DbStats | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
-  const [summaryYears, setSummaryYears] = useState<number>(0); // 0 = All Time (1985–2026), 1..42 = Last N Years
+  const [summaryYears, setSummaryYears] = useState<number>(0); // 0 = All Time, >0 = Last N Years
   const [summaryMode, setSummaryMode] = useState<'straight' | 'perm'>('straight');
   const resultsTopRef = useRef<HTMLElement | null>(null);
+  const canGoBack = typeof window !== 'undefined' && window.history.length > 1;
 
   useEffect(() => {
     loadHistoryMeta().then(setMeta).catch(() => {});
@@ -318,6 +590,36 @@ export const HistoryPage: React.FC = () => {
       setSummaryMode('straight');
     }
   }, [permutation, summaryMode]);
+
+  // Dynamic dropdown options based on oldest selected operator history span
+  const lookbackOptions = useMemo(() => {
+    const currentYear = Number(getTodayMytIso().slice(0, 4)) || 2026;
+    const activeCodes = selectedOps.size > 0 ? [...selectedOps] : WEST_MY_OPS;
+    const earliestYear = Math.min(...activeCodes.map((op) => OPERATOR_EARLIEST_YEAR[op] || 1985));
+    const span = currentYear - earliestYear;
+    if (span < 10) {
+      return [
+        { years: 0, label: t('All Time', '全部') },
+        { years: 1, label: t('Last 1 Year', '近 1 年') },
+        { years: 2, label: t('Last 2 Years', '近 2 年') },
+        { years: 3, label: t('Last 3 Years', '近 3 年') },
+        { years: 5, label: t('Last 5 Years', '近 5 年') }
+      ];
+    }
+    return [
+      { years: 0, label: t('All Time', '全部') },
+      { years: 1, label: t('Last 1 Year', '近 1 年') },
+      { years: 3, label: t('Last 3 Years', '近 3 年') },
+      { years: 5, label: t('Last 5 Years', '近 5 年') },
+      { years: 10, label: t('Last 10 Years', '近 10 年') }
+    ];
+  }, [selectedOps, t]);
+
+  useEffect(() => {
+    if (!lookbackOptions.some((o) => o.years === summaryYears)) {
+      setSummaryYears(0);
+    }
+  }, [lookbackOptions, summaryYears]);
 
   const summaryCutoffIso = useMemo(() => {
     if (summaryYears <= 0 || summaryYears > MAX_LOOKBACK_YEARS) return '';
@@ -428,24 +730,43 @@ export const HistoryPage: React.FC = () => {
         onSubmit={handleSubmit}
         className="rounded-2xl border border-[#E5DFD2] bg-white p-3.5 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-4"
       >
-        <div className="mb-2.5 flex items-center justify-between gap-2">
-          <h1 className="truncate text-[18px] font-extrabold tracking-tight text-[#111827] sm:text-2xl">
-            <span className="sm:hidden">{t('4D History', '万字历年查询')}</span>
-            <span className="hidden sm:inline">{t('4D History — Winning Records & Permutation Lookup', '万字历年查询 — 正字与包字开彩统计')}</span>
-          </h1>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-[#6B7280] sm:text-xs">
-            <Database className="h-3 w-3 shrink-0 text-[#C89B3C]" />
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            {canGoBack && (
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                aria-label={t('Go back', '返回上一页')}
+                className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 text-xs font-bold text-[#374151] transition hover:border-[#C89B3C] hover:bg-[#FBF5E6]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{t('Back', '返回')}</span>
+              </button>
+            )}
+            <h1 className="truncate text-[18px] font-extrabold tracking-tight text-[#111827] sm:text-2xl">
+              <span className="sm:hidden">{t('4D History', '万字历年查询')}</span>
+              <span className="hidden sm:inline">{t('4D History — Winning Records & Permutation Lookup', '万字历年查询 — 正字与包字开彩统计')}</span>
+            </h1>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-[#4B5563]">
+            <Database className="h-3.5 w-3.5 shrink-0 text-[#C89B3C]" />
             {dbStats ? (
-              <span>
-                {dbStats.earliestDate.slice(0, 4)}–{dbStats.latestDate.slice(0, 4)} · {dbStats.drawDays.toLocaleString()} {t('draw days', '个开彩日')}
-              </span>
+              <>
+                <span className="sm:hidden">
+                  {dbStats.earliestDate.slice(0, 4)}–{dbStats.latestDate.slice(0, 4)}
+                </span>
+                <span className="hidden sm:inline">
+                  {dbStats.earliestDate.slice(0, 4)}–{dbStats.latestDate.slice(0, 4)} · {dbStats.drawDays.toLocaleString()}{' '}
+                  {t('draw days', '个开彩日')}
+                </span>
+              </>
             ) : (
               <span>{t('42Y Archive', '42年档案')}</span>
             )}
           </span>
         </div>
 
-        {/* Row 1 (Number + Search) & Row 2 (From | To | Box Switch) */}
+        {/* Row 1 (Number + Search) & Row 2 (Only 2 Calendar Date Pickers: Start | End) */}
         <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-12 lg:items-center">
           <div className="flex items-center gap-2 lg:col-span-5">
             <input
@@ -468,58 +789,95 @@ export const HistoryPage: React.FC = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-1.5 sm:gap-2 lg:col-span-7">
-            <input
-              type="date"
-              aria-label={t('Date From', '开始日期')}
-              title={t('Date From', '开始日期')}
+          <div className="grid grid-cols-2 gap-2 lg:col-span-7">
+            <HistoryDatePicker
               value={dtFrom}
-              onChange={(e) => setDtFrom(e.target.value)}
-              className="font-mono-num h-10 min-w-0 w-full rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-2 text-[11px] font-semibold text-[#111827] focus:border-[#C89B3C] focus:bg-white focus:outline-none sm:px-3 sm:text-xs"
+              onChange={setDtFrom}
+              placeholder={t('Select date', '选择日期')}
+              labelPrefix={t('From:', '开始：')}
+              allowClear
+              align="left"
+              maxIso={dtTo || getTodayMytIso()}
+              isZh={isZh}
+              t={t}
             />
-            <input
-              type="date"
-              aria-label={t('Date To', '结束日期')}
-              title={t('Date To', '结束日期')}
+            <HistoryDatePicker
               value={dtTo}
-              onChange={(e) => setDtTo(e.target.value)}
-              className="font-mono-num h-10 min-w-0 w-full rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-2 text-[11px] font-semibold text-[#111827] focus:border-[#C89B3C] focus:bg-white focus:outline-none sm:px-3 sm:text-xs"
+              onChange={setDtTo}
+              placeholder={getTodayMytIso()}
+              labelPrefix={t('To:', '结束：')}
+              align="right"
+              maxIso={getTodayMytIso()}
+              isZh={isZh}
+              t={t}
             />
-            <button
-              type="button"
-              role="switch"
-              aria-checked={permutation}
-              aria-label={t('Permutation (Box)', '包字 / 跳字')}
-              title={t('Include Permutation / Box combos (iBox, mBox, i-Perm)', '包含包字/跳字全部排列 (iBox / mBox / i-Perm)')}
-              onClick={() => setPermutation((v) => !v)}
-              className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold whitespace-nowrap transition sm:px-3 ${
-                permutation
-                  ? 'border-[#C89B3C]/60 bg-[#FBF5E6] text-[#4A3C22]'
-                  : 'border-[#E5DFD2] bg-[#FAF8F4] text-[#6B7280]'
-              }`}
-            >
-              <span>{t('Box', '包字')}</span>
-              <span
-                className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors ${
-                  permutation ? 'bg-[#C89B3C]' : 'bg-gray-300'
-                }`}
-              >
-                <span
-                  className={`inline-block h-3 w-3 transform rounded-full bg-white shadow transition-transform ${
-                    permutation ? 'translate-x-3.5' : 'translate-x-0.5'
-                  }`}
-                />
-              </span>
-            </button>
           </div>
         </div>
 
-        {/* Compact Multi-Select Logo Dropdown for Operators */}
-        <div className="mt-2.5 border-t border-[#EFECE4] pt-2.5">
-          <div className="mb-1 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-extrabold tracking-wider text-[#6B7280] uppercase">
+        {/* Row 3: Operators Dropdown + Box & Dictionary Toggles */}
+        <div className="mt-3 border-t border-[#EFECE4] pt-3">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-extrabold tracking-wider text-[#4B5563] uppercase">
               {t(`Operators (${selectedOps.size}/${OPERATORS.length})`, `万字公司（已选 ${selectedOps.size}/${OPERATORS.length}）`)}
             </span>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Box (Permutation) Switch */}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={permutation}
+                aria-label={t('Permutation (Box)', '包字 / 跳字')}
+                title={t('Include Permutation / Box combos (iBox, mBox, i-Perm)', '包含包字/跳字全部排列 (iBox / mBox / i-Perm)')}
+                onClick={() => setPermutation((v) => !v)}
+                className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold whitespace-nowrap transition ${
+                  permutation
+                    ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
+                    : 'border-[#E5DFD2] bg-[#FAF8F4] text-[#4B5563]'
+                }`}
+              >
+                <span>{t('Box', '包字')}</span>
+                <span
+                  className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors ${
+                    permutation ? 'bg-[#C89B3C]' : 'bg-gray-300'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-3 w-3 transform rounded-full bg-white shadow transition-transform ${
+                      permutation ? 'translate-x-3.5' : 'translate-x-0.5'
+                    }`}
+                  />
+                </span>
+              </button>
+
+              {/* 4D Dictionary Section Toggle Switch */}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={showDict}
+                aria-label={t('Show 4D Dictionary', '显示万字图')}
+                title={t('Toggle 4D Dictionary meaning & art cards', '切换显示当前号码万字图解')}
+                onClick={() => setShowDict((v) => !v)}
+                className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold whitespace-nowrap transition ${
+                  showDict
+                    ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
+                    : 'border-[#E5DFD2] bg-[#FAF8F4] text-[#4B5563]'
+                }`}
+              >
+                <span>{t('Dictionary', '万字图')}</span>
+                <span
+                  className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors ${
+                    showDict ? 'bg-[#C89B3C]' : 'bg-gray-300'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-3 w-3 transform rounded-full bg-white shadow transition-transform ${
+                      showDict ? 'translate-x-3.5' : 'translate-x-0.5'
+                    }`}
+                  />
+                </span>
+              </button>
+            </div>
           </div>
 
           <div className="lg:max-w-xl">
@@ -554,292 +912,282 @@ export const HistoryPage: React.FC = () => {
 
       {/* Results Section */}
       {searchedNum && /^\d{4}$/.test(searchedNum) && (
-        <div key={searchedNum} className="animate-tab-enter space-y-4 sm:space-y-6">
-          <section
-            ref={resultsTopRef}
-            className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5"
-          >
-            <div className="mb-3.5 flex items-center justify-between gap-2 sm:mb-4">
-              <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-                <BookOpen className="h-4 w-4 shrink-0 text-[#C89B3C] sm:h-5 sm:w-5" />
-                <h2 className="truncate text-[15px] leading-snug font-bold whitespace-nowrap text-[#111827] sm:text-base">
-                  <span className="sm:hidden">{t(`4D Dictionary · ${searchedNum}`, `${searchedNum} 万字图解`)}</span>
-                  <span className="hidden sm:inline">{t(`Number Dictionary for ${searchedNum}`, `${searchedNum} 万字图解`)}</span>
-                </h2>
+        <div key={searchedNum} ref={resultsTopRef as React.RefObject<HTMLDivElement>} className="animate-tab-enter space-y-4 sm:space-y-6">
+          {/* Optional 4D Dictionary Card (controlled by 万字图 switch) */}
+          {showDict && (
+            <section className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
+              <div className="mb-3.5 flex items-center justify-between gap-2 sm:mb-4">
+                <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+                  <BookOpen className="h-4 w-4 shrink-0 text-[#C89B3C] sm:h-5 sm:w-5" />
+                  <h2 className="truncate text-[15px] leading-snug font-bold whitespace-nowrap text-[#111827] sm:text-base">
+                    <span className="sm:hidden">{t(`4D Dictionary · ${searchedNum}`, `${searchedNum} 万字图解`)}</span>
+                    <span className="hidden sm:inline">{t(`Number Dictionary for ${searchedNum}`, `${searchedNum} 万字图解`)}</span>
+                  </h2>
+                </div>
+                <Link
+                  to={toPath(`/4d-dictionary?q=${searchedNum}`)}
+                  className="inline-flex shrink-0 items-center gap-1 text-xs font-bold whitespace-nowrap text-[#9A7020] hover:underline sm:text-sm"
+                >
+                  <span className="sm:hidden">{t('Dictionary', '完整万字图')}</span>
+                  <span className="hidden sm:inline">{t('Full Dictionary', '查看完整万字图')}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
-              <Link
-                to={toPath(`/4d-dictionary?q=${searchedNum}`)}
-                className="inline-flex shrink-0 items-center gap-1 text-xs font-bold whitespace-nowrap text-[#9A7020] hover:underline"
-              >
-                <span className="sm:hidden">{t('Dictionary', '完整万字图')}</span>
-                <span className="hidden sm:inline">{t('Full Dictionary', '查看完整万字图')}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
 
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-4">
-              {DICT_SOURCES.map((s) => {
-                const num = s.key === 'tpk' ? searchedNum.slice(1) : searchedNum;
-                const entry = dictShard?.[s.key]?.[num];
-                const label = isZh ? s.nameZh : s.shortEn;
-                return (
-                  <div
-                    key={s.key}
-                    className="flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/60 p-2.5 sm:p-3.5"
-                  >
-                    <div className="flex min-w-0 items-center justify-between gap-1">
-                      <span className="inline-flex min-w-0 items-center gap-1 text-xs font-bold text-[#374151] sm:gap-1.5 sm:text-sm">
-                        <img src={s.logo} alt={label} className="h-4 w-4 shrink-0 rounded object-contain sm:h-5 sm:w-5" />
-                        <span className="truncate whitespace-nowrap">{label}</span>
-                      </span>
-                      <span
-                        title={s.key === 'tpk' ? t('Last 3 digits of 4D', '取 4D 后三位') : undefined}
-                        className="font-mono-num shrink-0 rounded-md border border-[#E5DFD2] bg-white px-1.5 py-0.5 text-[11px] font-extrabold text-[#111827] sm:px-2 sm:text-xs"
-                      >
-                        {num}
-                        {s.key === 'tpk' && (
-                          <span className="ml-1 text-[10px] font-semibold text-[#9A7020]">3D</span>
-                        )}
-                      </span>
-                    </div>
-                    <div className="my-2 flex items-center justify-center sm:my-3">
-                      <DreamIllustration en={entry?.[0]} zh={entry?.[1]} num={num} source={s.key} />
-                    </div>
-                    <div className="border-t border-[#EFECE4] pt-2 text-center sm:pt-2.5">
-                      <div className="text-[15px] leading-snug font-semibold tracking-wide text-[#111827] break-words sm:text-base sm:leading-relaxed">
-                        {isZh ? entry?.[1] || entry?.[0] || '—' : entry?.[0] || entry?.[1] || '—'}
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-4">
+                {DICT_SOURCES.map((s) => {
+                  const num = s.key === 'tpk' ? searchedNum.slice(1) : searchedNum;
+                  const entry = dictShard?.[s.key]?.[num];
+                  const label = isZh ? s.nameZh : s.shortEn;
+                  return (
+                    <div
+                      key={s.key}
+                      className="flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/60 p-2.5 sm:p-3.5"
+                    >
+                      <div className="flex min-w-0 items-center justify-between gap-1">
+                        <span className="inline-flex min-w-0 items-center gap-1 text-xs font-bold text-[#374151] sm:gap-1.5 sm:text-sm">
+                          <img src={s.logo} alt={label} className="h-4 w-4 shrink-0 rounded object-contain sm:h-5 sm:w-5" />
+                          <span className="truncate whitespace-nowrap">{label}</span>
+                        </span>
+                        <span
+                          title={s.key === 'tpk' ? t('Last 3 digits of 4D', '取 4D 后三位') : undefined}
+                          className="font-mono-num shrink-0 rounded-md border border-[#E5DFD2] bg-white px-2 py-0.5 text-xs font-extrabold text-[#111827]"
+                        >
+                          {num}
+                          {s.key === 'tpk' && (
+                            <span className="ml-1 text-xs font-semibold text-[#9A7020]">3D</span>
+                          )}
+                        </span>
+                      </div>
+                      <div className="my-2 flex items-center justify-center sm:my-3">
+                        <DreamIllustration en={entry?.[0]} zh={entry?.[1]} num={num} source={s.key} />
+                      </div>
+                      <div className="border-t border-[#EFECE4] pt-2 text-center sm:pt-2.5">
+                        <div className="text-[15px] leading-snug font-semibold tracking-wide text-[#111827] break-words sm:text-base sm:leading-relaxed">
+                          {isZh ? entry?.[1] || entry?.[0] || '—' : entry?.[0] || entry?.[1] || '—'}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
-          {/* Per-Operator Winning Summary Card with Interactive Year Lookback Slider */}
+          {/* Per-Operator Winning Summary Stacked Bar Chart + Lookback Dropdown */}
           <section className="overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
             <div className="border-b border-[#EFECE4] px-4 py-3.5 sm:px-5 sm:py-4">
-              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                <div className="flex min-w-0 items-center justify-between gap-2">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <BarChart3 className="h-4 w-4 shrink-0 text-[#C89B3C] sm:h-5 sm:w-5" />
-                    <h2 className="truncate text-[15px] font-bold text-[#111827] sm:text-base">
-                      {t(`Winning Summary · ${searchedNum}`, `${searchedNum} 中奖次数统计`)}
-                    </h2>
-                  </div>
-                  <div className="sm:hidden">
-                    <ShareMenuButton
-                      variant="pill"
-                      title={t(`4DNova — 4D History for ${searchedNum}`, `4D星耀 — ${searchedNum} 万字历年中奖记录`)}
-                      text={
-                        isZh
-                          ? `4D星耀 万字数据统计：${searchedNum} 历年正字开出 ${straightRows.length} 次（跳字共 ${permRows.length} 次）`
-                          : `4DNova 4D History for ${searchedNum}: ${straightRows.length} exact hits (${permRows.length} permutation hits)`
-                      }
-                    />
-                  </div>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <BarChart3 className="h-4 w-4 shrink-0 text-[#C89B3C] sm:h-5 sm:w-5" />
+                  <h2 className="truncate text-[16px] font-bold text-[#111827] sm:text-lg">
+                    <span className="sm:hidden">{t(`Summary · ${searchedNum}`, `${searchedNum} 中奖统计`)}</span>
+                    <span className="hidden sm:inline">{t(`Winning Summary · ${searchedNum}`, `${searchedNum} 中奖次数统计`)}</span>
+                  </h2>
                 </div>
-
-                <div className="flex items-center justify-between gap-2 sm:justify-end">
-                  {permutation && (
-                    <div
-                      role="tablist"
-                      aria-label={t('Summary match type', '总结类型切换')}
-                      className="inline-grid grid-cols-2 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] p-0.5 text-xs font-bold"
-                    >
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={summaryMode === 'straight'}
-                        onClick={() => setSummaryMode('straight')}
-                        className={`rounded-lg px-2.5 py-1.5 whitespace-nowrap transition sm:px-3 ${
-                          summaryMode === 'straight'
-                            ? 'bg-white text-[#111827] shadow-2xs ring-1 ring-[#C89B3C]/40'
-                            : 'text-[#6B7280] hover:text-[#111827]'
-                        }`}
-                      >
-                        {t(`Straight · ${straightSummaryCount}`, `正字 · ${straightSummaryCount}`)}
-                      </button>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={summaryMode === 'perm'}
-                        onClick={() => setSummaryMode('perm')}
-                        className={`rounded-lg px-2.5 py-1.5 whitespace-nowrap transition sm:px-3 ${
-                          summaryMode === 'perm'
-                            ? 'bg-white text-[#111827] shadow-2xs ring-1 ring-[#C89B3C]/40'
-                            : 'text-[#6B7280] hover:text-[#111827]'
-                        }`}
-                      >
-                        {t(`Perm (Box) · ${permSummaryCount}`, `跳字 · ${permSummaryCount}`)}
-                      </button>
-                    </div>
-                  )}
-                  <div className="hidden sm:block">
-                    <ShareMenuButton
-                      variant="pill"
-                      title={t(`4DNova — 4D History for ${searchedNum}`, `4D星耀 — ${searchedNum} 万字历年中奖记录`)}
-                      text={
-                        isZh
-                          ? `4D星耀 万字数据统计：${searchedNum} 历年正字开出 ${straightRows.length} 次（跳字共 ${permRows.length} 次）`
-                          : `4DNova 4D History for ${searchedNum}: ${straightRows.length} exact hits (${permRows.length} permutation hits)`
-                      }
-                    />
-                  </div>
-                </div>
+                <ShareMenuButton
+                  variant="pill"
+                  title={t(`4DNova — 4D History for ${searchedNum}`, `4D星耀 — ${searchedNum} 万字历年中奖记录`)}
+                  text={
+                    isZh
+                      ? `4D星耀 万字数据统计：${searchedNum} 历年正字开出 ${straightRows.length} 次（跳字共 ${permRows.length} 次）`
+                      : `4DNova 4D History for ${searchedNum}: ${straightRows.length} exact hits (${permRows.length} permutation hits)`
+                  }
+                />
               </div>
 
-              {/* Interactive Lookback Slider + Quick Presets (1Y / 3Y / 5Y / 10Y / All) */}
-              <div className="mt-3.5 rounded-xl border border-[#EFECE4] bg-[#FAF8F4]/90 px-3 py-2.5 sm:px-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-bold text-[#374151]">
-                    {summaryYears === 0
-                      ? t(
-                          `Timeframe: All Time (${dbStats?.earliestDate.slice(0, 4) || '1985'}–${dbStats?.latestDate.slice(0, 4) || '2026'})`,
-                          `统计周期：全部年份 (${dbStats?.earliestDate.slice(0, 4) || '1985'}–${dbStats?.latestDate.slice(0, 4) || '2026'})`
-                        )
-                      : t(
-                          `Timeframe: Last ${summaryYears} ${summaryYears === 1 ? 'Year' : 'Years'} (since ${summaryCutoffIso})`,
-                          `统计周期：最近 ${summaryYears} 年（${summaryCutoffIso} 至今）`
-                        )}
+              {/* Left: Straight | Box tabs  <--->  Right: Lookback Period Dropdown */}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                {permutation ? (
+                  <div
+                    role="tablist"
+                    aria-label={t('Summary match type', '统计类型切换')}
+                    className="inline-grid grid-cols-2 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] p-0.5 text-xs font-bold sm:text-sm"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={summaryMode === 'straight'}
+                      onClick={() => setSummaryMode('straight')}
+                      className={`rounded-lg px-3 py-1.5 whitespace-nowrap transition ${
+                        summaryMode === 'straight'
+                          ? 'bg-white text-[#111827] shadow-2xs ring-1 ring-[#C89B3C]/40'
+                          : 'text-[#6B7280] hover:text-[#111827]'
+                      }`}
+                    >
+                      {t(`Straight · ${straightSummaryCount}`, `正字 · ${straightSummaryCount}`)}
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={summaryMode === 'perm'}
+                      onClick={() => setSummaryMode('perm')}
+                      className={`rounded-lg px-3 py-1.5 whitespace-nowrap transition ${
+                        summaryMode === 'perm'
+                          ? 'bg-white text-[#111827] shadow-2xs ring-1 ring-[#C89B3C]/40'
+                          : 'text-[#6B7280] hover:text-[#111827]'
+                      }`}
+                    >
+                      {t(`Box · ${permSummaryCount}`, `跳字 · ${permSummaryCount}`)}
+                    </button>
                   </div>
-
-                  <div className="flex flex-wrap items-center gap-1">
-                    {[
-                      { label: t('1Y', '近1年'), years: 1 },
-                      { label: t('3Y', '近3年'), years: 3 },
-                      { label: t('5Y', '近5年'), years: 5 },
-                      { label: t('10Y', '近10年'), years: 10 },
-                      { label: t('All', '全部'), years: 0 }
-                    ].map((preset) => {
-                      const active = summaryYears === preset.years;
-                      return (
-                        <button
-                          key={preset.years}
-                          type="button"
-                          onClick={() => setSummaryYears(preset.years)}
-                          className={`rounded-lg border px-2 py-0.5 text-[11px] font-bold transition ${
-                            active
-                              ? 'border-[#C89B3C] bg-[#0F1218] text-[#E6B958]'
-                              : 'border-[#E5DFD2] bg-white text-[#4A3C22] hover:border-[#C89B3C] hover:bg-[#FBF5E6]'
-                          }`}
-                        >
-                          {preset.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono-num shrink-0 text-[11px] font-semibold text-[#6B7280]">
-                    {t('1Y', '1年')}
+                ) : (
+                  <span className="inline-flex h-9 items-center rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3 text-xs font-bold text-[#111827] sm:text-sm">
+                    {t(`Straight · ${straightSummaryCount}`, `正字 · ${straightSummaryCount}`)}
                   </span>
-                  <input
-                    type="range"
-                    min={1}
-                    max={MAX_LOOKBACK_YEARS + 1}
-                    value={summaryYears === 0 ? MAX_LOOKBACK_YEARS + 1 : summaryYears}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      setSummaryYears(val > MAX_LOOKBACK_YEARS ? 0 : val);
-                    }}
-                    aria-label={t('Adjust lookback years slider', '拖动滑块调整统计年数')}
-                    className="h-2 flex-1 cursor-pointer accent-[#C89B3C]"
-                  />
-                  <span className="shrink-0 text-[11px] font-bold text-[#9A7020]">
-                    {t('All', '全部')}
-                  </span>
-                </div>
-                <p className="mt-1.5 text-[11px] text-[#6B7280]">
-                  {t(
-                    'Summary reflects the selected lookback; detail tables below follow your Date From/To filter.',
-                    '此处统计框按所选年数即时汇总；下方明细列表则按上方自定义日期范围筛选。'
-                  )}
-                </p>
+                )}
+
+                <select
+                  aria-label={t('Summary timeframe', '统计年份范围')}
+                  value={summaryYears}
+                  onChange={(e) => setSummaryYears(Number(e.target.value))}
+                  className="h-9 rounded-xl border border-[#C89B3C]/60 bg-[#FAF8F4] px-3 py-1.5 text-xs leading-tight font-bold text-[#111827] focus:border-[#C89B3C] focus:bg-white focus:outline-none sm:text-sm"
+                >
+                  {lookbackOptions.map((opt) => (
+                    <option key={opt.years} value={opt.years}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 
             {selectedOps.size === 0 ? (
-              <div className="px-4 py-6 text-center text-xs text-gray-500">
+              <div className="px-4 py-6 text-center text-sm text-[#4B5563]">
                 {t('Select at least one operator above to view winning totals.', '请在上方至少选择一家万字公司以查看统计数据。')}
               </div>
             ) : (
-              <div className="w-full overflow-x-auto">
-                <table className="w-full table-auto text-left">
-                  <thead className="border-b border-[#EFECE4] bg-[#FAF8F4] text-[11px] font-extrabold tracking-wider text-[#4B5563] uppercase sm:text-xs">
-                    <tr>
-                      <th className="py-2.5 pr-1 pl-3 sm:py-3 sm:pr-3 sm:pl-5">{t('Operator', '万字公司')}</th>
-                      <th className="px-1.5 py-2.5 text-center sm:px-3 sm:py-3">{t('Total', '累计')}</th>
-                      <th className="px-1.5 py-2.5 text-center sm:px-3 sm:py-3">{t('Top 3', '头二三奖')}</th>
-                      <th className="px-1.5 py-2.5 text-center sm:px-3 sm:py-3">
-                        <span className="sm:hidden">{t('Spec.', '特别')}</span>
-                        <span className="hidden sm:inline">{t('Special', '特别奖')}</span>
-                      </th>
-                      <th className="py-2.5 pr-3 pl-1.5 text-center sm:py-3 sm:pr-5 sm:pl-3">
-                        <span className="sm:hidden">{t('Cons.', '安慰')}</span>
-                        <span className="hidden sm:inline">{t('Consolation', '安慰奖')}</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F3F0E8] text-xs sm:text-sm">
-                    {summaryRows.map((row) => {
-                      const metaOp = OP_META_MAP[row.op];
-                      const muted = row.total === 0;
-                      const numDimClass = muted ? 'opacity-45' : '';
+              <div className="p-4 sm:p-5">
+                {/* 3-Color Stacked Bar Legend */}
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#374151] sm:text-sm">
+                  <div className="flex flex-wrap items-center gap-3.5 sm:gap-5">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-3 w-3 rounded-sm bg-[#DC2626]" />
+                      <span>{t('Top 3', '头二三奖')}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-3 w-3 rounded-sm bg-[#D97706]" />
+                      <span>{t('Special', '特别奖')}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-3 w-3 rounded-sm bg-[#2563EB]" />
+                      <span>{t('Consolation', '安慰奖')}</span>
+                    </span>
+                  </div>
+                  <span className="text-xs font-semibold text-[#6B7280]">{t('Total hits on right', '总次数见最右')}</span>
+                </div>
+
+                {/* Stacked Horizontal Bars Per Operator */}
+                {(() => {
+                  const maxOpTotal = Math.max(...summaryRows.map((r) => r.total), 1);
+                  const renderStackedSegments = (top3: number, special: number, consolation: number, total: number, widthPct: number) => {
+                    if (total === 0) {
                       return (
-                        <tr key={row.op} className="transition hover:bg-[#FAF8F4]/70">
-                          <td className="py-2.5 pr-1 pl-3 sm:py-3 sm:pr-3 sm:pl-5">
-                            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+                        <div className="flex h-7 w-full items-center rounded-lg bg-[#F1EDE4]/70 px-2.5 text-xs font-medium text-[#6B7280] sm:h-8">
+                          —
+                        </div>
+                      );
+                    }
+                    const nonZeroCount = (top3 > 0 ? 1 : 0) + (special > 0 ? 1 : 0) + (consolation > 0 ? 1 : 0);
+                    return (
+                      <div className="flex h-7 w-full items-center rounded-lg bg-[#FAF8F4] sm:h-8">
+                        <div
+                          className="flex h-full max-w-full overflow-hidden rounded-lg shadow-2xs transition-all duration-300"
+                          style={{
+                            width: `${Math.max(28, widthPct)}%`,
+                            minWidth: `${nonZeroCount * 24}px`
+                          }}
+                        >
+                          {top3 > 0 && (
+                            <div
+                              title={`${t('Top 3', '头二三奖')}: ${top3}`}
+                              style={{ flexGrow: top3 }}
+                              className="flex min-w-[24px] items-center justify-center bg-[#DC2626] px-1 font-mono-num text-xs font-extrabold text-white"
+                            >
+                              {top3}
+                            </div>
+                          )}
+                          {special > 0 && (
+                            <div
+                              title={`${t('Special', '特别奖')}: ${special}`}
+                              style={{ flexGrow: special }}
+                              className="flex min-w-[24px] items-center justify-center bg-[#D97706] px-1 font-mono-num text-xs font-extrabold text-white"
+                            >
+                              {special}
+                            </div>
+                          )}
+                          {consolation > 0 && (
+                            <div
+                              title={`${t('Consolation', '安慰奖')}: ${consolation}`}
+                              style={{ flexGrow: consolation }}
+                              className="flex min-w-[24px] items-center justify-center bg-[#2563EB] px-1 font-mono-num text-xs font-extrabold text-white"
+                            >
+                              {consolation}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  };
+
+                  return (
+                    <div className="space-y-3">
+                      {summaryRows.map((row) => {
+                        const metaOp = OP_META_MAP[row.op];
+                        const widthPct = Math.round((row.total / maxOpTotal) * 100);
+                        return (
+                          <div key={row.op} className="flex items-center gap-2 sm:gap-3.5">
+                            <div className="flex w-24 shrink-0 items-center gap-1.5 sm:w-44 sm:gap-2">
                               <img
                                 src={metaOp.logo}
                                 alt={metaOp.shortEn}
-                                className="h-5 w-5 shrink-0 rounded border border-[#E5DFD2] bg-white object-contain p-0.5 sm:h-6 sm:w-6"
+                                className="h-6 w-6 shrink-0 rounded border border-[#E5DFD2] bg-white object-contain p-0.5 sm:h-7 sm:w-7"
                               />
-                              <span className="truncate font-bold text-[#111827] sm:hidden">
+                              <span className="truncate text-xs font-bold text-[#111827] sm:hidden">
                                 {isZh ? metaOp.shortZh : metaOp.shortEn}
                               </span>
-                              <span className="hidden font-bold text-[#111827] sm:inline">
+                              <span className="hidden truncate text-sm font-bold text-[#111827] sm:inline">
                                 {isZh ? metaOp.labelZh : metaOp.label}
                               </span>
                             </div>
-                          </td>
-                          <td className={`font-mono-num px-1.5 py-2.5 text-center font-extrabold text-[#111827] sm:px-3 sm:py-3 ${numDimClass}`}>
-                            {row.total}
-                          </td>
-                          <td className={`font-mono-num px-1.5 py-2.5 text-center font-bold text-[#B91C1C] sm:px-3 sm:py-3 ${numDimClass}`}>
-                            {row.top3}
-                          </td>
-                          <td className={`font-mono-num px-1.5 py-2.5 text-center font-semibold text-[#4A3C22] sm:px-3 sm:py-3 ${numDimClass}`}>
-                            {row.special}
-                          </td>
-                          <td className={`font-mono-num py-2.5 pr-3 pl-1.5 text-center font-semibold text-[#4B5563] sm:py-3 sm:pr-5 sm:pl-3 ${numDimClass}`}>
-                            {row.consolation}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                  <tfoot className="border-t border-[#E5DFD2] bg-[#FBF5E6]/70 text-xs font-extrabold text-[#111827] sm:text-sm">
-                    <tr>
-                      <td className="py-2.5 pr-1 pl-3 sm:py-3 sm:pr-3 sm:pl-5">
-                        {t('Total', '合计')}
-                      </td>
-                      <td className="font-mono-num px-1.5 py-2.5 text-center sm:px-3 sm:py-3">
-                        {summaryTotals.total}
-                      </td>
-                      <td className="font-mono-num px-1.5 py-2.5 text-center text-[#B91C1C] sm:px-3 sm:py-3">
-                        {summaryTotals.top3}
-                      </td>
-                      <td className="font-mono-num px-1.5 py-2.5 text-center text-[#4A3C22] sm:px-3 sm:py-3">
-                        {summaryTotals.special}
-                      </td>
-                      <td className="font-mono-num py-2.5 pr-3 pl-1.5 text-center text-[#4B5563] sm:py-3 sm:pr-5 sm:pl-3">
-                        {summaryTotals.consolation}
-                      </td>
-                    </tr>
-                  </tfoot>
-                </table>
+
+                            <div className="min-w-0 flex-1">
+                              {renderStackedSegments(row.top3, row.special, row.consolation, row.total, widthPct)}
+                            </div>
+
+                            <div className="font-mono-num w-8 shrink-0 text-right text-sm font-extrabold text-[#111827] sm:w-12 sm:text-base">
+                              {row.total}
+                            </div>
+                          </div>
+                        );
+                      })}
+
+                      {/* Combined Total Row */}
+                      <div className="mt-2 flex items-center gap-2 border-t border-[#E5DFD2] pt-3 sm:gap-3.5">
+                        <div className="flex w-24 shrink-0 items-center gap-1.5 text-xs font-extrabold text-[#111827] sm:w-44 sm:gap-2 sm:text-sm">
+                          <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-[#C89B3C]/50 bg-[#FBF5E6] text-xs font-extrabold text-[#9A7020] sm:h-7 sm:w-7">
+                            Σ
+                          </span>
+                          <span>{t('Total', '合计')}</span>
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          {renderStackedSegments(
+                            summaryTotals.top3,
+                            summaryTotals.special,
+                            summaryTotals.consolation,
+                            summaryTotals.total,
+                            100
+                          )}
+                        </div>
+
+                        <div className="font-mono-num w-8 shrink-0 text-right text-base font-extrabold text-[#9A7020] sm:w-12 sm:text-lg">
+                          {summaryTotals.total}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             )}
           </section>
@@ -879,16 +1227,6 @@ export const HistoryPage: React.FC = () => {
         </div>
       )}
 
-      {/* Subtle zero-cost architecture trust note */}
-      <div className="flex items-center justify-center gap-2 pt-2 text-[11px] text-[#6B7280]">
-        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#C89B3C]" />
-        <span>
-          {t(
-            'Instant lookup across 42 years of official Malaysia, Singapore & Cambodia 4D draws (1985–2026).',
-            '即时查询 1985–2026 年共 42 年马新柬官方万字历年开彩记录。'
-          )}
-        </span>
-      </div>
     </div>
   );
 };

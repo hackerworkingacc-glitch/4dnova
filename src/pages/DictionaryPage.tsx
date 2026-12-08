@@ -10,15 +10,153 @@ import { loadDictionary, loadDictShardFor4D, type Dict4DShard } from '../utils/s
 import type { DictionaryDatabase, DictSourceKey } from '../types/lottery';
 
 const QUICK_CHIPS = [
+  { en: '1234', zh: '1234', q: '1234', qZh: '1234' },
   { en: 'Dragon', zh: '龙', q: 'dragon', qZh: '龙' },
-  { en: 'Tiger', zh: '虎', q: 'tiger', qZh: '虎' },
-  { en: 'Snake', zh: '蛇', q: 'snake', qZh: '蛇' },
-  { en: 'Money', zh: '钱', q: 'money', qZh: '钱' },
-  { en: 'Car', zh: '车', q: 'car', qZh: '车' },
-  { en: 'Gold', zh: '金', q: 'gold', qZh: '金' },
-  { en: 'Turtle', zh: '乌龟', q: 'turtle', qZh: '乌龟' },
-  { en: '1234', zh: '1234', q: '1234', qZh: '1234' }
+  { en: 'God of Wealth', zh: '梦见财神', q: 'god of wealth', qZh: '梦见财神' }
 ];
+
+const EN_STOP_WORDS = new Set([
+  'a', 'an', 'the', 'of', 'in', 'on', 'at', 'to', 'from', 'with', 'about', 'for', 'and', 'or', 'my', 'i',
+  'see', 'seeing', 'saw', 'dream', 'dreamed', 'dreaming', 'dreamt', 'nightmare', 'big', 'small', 'many', 'lots', 'lot',
+  'what', 'means', 'meaning', 'number', '4d'
+]);
+
+const ZH_PREFIX_FILLER_RE = /^(昨晚|昨天|前天|刚才|刚刚|我|自己|经常|老是|好像)?(又)?(梦见过?|梦到过?|做梦|发梦|看见|看到|遇到|碰到|关于|有关|想查|查询)+/;
+const ZH_GENERIC_RE = /(很多|一大堆|一只|一条|一个|一些|那种|那个|这个|的|了|吗|呢|呀|啊)/g;
+
+const EN_SYNONYMS: Record<string, string[]> = {
+  wealth: ['prosperity', 'wealthy', 'fortune', 'money', 'rich', 'treasure'],
+  prosperity: ['wealth', 'fortune', 'choy san'],
+  ghost: ['spirit', 'spook', 'devil', 'phantom'],
+  car: ['auto', 'automobile', 'vehicle', 'sedan', 'motor'],
+  money: ['cash', 'coin', 'banknote', 'wealth', 'dollar'],
+  dead: ['death', 'die', 'corpse', 'funeral', 'coffin'],
+  snake: ['serpent', 'cobra', 'python', 'viper'],
+  turtle: ['tortoise', 'terrapin']
+};
+
+interface ExtractedQuery {
+  raw: string;
+  rawLower: string;
+  coreText: string;
+  coreLower: string;
+  tokens: string[];
+  aliases: Map<string, string[]>;
+}
+
+function buildExtractedQuery(rawQuery: string): ExtractedQuery {
+  const raw = rawQuery.trim();
+  const rawLower = raw.toLowerCase();
+
+  // Strip natural-language dream phrasing in Chinese and English
+  const strippedZh = raw
+    .replace(ZH_PREFIX_FILLER_RE, '')
+    .replace(ZH_GENERIC_RE, ' ')
+    .trim();
+
+  const enWordsRaw = rawLower
+    .replace(/[^a-z0-9\s-]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  const enMeaningful = enWordsRaw.filter((w) => w.length >= 2 && !EN_STOP_WORDS.has(w));
+
+  // Extract CJK chunks cleanly (2+ chars, fallback to single non-filler chars if none)
+  const cjkRaw = strippedZh.replace(/[a-zA-Z0-9\s.,!?;:'"()（）【】]+/g, ' ').trim();
+  const cjkParts = cjkRaw ? cjkRaw.split(/\s+/).filter(Boolean) : [];
+
+  const coreText = (cjkParts.join(' ') || enMeaningful.join(' ') || raw).trim();
+  const coreLower = coreText.toLowerCase();
+
+  const tokenSet = new Set<string>();
+  for (const w of enMeaningful) tokenSet.add(w);
+  for (const p of cjkParts) {
+    if (p.length >= 2) {
+      tokenSet.add(p);
+      // Extract 2-char CJK sub-terms for compound phrases like "财神送金" -> "财神", "送金" if > 3 chars
+      if (p.length >= 4) {
+        for (let i = 0; i <= p.length - 2; i++) {
+          tokenSet.add(p.slice(i, i + 2));
+        }
+      }
+    } else if (p.length === 1 && !['梦', '见', '看', '有', '人'].includes(p)) {
+      tokenSet.add(p);
+    }
+  }
+  const tokens = [...tokenSet];
+
+  const aliases = new Map<string, string[]>();
+  for (const tok of tokens) {
+    if (EN_SYNONYMS[tok]) aliases.set(tok, EN_SYNONYMS[tok]);
+  }
+
+  return { raw, rawLower, coreText, coreLower, tokens, aliases };
+}
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function matchesAsciiWord(textLower: string, tok: string): boolean {
+  const esc = escapeRegExp(tok);
+  const re = tok.length <= 4 ? new RegExp(`\\b${esc}(?:s|es)?\\b`, 'i') : new RegExp(`\\b${esc}`, 'i');
+  return re.test(textLower);
+}
+
+function scoreEntry(q: ExtractedQuery, num: string, en: string, zh: string): number {
+  const enLower = en.toLowerCase();
+
+  if (num.includes(q.rawLower) || enLower.includes(q.rawLower) || (q.raw && zh.includes(q.raw))) {
+    return 1000;
+  }
+
+  if (q.coreLower && q.coreLower.length >= 2) {
+    if (enLower.includes(q.coreLower) || (q.coreText && zh.includes(q.coreText))) {
+      return 850;
+    }
+  }
+
+  if (q.tokens.length === 0) return 0;
+
+  let matchedCount = 0;
+  let synonymBoostCount = 0;
+
+  for (const tok of q.tokens) {
+    const isAscii = /^[a-z0-9-]+$/i.test(tok);
+    const directHit = isAscii ? matchesAsciiWord(enLower, tok) || num.includes(tok) : zh.includes(tok);
+    if (directHit) {
+      matchedCount++;
+    } else {
+      const syns = q.aliases.get(tok);
+      if (syns && syns.some((s) => matchesAsciiWord(enLower, s))) {
+        synonymBoostCount++;
+      }
+    }
+  }
+
+  const effectiveHits = matchedCount + synonymBoostCount * 0.8;
+  if (effectiveHits <= 0) return 0;
+
+  // All tokens matched (including clean synonyms like God + Prosperity for "God of Wealth")
+  if (matchedCount + synonymBoostCount >= q.tokens.length && q.tokens.length >= 2) {
+    return 720 + matchedCount * 15;
+  }
+
+  // For 2+ word EN queries (e.g. "God of Wealth"), ignore weak single-token matches if token is very generic unless >= 5 chars or direct synonym focus
+  if (q.tokens.length >= 2 && matchedCount === 1 && synonymBoostCount === 0) {
+    const singleTok = q.tokens.find((tok) =>
+      /^[a-z0-9-]+$/i.test(tok) ? matchesAsciiWord(enLower, tok) : zh.includes(tok)
+    );
+    if (singleTok && /^[a-z0-9-]+$/i.test(singleTok) && singleTok.length < 5) {
+      return 0;
+    }
+  }
+
+  // Partial match: prefer exact multi-token or strong single-token hits
+  const minRequired = q.tokens.length >= 3 ? Math.min(2, matchedCount + synonymBoostCount) : 1;
+  if (matchedCount + synonymBoostCount < minRequired && matchedCount === 0) return 0;
+
+  return Math.round(300 + effectiveHits * 120);
+}
 
 export const DictionaryPage: React.FC = () => {
   const { isZh, t, toPath } = useLanguage();
@@ -112,23 +250,33 @@ export const DictionaryPage: React.FC = () => {
 
   const groupedResults = useMemo(() => {
     if (!query || !dictData || isExact4D) return [];
-    const qLower = query.toLowerCase();
+    const extracted = buildExtractedQuery(query);
     return activeSources
       .map((src) => {
         const map = dictData[src.key] || {};
-        const items: { num: string; en: string; zh: string }[] = [];
+        const scored: { num: string; en: string; zh: string; score: number }[] = [];
+        let topScore = 0;
         for (const [num, entry] of Object.entries(map)) {
           const [en = '', zh = ''] = entry;
-          if (
-            num.includes(qLower) ||
-            en.toLowerCase().includes(qLower) ||
-            zh.includes(query)
-          ) {
-            items.push({ num, en, zh });
+          const score = scoreEntry(extracted, num, en, zh);
+          if (score > 0) {
+            if (score > topScore) topScore = score;
+            scored.push({ num, en, zh, score });
           }
         }
-        items.sort((a, b) => a.num.localeCompare(b.num));
-        return { src, total: items.length, shown: items.slice(0, 80) };
+        // Keep high-precision exact/core/AND matches uncluttered by loose partial hits
+        const filtered =
+          topScore >= 850
+            ? scored.filter((it) => it.score >= 700)
+            : topScore >= 700
+              ? scored.filter((it) => it.score >= 420)
+              : scored;
+        filtered.sort((a, b) => b.score - a.score || a.num.localeCompare(b.num));
+        return {
+          src,
+          total: filtered.length,
+          shown: filtered.slice(0, topScore >= 700 ? 80 : 32)
+        };
       })
       .filter((g) => g.total > 0);
   }, [query, dictData, isExact4D, activeSources]);
@@ -145,8 +293,8 @@ export const DictionaryPage: React.FC = () => {
             <span className="sm:hidden">{t('4D Dictionary', '万字图解')}</span>
             <span className="hidden sm:inline">{t('4D Dictionary — Dream & Number Lookup', '万字图 — 输入梦境、事物或号码查万字图解')}</span>
           </h1>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-[#6B7280] sm:text-xs">
-            <Sparkles className="h-3 w-3 shrink-0 text-[#C89B3C]" />
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-[#4B5563]">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#C89B3C]" />
             <span className="sm:hidden">{t('31k entries', '31,000 图解')}</span>
             <span className="hidden sm:inline">{t('31,000 bilingual meanings', '收录 31,000 条中英图解')}</span>
           </span>
@@ -177,18 +325,18 @@ export const DictionaryPage: React.FC = () => {
           </button>
         </div>
 
-        {/* Single-Line Scrollable Popular Dream Chips */}
-        <div className="mt-2.5 flex items-center gap-1.5">
-          <span className="shrink-0 text-[11px] font-semibold text-[#6B7280] sm:text-xs">
-            {t('Popular:', '热门:')}
+        {/* 3 Clean Example Chips with larger legible text */}
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          <span className="shrink-0 text-xs font-bold text-[#4B5563] sm:text-sm">
+            {t('Examples:', '例子：')}
           </span>
-          <div className="no-scrollbar flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             {QUICK_CHIPS.map((chip) => (
               <button
                 key={chip.q}
                 type="button"
                 onClick={() => runSearch(isZh ? chip.qZh : chip.q)}
-                className="shrink-0 rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-[#4A3C22] transition hover:border-[#C89B3C] hover:bg-[#FBF5E6] sm:px-3 sm:py-1 sm:text-xs"
+                className="shrink-0 rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-3 py-1 text-xs font-semibold whitespace-nowrap text-[#4A3C22] transition hover:border-[#C89B3C] hover:bg-[#FBF5E6] sm:px-3.5 sm:text-sm"
               >
                 {isZh ? chip.zh : chip.en}
               </button>
@@ -199,7 +347,7 @@ export const DictionaryPage: React.FC = () => {
         {/* Compact Sources Selector + Images Switch */}
         <div className="mt-2.5 border-t border-[#EFECE4] pt-2.5">
           <div className="mb-1.5 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-extrabold tracking-wider whitespace-nowrap text-[#6B7280] uppercase sm:text-xs">
+            <span className="text-xs font-extrabold tracking-wider whitespace-nowrap text-[#4B5563] uppercase">
               {t(`Sources (${enabled.size}/${DICT_SOURCES.length})`, `万字图版本（已选 ${enabled.size}/${DICT_SOURCES.length}）`)}
             </span>
             <button
@@ -207,7 +355,7 @@ export const DictionaryPage: React.FC = () => {
               role="switch"
               aria-checked={withImage}
               onClick={() => setWithImage((v) => !v)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-2.5 py-1 text-[11px] font-bold whitespace-nowrap transition sm:px-3 sm:text-xs ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold whitespace-nowrap transition ${
                 withImage
                   ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
                   : 'border-[#E5DFD2] bg-[#FAF8F4] text-[#6B7280]'
@@ -321,16 +469,16 @@ export const DictionaryPage: React.FC = () => {
                     {src.key === 'tpk' ? (
                       <span
                         title={t('Last 3 digits of 4D', '取 4D 后三位')}
-                        className="font-mono-num shrink-0 rounded-md border border-[#E5DFD2] bg-white px-1.5 py-0.5 text-[11px] font-extrabold text-[#111827] sm:px-2 sm:text-xs"
+                        className="font-mono-num shrink-0 rounded-md border border-[#E5DFD2] bg-white px-2 py-0.5 text-xs font-extrabold text-[#111827]"
                       >
                         {num}
-                        <span className="ml-1 text-[10px] font-semibold text-[#9A7020]">3D</span>
+                        <span className="ml-1 text-xs font-semibold text-[#9A7020]">3D</span>
                       </span>
                     ) : (
                       <Link
                         to={toPath(`/4d-history/${num}`)}
                         title={t(`View 4D History for ${num}`, `查看 ${num} 历年中奖记录`)}
-                        className="font-mono-num shrink-0 rounded-md bg-[#0F1218] px-1.5 py-0.5 text-[11px] font-extrabold text-[#E6B958] hover:bg-[#C89B3C] hover:text-[#0F1218] sm:px-2 sm:text-xs"
+                        className="font-mono-num shrink-0 rounded-md bg-[#0F1218] px-2 py-0.5 text-xs font-extrabold text-[#E6B958] hover:bg-[#C89B3C] hover:text-[#0F1218]"
                       >
                         {num}
                       </Link>
@@ -428,7 +576,7 @@ export const DictionaryPage: React.FC = () => {
                 ))}
               </div>
               {total > shown.length && (
-                <div className="border-t border-[#EFECE4] bg-[#FAF8F4] px-4 py-2.5 text-center text-[11px] font-semibold text-[#6B7280] sm:text-xs">
+                <div className="border-t border-[#EFECE4] bg-[#FAF8F4] px-4 py-2.5 text-center text-xs font-semibold text-[#4B5563]">
                   {t(
                     `Showing first ${shown.length} of ${total} matches — enter a more specific keyword to narrow results.`,
                     `仅显示前 ${shown.length} 条结果（共 ${total} 条），请输入更精确的关键字筛选。`

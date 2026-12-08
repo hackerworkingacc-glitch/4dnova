@@ -111,7 +111,12 @@ See `DESIGN.md` for full design tokens (Warm Alabaster `#F7F5F0`, White `#FFFFFF
 
 ## 5. Recent Change Log (Latest First)
 
-- **2026-12-08 (Latest local polish & Stitch UI unification, built into `dist/`)**:
+- **2026-12-08 (Latest 23:00 polish & 12px Typography Enforcement)**:
+  - **Site-wide `12px` Minimum Font Standard**: Replaced every `9px`/`10px`/`11px` Tailwind class across all components and pages with `>= 12px` (`text-xs`+), synced into `DESIGN.md`.
+  - **AI Picks (`AiPicksPage.tsx`, `DreamIllustration.tsx`)**: Added `size="large"` (`h-28 w-28 sm:h-32 sm:w-32`), moved `West MY` / `西马三大` scope badge down to Row 2 beneath the 4D number, removed outer nested workbench & disclaimer card boxes, and opened pick `↗` history links in a new tab (`target="_blank"`) to preserve generated picks.
+  - **4D Dictionary (`DictionaryPage.tsx`)**: Changed `Popular:` to `Examples:` / `例子：` with 3 chips (`1234`, `Dragon`/`龙`, `God of Wealth`/`梦见财神`), and added natural-language filler stripping + word-boundary/synonym scoring (`scoreEntry`) so queries like `梦见财神` (`财神爷`) and `God of Wealth` return accurate results without noisy substring hits.
+  - **4D History (`HistoryPage.tsx`)**: Replaced typed `<input type="date">` Row 2 with 2 clickable `HistoryDatePicker` calendar buttons (left prompt `Select date`/`选择日期`, right default today); moved `Box` (`包字`) down beside new `Dictionary` (`万字图`, default OFF) toggle; removed lookback slider, preset chips, and verbose notes; replaced table columns with a 3-color stacked horizontal bar chart (`Red` Top 3, `Amber` Special, `Blue` Consolation + Total at right end) paired with a dynamic lookback `<select>` dropdown (`All/1Y/3Y/5Y/10Y`, switching to `All/1Y/2Y/3Y/5Y` for newer operators), plus a `< Back` button.
+- **2026-12-08 (Earlier Stitch UI unification)**:
   - **Stitch 4-Slot Anatomy & Cross-Page Polish**:
     - Synced `DESIGN.md` with the 4-slot editorial spec, 3-tier `h-9`/`h-10` `rounded-xl` button grammar, nested `rounded-2xl -> rounded-xl -> rounded-lg` hierarchy, and `font-extrabold` tabular numerals.
     - `LiveResultsPage.tsx`: Separated the slim Next Draw + `HH:MM:SS` Countdown banner above an anchored Board Header (`<h1>`, `Latest: <date>`/`LIVE`, `Sound`, `Refresh`), removed floating pill clutter, moved `Tip:` cleanly below the cards, and replaced `Watch` / `看板` jargon with natural EN/ZH status text.

@@ -166,7 +166,7 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {isLive && (
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/30 px-2.5 py-1 text-[11px] font-bold tracking-wider text-white backdrop-blur-xs ring-1 ring-white/20">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/30 px-2.5 py-1 text-xs font-bold tracking-wider text-white backdrop-blur-xs ring-1 ring-white/20">
               <span className="h-2 w-2 animate-ping rounded-full bg-[#34D399]" />
               LIVE
             </span>
@@ -178,7 +178,7 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
       {/* Football-Scoreboard Live Progress Bar (shown during active live draw) */}
       {isLive && (
         <div className="border-b border-[#E5DFD2] bg-[#0F1218] px-4 py-2 text-white">
-          <div className="mb-1 flex items-center justify-between text-[11px]">
+          <div className="mb-1 flex items-center justify-between text-xs">
             <span className="inline-flex items-center gap-1.5 font-semibold text-[#34D399]">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#34D399]" />
               {revealedTotal < 23
@@ -206,7 +206,7 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
           { key: 'P3', label: t('3rd Prize', '三奖'), val: data?.P3, prev: prevData?.P3 }
         ].map((prize) => (
           <div key={prize.key} className="flex flex-col items-center px-1.5 py-3 text-center sm:py-3.5">
-            <span className="mb-1 text-[11px] font-extrabold tracking-wide text-[#5C4B2C] uppercase sm:text-xs">
+            <span className="mb-1 text-xs font-extrabold tracking-wide text-[#5C4B2C] uppercase">
               {prize.label}
             </span>
             <NumberCell
@@ -230,7 +230,7 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
 
       {/* Special Section */}
       <div className="border-b border-[#E5DFD2]">
-        <div className="bg-[#F1EDE4]/80 py-1.5 text-center text-[11px] font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase sm:py-2 sm:text-xs">
+        <div className="bg-[#F1EDE4]/80 py-1.5 text-center text-xs font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase sm:py-2">
           {t('Special', '特别奖')}
         </div>
         <div className="grid grid-cols-5 divide-x divide-y divide-[#F3F0E8] px-1 py-1 text-center">
@@ -265,7 +265,7 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
 
       {/* Consolation Section */}
       <div className={showJackpot ? 'border-b border-[#E5DFD2]' : ''}>
-        <div className="bg-[#F1EDE4]/80 py-1.5 text-center text-[11px] font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase sm:py-2 sm:text-xs">
+        <div className="bg-[#F1EDE4]/80 py-1.5 text-center text-xs font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase sm:py-2">
           {t('Consolation', '安慰奖')}
         </div>
         <div className="grid grid-cols-5 divide-x divide-y divide-[#F3F0E8] px-1 py-1 text-center">
@@ -304,7 +304,7 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
               </span>
             </div>
           </div>
-          <p className="mt-2 text-center text-[11px] text-gray-500">
+          <p className="mt-2 text-center text-xs text-gray-500">
             {t('* Estimated amount — confirm with official operator.', '* 预计奖金仅供参考，最终金额以官方公布为准。')}
           </p>
         </div>
@@ -361,7 +361,7 @@ export const SportsTotoFireballCard: React.FC<{ data?: Standard4DFeed }> = ({ da
           { l: t('3rd Prize', '三奖'), nums: fb3 }
         ].map((col) => (
           <div key={col.l} className="p-2.5">
-            <div className="mb-1.5 text-[10px] font-bold tracking-wider text-[#6B5B3E] uppercase">{col.l}</div>
+            <div className="mb-1.5 text-xs font-bold tracking-wider text-[#6B5B3E] uppercase">{col.l}</div>
             <div className="space-y-1 font-mono-num text-sm font-bold text-[#111827]">
               {col.nums.map((n, i) => (
                 <div key={i}>{n}</div>
@@ -373,7 +373,7 @@ export const SportsTotoFireballCard: React.FC<{ data?: Standard4DFeed }> = ({ da
 
       {fbs.length > 0 && (
         <div className="border-b border-[#E5DFD2]">
-          <div className="bg-[#F1EDE4]/70 py-1 text-center text-[10px] font-bold tracking-wider text-[#4A3C22] uppercase">
+          <div className="bg-[#F1EDE4]/70 py-1 text-center text-xs font-bold tracking-wider text-[#4A3C22] uppercase">
             {t('Special', '特别奖')} ({fbs.length})
           </div>
           <div className="grid grid-cols-5 gap-y-1 px-2 py-2 text-center font-mono-num text-xs font-semibold text-[#1F2937]">
@@ -386,7 +386,7 @@ export const SportsTotoFireballCard: React.FC<{ data?: Standard4DFeed }> = ({ da
 
       {fbc.length > 0 && (
         <div>
-          <div className="bg-[#F1EDE4]/70 py-1 text-center text-[10px] font-bold tracking-wider text-[#4A3C22] uppercase">
+          <div className="bg-[#F1EDE4]/70 py-1 text-center text-xs font-bold tracking-wider text-[#4A3C22] uppercase">
             {t('Consolation', '安慰奖')} ({fbc.length})
           </div>
           <div className="grid grid-cols-5 gap-y-1 px-2 py-2 text-center font-mono-num text-xs font-semibold text-[#1F2937]">
@@ -443,7 +443,7 @@ export const MagnumJackpotGoldCard: React.FC<{ data?: Standard4DFeed }> = ({ dat
 
       <div className="space-y-4 p-4">
         <div>
-          <div className="mb-2 text-center text-[11px] font-bold tracking-wider text-[#6B5B3E] uppercase">
+          <div className="mb-2 text-center text-xs font-bold tracking-wider text-[#6B5B3E] uppercase">
             {t('Jackpot 1', '积宝 1')}
           </div>
           <div className="flex flex-wrap items-center justify-center gap-1">
@@ -458,7 +458,7 @@ export const MagnumJackpotGoldCard: React.FC<{ data?: Standard4DFeed }> = ({ dat
         </div>
 
         <div className="border-t border-[#EFECE4] pt-3">
-          <div className="mb-2 text-center text-[11px] font-bold tracking-wider text-[#6B5B3E] uppercase">
+          <div className="mb-2 text-center text-xs font-bold tracking-wider text-[#6B5B3E] uppercase">
             {t('Jackpot 2', '积宝 2')}
           </div>
           <div className="space-y-2">
@@ -471,7 +471,7 @@ export const MagnumJackpotGoldCard: React.FC<{ data?: Standard4DFeed }> = ({ dat
               <span className="px-0.5 text-xs font-bold text-gray-400">+</span>
               <DigitBox val={p(7)} /><DigitBox val={p(8)} />
             </div>
-            <div className="text-center text-[11px] font-bold text-gray-400 uppercase">{t('or', '或')}</div>
+            <div className="text-center text-xs font-bold text-[#6B7280] uppercase">{t('or', '或')}</div>
             <div className="flex flex-wrap items-center justify-center gap-1">
               <DigitBox muted /><DigitBox val={p(2)} />
               <span className="px-0.5 text-xs font-bold text-gray-400">+</span>
@@ -531,7 +531,7 @@ export const MagnumLifeCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) =>
 
       <div className="space-y-4 p-4">
         <div>
-          <div className="mb-2.5 text-center text-[11px] font-bold tracking-wider text-[#6B5B3E] uppercase">
+          <div className="mb-2.5 text-center text-xs font-bold tracking-wider text-[#6B5B3E] uppercase">
             {t('Winning Numbers', '开彩号码')}
           </div>
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
@@ -547,7 +547,7 @@ export const MagnumLifeCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) =>
         </div>
 
         <div className="border-t border-[#EFECE4] pt-3">
-          <div className="mb-2 text-center text-[11px] font-bold tracking-wider text-[#6B5B3E] uppercase">
+          <div className="mb-2 text-center text-xs font-bold tracking-wider text-[#6B5B3E] uppercase">
             {t('Bonus Numbers', '特别号码')}
           </div>
           <div className="flex items-center justify-center gap-3">
@@ -600,7 +600,7 @@ export const SportsToto5D6DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
         <div className="grid grid-cols-2 divide-x divide-y divide-[#EFECE4] text-sm">
           {[1, 4, 2, 5, 3, 6].map((idx) => (
             <div key={idx} className="flex items-center justify-between px-4 py-2.5">
-              <span className="rounded-md bg-[#F1EDE4] px-2 py-0.5 text-[11px] font-bold text-[#4A3C22]">
+              <span className="rounded-md bg-[#F1EDE4] px-2 py-0.5 text-xs font-bold text-[#4A3C22]">
                 {rankLabel(idx)}
               </span>
               <span className="font-mono-num text-lg font-bold text-[#111827]">
@@ -644,7 +644,7 @@ export const SportsToto5D6DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
               </span>
               <div className="flex items-center gap-2 font-mono-num text-sm font-semibold text-[#111827]">
                 <span>{data?.[`P6D${tier}A`] || '-'}</span>
-                <span className="text-[11px] font-sans text-gray-400">{t('or', '或')}</span>
+                <span className="text-xs font-sans text-[#6B7280]">{t('or', '或')}</span>
                 <span>{data?.[`P6D${tier}B`] || '-'}</span>
               </div>
             </div>
@@ -783,9 +783,9 @@ export const Damacai3Plus3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
           { l: t('3rd Prize', '三奖'), v: data?.P3, b: localizeZodiac(data?.PB3, isZh) }
         ].map((item) => (
           <div key={item.l} className="px-1.5 py-3">
-            <div className="text-[11px] font-bold text-[#6B5B3E] uppercase">{item.l}</div>
+            <div className="text-xs font-bold text-[#6B5B3E] uppercase">{item.l}</div>
             <div className="font-mono-num mt-1 text-lg font-extrabold text-[#111827]">{item.v || '------'}</div>
-            <div className="mt-1 inline-block rounded-full bg-[#FBF5E6] px-2 py-0.5 text-[11px] font-bold text-[#4A3C22]">
+            <div className="mt-1 inline-block rounded-full bg-[#FBF5E6] px-2 py-0.5 text-xs font-bold text-[#4A3C22]">
               {item.b || '---'}
             </div>
           </div>
@@ -793,7 +793,7 @@ export const Damacai3Plus3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
       </div>
 
       <div className="border-b border-[#E5DFD2]">
-        <div className="bg-[#F1EDE4]/80 py-1.5 text-center text-[11px] font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase sm:py-2 sm:text-xs">
+        <div className="bg-[#F1EDE4]/80 py-1.5 text-center text-xs font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase sm:py-2">
           {t('Special', '特别奖')}
         </div>
         <div className="grid grid-cols-2 divide-x divide-y divide-[#F3F0E8] text-center sm:grid-cols-4">
@@ -806,7 +806,7 @@ export const Damacai3Plus3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
       </div>
 
       <div className="border-b border-[#E5DFD2]">
-        <div className="bg-[#F1EDE4]/80 py-1.5 text-center text-[11px] font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase sm:py-2 sm:text-xs">
+        <div className="bg-[#F1EDE4]/80 py-1.5 text-center text-xs font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase sm:py-2">
           {t('Consolation', '安慰奖')}
         </div>
         <div className="grid grid-cols-2 divide-x divide-y divide-[#F3F0E8] text-center sm:grid-cols-4">
@@ -869,7 +869,7 @@ export const Sabah3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
           { l: t('3rd Prize', '三奖'), v: data?.P33D }
         ].map((p) => (
           <div key={p.l}>
-            <div className="text-[11px] font-bold text-[#6B5B3E] uppercase">{p.l}</div>
+            <div className="text-xs font-bold text-[#6B5B3E] uppercase">{p.l}</div>
             <div className="font-mono-num mt-1 text-3xl font-extrabold text-[#111827]">{p.v || '---'}</div>
           </div>
         ))}

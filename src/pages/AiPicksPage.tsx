@@ -593,7 +593,7 @@ export const AiPicksPage: React.FC = () => {
   const renderOperatorDropdown = (isJackpotTab: boolean) => {
     const opsList = isJackpotTab ? JACKPOT_OPERATORS : OPERATORS;
     return (
-      <div className="my-4 border-y border-[#EFECE4] py-3.5">
+      <div className="mt-4 mb-5 border-b border-[#E5DFD2] pb-4">
         <div className="mb-2 flex items-center justify-between gap-2">
           <span className="text-xs font-extrabold tracking-wider text-[#4B5563] uppercase">
             {isJackpotTab
@@ -671,36 +671,39 @@ export const AiPicksPage: React.FC = () => {
     return (
       <div
         key={`${idx}-${num}`}
-        className={`group relative flex flex-col justify-between overflow-hidden border border-[#E5DFD2] bg-white p-3.5 shadow-xs transition hover:-translate-y-0.5 hover:border-[#C89B3C]/60 hover:shadow-md sm:p-4 ${
-          nested ? 'rounded-lg' : 'rounded-xl'
-        }`}
+        className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-[#E5DFD2] bg-white p-3.5 shadow-xs transition hover:-translate-y-0.5 hover:border-[#C89B3C]/60 hover:shadow-md sm:p-4"
       >
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <div className="mb-1 flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center rounded-md bg-[#0F1218] px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#E6B958] uppercase">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="mb-1.5">
+              <span className="inline-flex items-center rounded-md bg-[#0F1218] px-2.5 py-0.5 text-xs font-bold tracking-wider text-[#E6B958] uppercase">
                 {badgeText || (isZh ? `心水 #${idx + 1}` : `PICK #${idx + 1}`)}
               </span>
-              <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#E5DFD2] bg-[#FAF8F4] px-1.5 py-0.5 text-[10px] font-bold text-[#4A3C22]">
+            </div>
+            <Link
+              to={toPath(`/4d-history/${shownNum}`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={t(`Open 4D history for ${shownNum} in new tab`, `在新分页查看 ${shownNum} 历年开彩记录`)}
+              className={`font-mono-num inline-flex items-center gap-1 text-3xl font-extrabold tracking-[0.14em] text-[#0F1218] transition group-hover:text-[#9A7020] sm:text-[34px] ${
+                rolling ? 'opacity-70 blur-[0.5px]' : ''
+              }`}
+            >
+              <span>{shownNum}</span>
+              <ArrowUpRight className="h-4 w-4 text-[#C89B3C] opacity-80 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+            </Link>
+            <div className="mt-2">
+              <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-[#E5DFD2] bg-[#FAF8F4] px-2 py-1 text-xs font-bold text-[#4A3C22]">
                 {scopeBadgeInfo.logo && (
                   <img
                     src={scopeBadgeInfo.logo}
                     alt={scopeBadgeInfo.en}
-                    className="h-3.5 w-3.5 shrink-0 rounded-xs object-contain"
+                    className="h-4 w-4 shrink-0 rounded-xs object-contain"
                   />
                 )}
                 <span className="truncate">{isZh ? scopeBadgeInfo.zh : scopeBadgeInfo.en}</span>
               </span>
             </div>
-            <Link
-              to={toPath(`/4d-history/${shownNum}`)}
-              className={`font-mono-num inline-flex items-center gap-1 text-3xl font-extrabold tracking-[0.14em] text-[#0F1218] transition group-hover:text-[#9A7020] ${
-                rolling ? 'opacity-70 blur-[0.5px]' : ''
-              }`}
-            >
-              <span>{shownNum}</span>
-              <ArrowUpRight className="h-4 w-4 text-[#C89B3C] opacity-70 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
-            </Link>
           </div>
 
           <div className="shrink-0">
@@ -709,17 +712,17 @@ export const AiPicksPage: React.FC = () => {
               zh={dictHit?.zh || ''}
               num={dictHit?.num || shownNum}
               source={dictHit?.source || 'tpk'}
-              compact
+              size="large"
             />
           </div>
         </div>
 
         <div className="mt-3 min-h-[2.5rem] border-t border-[#F1ECE1] pt-2.5">
           {dictLabel ? (
-            <p className="text-[15px] leading-snug font-bold break-words text-[#2A241A]">{dictLabel}</p>
+            <p className="text-base leading-snug font-bold break-words text-[#2A241A] sm:text-[17px]">{dictLabel}</p>
           ) : (
-            <p className="text-sm leading-snug text-gray-500">
-              {t('Click number to inspect 42-year draw history', '点击号码查看 42 年历年开彩纪录')}
+            <p className="text-sm leading-snug text-[#4B5563]">
+              {t('Tap number to inspect 42-year draw history', '点击号码在新分页查看 42 年历年开彩记录')}
             </p>
           )}
         </div>
@@ -730,22 +733,22 @@ export const AiPicksPage: React.FC = () => {
               <span className="font-semibold text-[#5C461B]">
                 {stat.totalHits > 0
                   ? t(`${stat.totalHits} hits (${stat.top3Hits} Top 3)`, `开出 ${stat.totalHits} 次 (头二三奖 ${stat.top3Hits})`)
-                  : t('Never drawn (exact)', '历年未曾正字开出')}
+                  : t('No straight hits yet', '历年未曾正字开出')}
               </span>
               {stat.lastDate && (
-                <span className="font-mono-num text-[10px] text-[#6B7280]">
+                <span className="font-mono-num text-xs text-[#4B5563]">
                   {t(`Last ${stat.lastDate}`, `最近 ${stat.lastDate}`)}
                 </span>
               )}
             </>
           ) : (
-            <span className="text-[#6B7280]">{t('Checking 42-year archive…', '读取 42 年历史数据…')}</span>
+            <span className="text-[#4B5563]">{t('Checking 42-year archive…', '读取 42 年历史数据…')}</span>
           )}
         </div>
 
-        <div className="mt-2 flex flex-wrap gap-1">
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
           {traits.map((tr) => (
-            <span key={tr} className="rounded-md bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-600">
+            <span key={tr} className="rounded-md bg-[#F3F4F6] px-2 py-1 text-xs font-semibold text-[#374151]">
               {tr}
             </span>
           ))}
@@ -766,7 +769,7 @@ export const AiPicksPage: React.FC = () => {
             </span>
           </h1>
           {analytics && (
-            <span className="font-mono-num inline-flex shrink-0 items-center rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-0.5 text-[11px] font-bold text-[#6B7280]">
+            <span className="font-mono-num inline-flex shrink-0 items-center rounded-full border border-[#E5DFD2] bg-white px-2.5 py-0.5 text-xs font-bold text-[#4B5563]">
               {analytics.earliestDate.slice(0, 4)}–{analytics.latestDate.slice(0, 4)} · {analytics.totalDraws.toLocaleString()}{' '}
               {t('draws', '期')}
             </span>
@@ -901,7 +904,7 @@ export const AiPicksPage: React.FC = () => {
           <div key={activeTab} className="animate-tab-enter space-y-5">
             {/* MAIN TAB 1: Dedicated 4D Jackpot Pair Workbench (West MY Jackpot Operators Only) */}
             {activeTab === 'jackpot' && (
-              <section className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
+              <div>
                 {renderActionHeader(
                   t('4D Jackpot Pair Generator', '4D 积宝双组配对'),
                   t(
@@ -921,36 +924,36 @@ export const AiPicksPage: React.FC = () => {
                     {activeNumbers.pairs.map((pair, pIdx) => (
                       <div
                         key={`pair-${pIdx}-${pair[0]}-${pair[1]}`}
-                        className="rounded-xl border border-[#C89B3C]/35 bg-gradient-to-br from-[#FBF6E9] to-white p-3.5 shadow-xs sm:p-4"
+                        className="rounded-2xl border border-[#C89B3C]/40 bg-gradient-to-br from-[#FBF6E9] to-white p-3.5 shadow-[0_4px_18px_-6px_rgba(17,24,39,0.08)] sm:p-4"
                       >
                         <div className="mb-3 flex items-center justify-between">
                           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F1218] px-3 py-1 text-xs font-bold text-[#F0CB75]">
                             <Trophy className="h-3.5 w-3.5" />
                             <span>{t(`4D Jackpot Pair #${pIdx + 1}`, `4D 积宝双组 #${pIdx + 1}`)}</span>
                           </span>
-                          <span className="font-mono-num text-xs font-bold text-[#8C6218]">
+                          <span className="font-mono-num text-sm font-bold text-[#8C6218]">
                             {pair[0]} + {pair[1]}
                           </span>
                         </div>
                         <div className="grid gap-3 sm:grid-cols-2">
-                          {renderPickCard(pair[0], pIdx * 2, isZh ? '心水红字' : 'HOT ANCHOR', true)}
-                          {renderPickCard(pair[1], pIdx * 2 + 1, isZh ? '配对号码' : 'PARTNER', true)}
+                          {renderPickCard(pair[0], pIdx * 2, isZh ? '心水红字' : 'HOT ANCHOR')}
+                          {renderPickCard(pair[1], pIdx * 2 + 1, isZh ? '配对号码' : 'PARTNER')}
                         </div>
                       </div>
                     ))}
                   </div>
                 )}
-              </section>
+              </div>
             )}
 
             {/* MAIN TAB 2: Trend Radar (Hot / Balanced / Cold Sub-Tabs) */}
             {activeTab === 'trends' && (
-              <section className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
+              <div>
                 {/* Unified 3 Sub-Tabs: Hot | Balanced | Cold */}
                 <div
                   role="tablist"
                   aria-label={t('Trend Radar Sub-Tabs', '冷热均衡切换')}
-                  className="mb-5 grid grid-cols-3 gap-1.5 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] p-1"
+                  className="mb-5 grid grid-cols-3 gap-1.5 rounded-xl border border-[#E5DFD2] bg-white p-1 shadow-2xs"
                 >
                   {trendSubTabs.map((sub) => {
                     const SubIcon = sub.icon;
@@ -964,11 +967,11 @@ export const AiPicksPage: React.FC = () => {
                         onClick={() => setTrendSubTab(sub.id)}
                         className={`btn-tactile flex items-center justify-center gap-1.5 rounded-lg px-2 py-2.5 text-sm font-bold whitespace-nowrap transition sm:text-base ${
                           active
-                            ? 'bg-white text-[#0F1218] shadow-xs ring-1 ring-[#C89B3C]/45'
-                            : 'text-[#4B5563] hover:text-[#111827]'
+                            ? 'bg-[#0F1218] text-[#F0CB75] shadow-xs'
+                            : 'text-[#4B5563] hover:bg-[#FAF8F4] hover:text-[#111827]'
                         }`}
                       >
-                        <SubIcon className={`h-4 w-4 shrink-0 ${active ? 'text-[#C89B3C]' : 'text-gray-400'}`} />
+                        <SubIcon className={`h-4 w-4 shrink-0 ${active ? 'text-[#E6B958]' : 'text-[#6B7280]'}`} />
                         <span>{isZh ? sub.zh : sub.en}</span>
                       </button>
                     );
@@ -1020,7 +1023,7 @@ export const AiPicksPage: React.FC = () => {
                           {activeNumbers.picks.map((num, idx) => renderPickCard(num, idx))}
                         </div>
 
-                        <div className="border-t border-[#EFECE4] pt-5">
+                        <div className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
                           <div className="mb-3.5 flex items-center justify-between gap-2">
                             <div className="min-w-0">
                               <h3 className="flex items-center gap-1.5 text-[16px] font-extrabold text-[#111827] sm:text-lg">
@@ -1034,7 +1037,7 @@ export const AiPicksPage: React.FC = () => {
                                 )}
                               </p>
                             </div>
-                            <span className="shrink-0 rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700">
+                            <span className="shrink-0 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700">
                               {t('Hot', '热门')}
                             </span>
                           </div>
@@ -1047,6 +1050,8 @@ export const AiPicksPage: React.FC = () => {
                                 <Link
                                   key={item.num}
                                   to={toPath(`/4d-history/${item.num}`)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
                                   className="flex items-center justify-between gap-3 py-2.5 transition hover:bg-[#FCF9F2]"
                                 >
                                   <div className="flex min-w-0 items-center gap-3">
@@ -1070,7 +1075,7 @@ export const AiPicksPage: React.FC = () => {
                                     <div className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-700">
                                       {t(`${item.recentHits}× / 1yr`, `近一年 ${item.recentHits} 次`)}
                                     </div>
-                                    <div className="mt-0.5 text-[10px] text-[#6B7280]">
+                                    <div className="mt-0.5 text-xs text-[#4B5563]">
                                       {t(
                                         `All-time ${item.allTimeHits} · Top3 ${item.top3Hits}`,
                                         `历年 ${item.allTimeHits} 次 · 头二三奖 ${item.top3Hits}`
@@ -1091,7 +1096,7 @@ export const AiPicksPage: React.FC = () => {
                           {activeNumbers.picks.map((num, idx) => renderPickCard(num, idx))}
                         </div>
 
-                        <div className="border-t border-[#EFECE4] pt-5">
+                        <div className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
                           <div className="mb-3.5 flex items-center justify-between gap-2">
                             <div>
                               <h3 className="flex items-center gap-1.5 text-[16px] font-extrabold text-[#111827] sm:text-lg">
@@ -1105,7 +1110,7 @@ export const AiPicksPage: React.FC = () => {
                                 )}
                               </p>
                             </div>
-                            <span className="shrink-0 rounded-full bg-[#FBF5E6] px-2.5 py-1 text-[11px] font-bold text-[#9A7020]">
+                            <span className="shrink-0 rounded-full bg-[#FBF5E6] px-2.5 py-1 text-xs font-bold text-[#9A7020]">
                               {t('Balanced', '均衡')}
                             </span>
                           </div>
@@ -1137,11 +1142,11 @@ export const AiPicksPage: React.FC = () => {
                                 key={rule.label}
                                 className="rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/80 p-3.5"
                               >
-                                <div className="text-[11px] font-bold tracking-wider text-[#6B7280] uppercase">
+                                <div className="text-xs font-bold tracking-wider text-[#4B5563] uppercase">
                                   {rule.label}
                                 </div>
                                 <div className="mt-1 text-sm font-extrabold text-[#111827]">{rule.val}</div>
-                                <p className="mt-1 text-xs text-[#6B7280]">{rule.desc}</p>
+                                <p className="mt-1 text-xs text-[#4B5563]">{rule.desc}</p>
                               </div>
                             ))}
                           </div>
@@ -1155,7 +1160,7 @@ export const AiPicksPage: React.FC = () => {
                           {activeNumbers.picks.map((num, idx) => renderPickCard(num, idx))}
                         </div>
 
-                        <div className="border-t border-[#EFECE4] pt-5">
+                        <div className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
                           <div className="mb-3.5 flex items-center justify-between gap-2">
                             <div className="min-w-0">
                               <h3 className="flex items-center gap-1.5 text-[16px] font-extrabold text-[#111827] sm:text-lg">
@@ -1169,7 +1174,7 @@ export const AiPicksPage: React.FC = () => {
                                 )}
                               </p>
                             </div>
-                            <span className="shrink-0 rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-sky-700">
+                            <span className="shrink-0 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-bold text-sky-700">
                               {t('Overdue', '超长遗漏')}
                             </span>
                           </div>
@@ -1182,6 +1187,8 @@ export const AiPicksPage: React.FC = () => {
                                 <Link
                                   key={item.num}
                                   to={toPath(`/4d-history/${item.num}`)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
                                   className="flex items-center justify-between gap-3 py-2.5 transition hover:bg-[#FCF9F2]"
                                 >
                                   <div className="flex min-w-0 items-center gap-3">
@@ -1205,7 +1212,7 @@ export const AiPicksPage: React.FC = () => {
                                     <div className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-xs font-bold text-sky-700">
                                       {t(`${item.daysSince.toLocaleString()}d overdue`, `已 ${item.daysSince.toLocaleString()} 天未开`)}
                                     </div>
-                                    <div className="mt-0.5 text-[10px] text-[#6B7280]">
+                                    <div className="mt-0.5 text-xs text-[#4B5563]">
                                       {t(
                                         `All-time ${item.allTimeHits} · Last ${item.lastDate}`,
                                         `历年 ${item.allTimeHits} 次 · ${item.lastDate}`
@@ -1221,12 +1228,12 @@ export const AiPicksPage: React.FC = () => {
                     )}
                   </div>
                 )}
-              </section>
+              </div>
             )}
 
             {/* MAIN TAB 3: 0-9 Positional Digit Momentum */}
             {activeTab === 'digits' && (
-              <section className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
+              <div>
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1235,7 +1242,7 @@ export const AiPicksPage: React.FC = () => {
                         <span>{t('0–9 Positional Digit Trend', '千百十个位 0–9 热度图')}</span>
                       </h1>
                       {analytics && (
-                        <span className="font-mono-num inline-flex shrink-0 items-center rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-0.5 text-[11px] font-bold text-[#6B7280]">
+                        <span className="font-mono-num inline-flex shrink-0 items-center rounded-full border border-[#E5DFD2] bg-white px-2.5 py-0.5 text-xs font-bold text-[#4B5563]">
                           {analytics.earliestDate.slice(0, 4)}–{analytics.latestDate.slice(0, 4)} ·{' '}
                           {analytics.totalDraws.toLocaleString()} {t('draws', '期')}
                         </span>
@@ -1278,10 +1285,10 @@ export const AiPicksPage: React.FC = () => {
                         const hotDigit = counts.indexOf(maxVal);
                         const coldDigit = counts.indexOf(minVal);
                         return (
-                          <div key={posIdx} className="rounded-xl border border-[#EFEAE0] bg-[#FCFBF8] p-4">
+                          <div key={posIdx} className="rounded-xl border border-[#E5DFD2] bg-white p-4 shadow-xs">
                             <div className="mb-3 flex items-center justify-between">
-                              <span className="text-xs font-extrabold text-[#0F1218]">{positionNames[posIdx]}</span>
-                              <span className="font-mono-num text-[11px] font-bold text-[#9A7020]">
+                              <span className="text-sm font-extrabold text-[#0F1218]">{positionNames[posIdx]}</span>
+                              <span className="font-mono-num text-xs font-bold text-[#9A7020]">
                                 {t(`Hot ${hotDigit} · Cold ${coldDigit}`, `最旺 ${hotDigit} · 最冷 ${coldDigit}`)}
                               </span>
                             </div>
@@ -1305,7 +1312,7 @@ export const AiPicksPage: React.FC = () => {
                                         style={{ width: `${pct}%` }}
                                       />
                                     </div>
-                                    <span className="font-mono-num w-8 text-right text-[11px] font-medium text-gray-500">
+                                    <span className="font-mono-num w-9 text-right text-xs font-medium text-[#4B5563]">
                                       {cnt}
                                     </span>
                                   </div>
@@ -1318,24 +1325,22 @@ export const AiPicksPage: React.FC = () => {
                     </div>
                   </div>
                 )}
-              </section>
+              </div>
             )}
 
-            {/* Honest Statistical & Responsible-Play Disclaimer */}
-            <section className="rounded-2xl border border-[#E5DFD2] bg-[#FBF7EE] p-4 sm:p-5">
-              <div className="flex items-start gap-3">
-                <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#9A7020]" />
-                <div className="text-xs leading-relaxed text-[#5C4B2C]">
-                  <span className="font-bold text-[#0F1218]">
-                    {t('Statistical Entertainment Notice: ', '理性参考声明：')}
-                  </span>
-                  {t(
-                    'Every official 4D draw is an independent random event — no AI or mathematical model can predict or guarantee future winning numbers. All hot/overdue statistics and positional digit charts on this page are compiled from 1985–2026 historical archives for data exploration and entertainment inspiration only. Please play responsibly.',
-                    '每一期官方 4D 万字开彩均为独立随机事件，任何 AI 或数学模型都无法准确预测或保证中奖。本页所有冷热号统计与千百十个位热度图均基于 1985–2026 年历年公开开彩数据整理，仅供数据分析与娱乐选号参考，请量力而行、理性投注。'
-                  )}
-                </div>
+            {/* Honest Statistical & Responsible-Play Disclaimer (clean plain note without outer box) */}
+            <div className="flex items-start gap-2.5 px-1 pt-2 text-xs leading-relaxed text-[#4B5563]">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#9A7020]" />
+              <div>
+                <span className="font-bold text-[#111827]">
+                  {t('Statistical Entertainment Notice: ', '理性参考声明：')}
+                </span>
+                {t(
+                  'Every official 4D draw is an independent random event — no AI or mathematical model can predict or guarantee future winning numbers. All hot/overdue statistics and positional digit charts on this page are compiled from 1985–2026 historical archives for data exploration and entertainment inspiration only. Please play responsibly.',
+                  '每一期官方 4D 万字开彩均为独立随机事件，任何 AI 或数学模型都无法准确预测或保证中奖。本页所有冷热号统计与千百十个位热度图均基于 1985–2026 年历年公开开彩数据整理，仅供数据分析与娱乐选号参考，请量力而行、理性投注。'
+                )}
               </div>
-            </section>
+            </div>
           </div>
         )}
       </div>
