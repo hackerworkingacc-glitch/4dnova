@@ -23,6 +23,7 @@ interface MultiSelectLogoDropdownProps<T extends string = string> {
   placeholder: string;
   clearLabel?: string;
   ariaLabel?: string;
+  hideDone?: boolean;
 }
 
 export function MultiSelectLogoDropdown<T extends string = string>({
@@ -33,7 +34,8 @@ export function MultiSelectLogoDropdown<T extends string = string>({
   quickActions,
   placeholder,
   clearLabel = 'Clear all',
-  ariaLabel
+  ariaLabel,
+  hideDone = false
 }: MultiSelectLogoDropdownProps<T>) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -148,8 +150,16 @@ export function MultiSelectLogoDropdown<T extends string = string>({
           className="absolute right-0 left-0 z-40 mt-2 overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-2xl"
         >
           {quickActions && quickActions.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE4] bg-[#FAF8F4] px-3.5 py-2">
-              <div className="flex flex-wrap items-center gap-1.5">
+            <div
+              className={`flex items-center justify-between gap-2 border-b border-[#EFECE4] bg-[#FAF8F4] px-3 py-2 ${
+                hideDone ? '' : 'flex-wrap'
+              }`}
+            >
+              <div
+                className={`flex items-center gap-1.5 ${
+                  hideDone ? 'no-scrollbar w-full flex-nowrap overflow-x-auto' : 'flex-wrap'
+                }`}
+              >
                 {quickActions.map((act) => (
                   <button
                     key={act.label}
@@ -158,7 +168,7 @@ export function MultiSelectLogoDropdown<T extends string = string>({
                       e.stopPropagation();
                       act.onClick();
                     }}
-                    className={`btn-tactile rounded-full border px-3 py-1 text-xs font-bold transition ${
+                    className={`btn-tactile shrink-0 rounded-full border px-2.5 py-1 text-xs font-bold whitespace-nowrap transition ${
                       act.active
                         ? 'border-[#C89B3C] bg-[#0F1218] text-[#F0CB75]'
                         : 'border-[#E5DFD2] bg-white text-[#4A3C22] hover:border-[#C89B3C] hover:bg-[#FBF5E6]'
@@ -168,13 +178,15 @@ export function MultiSelectLogoDropdown<T extends string = string>({
                   </button>
                 ))}
               </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="rounded-lg border border-[#E5DFD2] bg-white px-2.5 py-1 text-xs font-bold text-[#9A7020] transition hover:border-[#C89B3C] hover:bg-[#FBF5E6]"
-              >
-                {t('Done', '完成')}
-              </button>
+              {!hideDone && (
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="shrink-0 rounded-lg border border-[#E5DFD2] bg-white px-2.5 py-1 text-xs font-bold text-[#9A7020] transition hover:border-[#C89B3C] hover:bg-[#FBF5E6]"
+                >
+                  {t('Done', '完成')}
+                </button>
+              )}
             </div>
           )}
 

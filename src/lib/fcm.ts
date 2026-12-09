@@ -47,7 +47,7 @@ export async function scheduleNoteDrawPushReminder(params: {
   noteId: string;
   noteNum: string;
   noteMemo: string;
-  drawDate: string;
+  drawDates: string[];
   remindTime: string;
   lang: 'en' | 'zh';
 }): Promise<ScheduleReminderResult> {
@@ -56,8 +56,10 @@ export async function scheduleNoteDrawPushReminder(params: {
   if (!env.supported) return { status: 'unsupported' };
   if (!VAPID_KEY) return { status: 'missing_vapid' };
 
-  const remindAtMs = computeMytReminderEpochMs(params.drawDate, params.remindTime);
-  if (remindAtMs === null) return { status: 'error' };
+  const validPairs = params.drawDates
+    .map((drawDate) => ({ drawDate, remindAtMs: computeMytReminderEpochMs(drawDate, params.remindTime) }))
+    .filter((p): p is { drawDate: string; remindAtMs: number } => p.remindAtMs !== null);
+  if (validPairs.length === 0) return { status: 'error' };
 
   try {
     let perm = Notification.permission;
@@ -80,22 +82,29 @@ export async function scheduleNoteDrawPushReminder(params: {
     if (!token) return { status: 'error' };
 
     const { doc, setDoc } = await import('firebase/firestore');
-    const reminderId = buildReminderDocId(params.noteId, token);
     const db = getFirebaseDb();
-    await setDoc(doc(db, 'draw_reminders', reminderId), {
-      token,
-      noteId: params.noteId.slice(0, 80),
-      noteNum: params.noteNum.slice(0, 4),
-      noteMemo: params.noteMemo.slice(0, 100),
-      drawDate: params.drawDate,
-      remindTime: params.remindTime,
-      remindAtMs,
-      lang: params.lang,
-      sent: false,
-      createdAt: Date.now()
-    });
+    let firstId = '';
 
-    return { status: 'scheduled', reminderId };
+    await Promise.all(
+      validPairs.map(async ({ drawDate, remindAtMs }, idx) => {
+        const reminderId = buildReminderDocId(params.noteId, token, drawDate);
+        if (idx === 0) firstId = reminderId;
+        await setDoc(doc(db, 'draw_reminders', reminderId), {
+          token,
+          noteId: params.noteId.slice(0, 80),
+          noteNum: params.noteNum.slice(0, 4),
+          noteMemo: params.noteMemo.slice(0, 100),
+          drawDate,
+          remindTime: params.remindTime,
+          remindAtMs,
+          lang: params.lang,
+          sent: false,
+          createdAt: Date.now()
+        });
+      })
+    );
+
+    return { status: 'scheduled', reminderId: firstId };
   } catch {
     return { status: 'error' };
   }

@@ -11,13 +11,15 @@ export function computeMytReminderEpochMs(drawDateIso: string, remindTimeHHmm: s
   return Number.isFinite(utcMs) ? utcMs : null;
 }
 
-export function buildReminderDocId(noteId: string, fcmToken: string): string {
+export function buildReminderDocId(noteId: string, fcmToken: string, drawDate = ''): string {
   let h = 2166136261;
-  const src = `${noteId}:${fcmToken}`;
+  const src = `${noteId}:${drawDate}:${fcmToken}`;
   for (let i = 0; i < src.length; i++) {
     h ^= src.charCodeAt(i);
     h = Math.imul(h, 16777619);
   }
-  const cleanNote = noteId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24) || 'note';
-  return `${cleanNote}_${(h >>> 0).toString(16).padStart(8, '0')}`;
+  const cleanNote = noteId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20) || 'note';
+  const cleanDate = drawDate.replace(/[^0-9]/g, '').slice(0, 8);
+  const datePart = cleanDate ? `_${cleanDate}` : '';
+  return `${cleanNote}${datePart}_${(h >>> 0).toString(16).padStart(8, '0')}`;
 }

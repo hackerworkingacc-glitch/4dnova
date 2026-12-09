@@ -20,8 +20,8 @@ interface DrawReminderViewProps {
 }
 
 const TIME_PRESETS = [
-  { value: '16:00', en: '4:00 PM', zh: '下午 4:00' },
-  { value: '17:00', en: '5:00 PM', zh: '下午 5:00' },
+  { value: '08:00', en: '8:00 AM', zh: '早上 8:00' },
+  { value: '12:00', en: '12:00 PM', zh: '中午 12:00' },
   { value: '18:00', en: '6:00 PM', zh: '傍晚 6:00' },
   { value: '18:30', en: '6:30 PM', zh: '傍晚 6:30' }
 ];
@@ -67,8 +67,10 @@ export const DrawReminderView: React.FC<DrawReminderViewProps> = ({
     [specialDraws]
   );
 
-  const [drawDate, setDrawDate] = useState<string>(
-    () => note.reminder?.drawDate || nextDraw.isoDate
+  const [selectedDates, setSelectedDates] = useState<string[]>(() =>
+    note.reminder?.drawDates && note.reminder.drawDates.length > 0
+      ? note.reminder.drawDates
+      : [nextDraw.isoDate]
   );
   const [remindTime, setRemindTime] = useState<string>(
     () => note.reminder?.remindTime || '18:00'
@@ -78,13 +80,23 @@ export const DrawReminderView: React.FC<DrawReminderViewProps> = ({
 
   const envStatus = useMemo(() => getWebPushEnvStatus(), []);
 
+  const toggleDate = (iso: string) => {
+    setSelectedDates((prev) => {
+      if (prev.includes(iso)) {
+        if (prev.length === 1) return prev; // Keep at least 1 selected date
+        return prev.filter((d) => d !== iso);
+      }
+      return [...prev, iso].sort();
+    });
+  };
+
   const handleConfirm = async () => {
-    if (!drawDate || !remindTime) return;
+    if (selectedDates.length === 0 || !remindTime) return;
     setSaving(true);
     setErrorMsg(null);
 
     const reminderObj: NoteReminder = {
-      drawDate,
+      drawDates: selectedDates,
       remindTime,
       enabled: true
     };
@@ -93,7 +105,7 @@ export const DrawReminderView: React.FC<DrawReminderViewProps> = ({
       noteId: note.id,
       noteNum: note.num,
       noteMemo: note.note,
-      drawDate,
+      drawDates: selectedDates,
       remindTime,
       lang
     });
@@ -124,11 +136,16 @@ export const DrawReminderView: React.FC<DrawReminderViewProps> = ({
     onSaveReminder(reminderObj);
     setSaving(false);
 
+    const dateLabel =
+      selectedDates.length === 1
+        ? formatDrawDate(selectedDates[0], isZh)
+        : t(`${selectedDates.length} draw dates`, `${selectedDates.length} 个开彩日`);
+
     if (res.status === 'scheduled') {
       onDone(
         t(
-          `Notification scheduled for ${formatDrawDate(drawDate, isZh)} at ${remindTime}.`,
-          `已设置提醒：将在 ${formatDrawDate(drawDate, isZh)} ${remindTime} 发送手机通知。`
+          `Notification scheduled for ${dateLabel} at ${remindTime}.`,
+          `已设置提醒：将在 ${dateLabel} ${remindTime} 发送手机通知。`
         )
       );
       return;
@@ -136,8 +153,8 @@ export const DrawReminderView: React.FC<DrawReminderViewProps> = ({
 
     onDone(
       t(
-        `Reminder saved for ${formatDrawDate(drawDate, isZh)} at ${remindTime}.`,
-        `已保存提醒设定：${formatDrawDate(drawDate, isZh)} ${remindTime}。`
+        `Reminder saved for ${dateLabel} at ${remindTime}.`,
+        `已保存提醒设定：${dateLabel} ${remindTime}。`
       )
     );
   };
@@ -192,26 +209,43 @@ export const DrawReminderView: React.FC<DrawReminderViewProps> = ({
         </div>
       )}
 
-      {/* Draw Date Selection */}
+      {/* Multi-Select Draw Dates */}
       <div className="space-y-2">
-        <label className="block text-xs font-bold tracking-wider text-[#6B7280] uppercase">
-          {t('Next Draw Date', '开彩日期')}
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label className="block text-xs font-bold tracking-wider text-[#6B7280] uppercase">
+            {t('Draw Dates (Select one or more)', '开彩日期（可多选）')}
+          </label>
+          <span className="text-xs font-semibold text-[#9A7020]">
+            {selectedDates.length} {t('selected', '天已选')}
+          </span>
+        </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {upcomingDates.map((iso, idx) => {
-            const active = drawDate === iso;
+            const active = selectedDates.includes(iso);
             return (
               <button
                 key={iso}
                 type="button"
-                onClick={() => setDrawDate(iso)}
+                aria-pressed={active}
+                onClick={() => toggleDate(iso)}
                 className={`flex h-10 items-center justify-between rounded-xl border px-3 text-xs font-bold transition sm:text-sm ${
                   active
                     ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
                     : 'border-[#E5DFD2] bg-[#FAF8F4] text-[#374151] hover:border-[#C89B3C]/60'
                 }`}
               >
-                <span className="font-mono-num">{formatDrawDate(iso, isZh)}</span>
+                <span className="flex items-center gap-2">
+                  <span
+                    className={`flex h-4 w-4 items-center justify-center rounded border ${
+                      active
+                        ? 'border-[#C89B3C] bg-[#C89B3C] text-white'
+                        : 'border-[#D1C9B8] bg-white'
+                    }`}
+                  >
+                    {active && <Check className="h-3 w-3" strokeWidth={3} />}
+                  </span>
+                  <span className="font-mono-num">{formatDrawDate(iso, isZh)}</span>
+                </span>
                 {idx === 0 && (
                   <span className="rounded-md bg-[#0F1218] px-2 py-0.5 text-xs font-bold text-[#F0CB75]">
                     {t('Next', '下期')}

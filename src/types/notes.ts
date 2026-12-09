@@ -1,6 +1,6 @@
 export interface NoteReminder {
-  drawDate: string;   // YYYY-MM-DD
-  remindTime: string; // HH:mm MYT
+  drawDates: string[]; // YYYY-MM-DD[]
+  remindTime: string;  // HH:mm MYT
   enabled: boolean;
 }
 

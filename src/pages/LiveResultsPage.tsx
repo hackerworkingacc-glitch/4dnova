@@ -212,7 +212,13 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
         playRevealChime(hasTop);
       }
       if (flashTimerRef.current) window.clearTimeout(flashTimerRef.current);
-      flashTimerRef.current = window.setTimeout(() => setFlashMap({}), 2600);
+      flashTimerRef.current = window.setTimeout(() => {
+        setFlashMap({});
+        setPrevWest(null);
+        setPrevEast(null);
+        setPrevSg(null);
+        setPrevCambodia(null);
+      }, 2600);
     },
     [isZh, formatTier]
   );

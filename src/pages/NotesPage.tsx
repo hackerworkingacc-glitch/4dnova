@@ -12,7 +12,8 @@ import {
   Trash2,
   Save,
   Check,
-  X
+  X,
+  Shuffle
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useNotes } from '../context/NotesContext';
@@ -532,34 +533,24 @@ export const NotesPage: React.FC = () => {
                         {/* Box */}
                         <button
                           type="button"
-                          role="switch"
-                          aria-checked={draftBox}
+                          aria-pressed={draftBox}
                           onClick={() => setDraftBox((v) => !v)}
-                          className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold whitespace-nowrap transition ${
+                          className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border px-2.5 text-xs font-bold whitespace-nowrap transition ${
                             draftBox
                               ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
                               : 'border-[#E5DFD2] bg-white text-[#6B7280]'
                           }`}
                         >
+                          <Shuffle
+                            className={`h-3.5 w-3.5 ${draftBox ? 'text-[#9A7020]' : 'text-[#6B7280]'}`}
+                          />
                           <span>{t('Box', '包字')}</span>
-                          <span
-                            className={`inline-flex h-3.5 w-6 items-center rounded-full transition-colors ${
-                              draftBox ? 'bg-[#C89B3C]' : 'bg-gray-300'
-                            }`}
-                          >
-                            <span
-                              className={`inline-block h-2.5 w-2.5 rounded-full bg-white shadow transition-transform ${
-                                draftBox ? 'translate-x-3' : 'translate-x-0.5'
-                              }`}
-                            />
-                          </span>
                         </button>
 
                         {/* Alerts */}
                         <button
                           type="button"
-                          role="switch"
-                          aria-checked={draftAlert}
+                          aria-pressed={draftAlert}
                           onClick={() => setDraftAlert((v) => !v)}
                           className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border px-2.5 text-xs font-bold whitespace-nowrap transition ${
                             draftAlert
@@ -582,10 +573,14 @@ export const NotesPage: React.FC = () => {
                           className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border px-2.5 text-xs font-bold whitespace-nowrap transition ${
                             activeNote.reminder?.enabled
                               ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
-                              : 'border-[#E5DFD2] bg-white text-[#374151] hover:border-[#C89B3C]'
+                              : 'border-[#E5DFD2] bg-white text-[#6B7280] hover:border-[#C89B3C]'
                           }`}
                         >
-                          <BellRing className="h-3.5 w-3.5 text-[#9A7020]" />
+                          <BellRing
+                            className={`h-3.5 w-3.5 ${
+                              activeNote.reminder?.enabled ? 'text-[#9A7020]' : 'text-[#6B7280]'
+                            }`}
+                          />
                           <span>
                             {activeNote.reminder?.enabled
                               ? activeNote.reminder.remindTime

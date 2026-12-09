@@ -57,7 +57,7 @@ export const NoteNumberInsights: React.FC<NoteNumberInsightsProps> = ({ num }) =
   const [shardRows, setShardRows] = useState<ShardTuple[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedOps, setSelectedOps] = useState<Set<OperatorCode>>(
-    () => new Set(ALL_OP_CODES)
+    () => new Set(WEST_MY_OPS)
   );
   const [timeframe, setTimeframe] = useState<TimeframeKey>('all');
   const [showAllDates, setShowAllDates] = useState(false);
@@ -286,26 +286,27 @@ export const NoteNumberInsights: React.FC<NoteNumberInsightsProps> = ({ num }) =
                   onClick: () => setSelectedOps(new Set(ALL_OP_CODES))
                 },
                 {
-                  label: t('West MY', '西马'),
+                  label: t('West', '西马'),
                   active: setsEqual(selectedOps, WEST_MY_OPS),
                   onClick: () => setSelectedOps(new Set(WEST_MY_OPS))
                 },
                 {
-                  label: t('East MY', '东马'),
+                  label: t('East', '东马'),
                   active: setsEqual(selectedOps, EAST_MY_OPS),
                   onClick: () => setSelectedOps(new Set(EAST_MY_OPS))
                 },
                 {
-                  label: t('Singapore', '新加坡'),
+                  label: t('Sing', '新加坡'),
                   active: setsEqual(selectedOps, SG_OPS),
                   onClick: () => setSelectedOps(new Set(SG_OPS))
                 },
                 {
-                  label: t('Cambodia', '柬埔寨'),
+                  label: t('Camb', '柬埔寨'),
                   active: setsEqual(selectedOps, CAMBODIA_OPS),
                   onClick: () => setSelectedOps(new Set(CAMBODIA_OPS))
                 }
               ]}
+              hideDone
               placeholder={t('Filter 4D operators...', '筛选万字机构...')}
               clearLabel={t('Clear all operators', '清空机构')}
               ariaLabel={t('Filter 4D operators', '筛选万字机构')}

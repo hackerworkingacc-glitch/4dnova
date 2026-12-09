@@ -40,15 +40,23 @@ export function createEmptyNotebookState(): NotebookState {
 function sanitizeReminder(raw: unknown): NoteReminder | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
   const r = raw as Record<string, unknown>;
-  const drawDate = typeof r.drawDate === 'string' ? r.drawDate.trim() : '';
   const remindTime = typeof r.remindTime === 'string' ? r.remindTime.trim() : '';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(drawDate) || !/^\d{2}:\d{2}$/.test(remindTime)) {
-    return undefined;
-  }
+  if (!/^\d{2}:\d{2}$/.test(remindTime)) return undefined;
   const [hh, mm] = remindTime.split(':').map(Number);
   if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return undefined;
+
+  const rawList: string[] = Array.isArray(r.drawDates)
+    ? r.drawDates.filter((d): d is string => typeof d === 'string')
+    : typeof r.drawDate === 'string'
+      ? [r.drawDate]
+      : [];
+  const drawDates = Array.from(
+    new Set(rawList.map((d) => d.trim()).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)))
+  ).slice(0, 8);
+  if (drawDates.length === 0) return undefined;
+
   return {
-    drawDate,
+    drawDates,
     remindTime,
     enabled: typeof r.enabled === 'boolean' ? r.enabled : true
   };
