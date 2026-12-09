@@ -24,6 +24,9 @@ const DictionaryPage = lazy(() =>
 const AiPicksPage = lazy(() =>
   import('./pages/AiPicksPage').then((m) => ({ default: m.AiPicksPage }))
 );
+const NotesPage = lazy(() =>
+  import('./pages/NotesPage').then((m) => ({ default: m.NotesPage }))
+);
 const InfoPage = lazy(() =>
   import('./pages/InfoPage').then((m) => ({ default: m.InfoPage }))
 );
@@ -77,6 +80,8 @@ const AppShell: React.FC = () => {
 
       <Route path={`${prefix}/4d-dictionary`} element={<DictionaryPage />} />
       <Route path={`${prefix}/ai-picks`} element={<AiPicksPage />} />
+      <Route path={`${prefix}/notes`} element={<NotesPage />} />
+      <Route path={`${prefix}/notes/`} element={<NotesPage />} />
 
       {INFO_SLUGS.map((slug) => (
         <Route key={`${prefix}-${slug}`} path={`${prefix}/${slug}`} element={<InfoPage slug={slug} />} />
