@@ -15,13 +15,12 @@ import {
   ChevronLeft,
   ChevronRight,
   Check,
-  X,
-  BookmarkPlus
+  X
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { useNotes } from '../context/NotesContext';
 import { DreamIllustration } from '../components/DreamIllustration';
 import { MultiSelectLogoDropdown } from '../components/MultiSelectLogoDropdown';
+import { ShareMenuButton } from '../components/ShareBar';
 import { OPERATORS, OP_META_MAP, DICT_SOURCES, WEST_MY_OPS, ALL_OP_CODES } from '../constants/operators';
 import { loadDbStats, loadDictShardFor4D, type Dict4DShard } from '../utils/staticData';
 import type { OperatorCode } from '../types/lottery';
@@ -553,14 +552,13 @@ export const HistoryPage: React.FC = () => {
   const { num4d: urlNum } = useParams<{ num4d?: string }>();
   const navigate = useNavigate();
   const { isZh, t, toPath } = useLanguage();
-  const { createNote } = useNotes();
 
   const initialNum = urlNum && /^\d{4}$/.test(urlNum) ? urlNum : DEFAULT_HISTORY_NUM;
   const [inputNum, setInputNum] = useState(initialNum);
   const [searchedNum, setSearchedNum] = useState(initialNum);
   const [permutation, setPermutation] = useState(true);
   const [showDict, setShowDict] = useState(false);
-  const [savedNoteIds, setSavedNoteIds] = useState<Record<string, string>>({});
+  const summarySectionRef = useRef<HTMLElement>(null);
   const [selectedOps, setSelectedOps] = useState<Set<OperatorCode>>(
     () => new Set(OPERATORS.filter((o) => o.defaultChecked).map((o) => o.code))
   );
@@ -1064,7 +1062,10 @@ export const HistoryPage: React.FC = () => {
           )}
 
           {/* Per-Operator Winning Summary Table */}
-          <section className="rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
+          <section
+            ref={summarySectionRef}
+            className="rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]"
+          >
             <div className="border-b border-[#EFECE4] px-4 py-3.5 sm:px-5 sm:py-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
@@ -1075,38 +1076,22 @@ export const HistoryPage: React.FC = () => {
                   </h2>
                 </div>
                 {(() => {
-                  const savedId = savedNoteIds[searchedNum];
-                  if (savedId) {
-                    return (
-                      <Link
-                        to={toPath(`/notes?id=${savedId}`)}
-                        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold whitespace-nowrap text-emerald-700 transition hover:bg-emerald-100 sm:text-sm"
-                      >
-                        <Check className="h-3.5 w-3.5 shrink-0" />
-                        <span>{t('Saved · View Note', '已存 · 查看笔记')}</span>
-                      </Link>
-                    );
-                  }
+                  const firstMeaning = DICT_SOURCES.map((s) => {
+                    const num = s.key === 'tpk' ? searchedNum.slice(1) : searchedNum;
+                    const entry = dictShard?.[s.key]?.[num];
+                    return isZh ? entry?.[1] || entry?.[0] : entry?.[0] || entry?.[1];
+                  }).find(Boolean);
+                  const summaryShareText = isZh
+                    ? `${searchedNum} 4D 历年统计：正字 ${straightSummaryCount} 次 · 跳字 ${permSummaryCount} 次${firstMeaning ? `（${firstMeaning}）` : ''}`
+                    : `4D History ${searchedNum}: Straight ${straightSummaryCount} hits · Box ${permSummaryCount} hits${firstMeaning ? ` (${firstMeaning})` : ''}`;
                   return (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const firstMeaning = DICT_SOURCES.map((s) => {
-                          const num = s.key === 'tpk' ? searchedNum.slice(1) : searchedNum;
-                          const entry = dictShard?.[s.key]?.[num];
-                          return isZh ? entry?.[1] || entry?.[0] : entry?.[0] || entry?.[1];
-                        }).find(Boolean);
-                        const id = createNote({
-                          num: searchedNum,
-                          note: firstMeaning || ''
-                        });
-                        setSavedNoteIds((prev) => ({ ...prev, [searchedNum]: id }));
-                      }}
-                      className="btn-tactile inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[#C89B3C]/60 bg-[#FBF5E6] px-3 text-xs font-bold whitespace-nowrap text-[#4A3C22] transition hover:border-[#C89B3C] hover:bg-[#F3E8CE] sm:text-sm"
-                    >
-                      <BookmarkPlus className="h-3.5 w-3.5 shrink-0 text-[#9A7020]" />
-                      <span>{t('Save to Notes', '保存到笔记')}</span>
-                    </button>
+                    <ShareMenuButton
+                      variant="pill"
+                      title={t(`4D History · ${searchedNum}`, `${searchedNum} 4D 历年统计`)}
+                      text={summaryShareText}
+                      captureRef={summarySectionRef}
+                      saveToNote={{ num: searchedNum, note: firstMeaning || '' }}
+                    />
                   );
                 })()}
               </div>
