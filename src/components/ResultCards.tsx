@@ -209,25 +209,38 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
       )}
 
       {/* Top 3 Podium */}
-      <div className="grid grid-cols-3 divide-x divide-[#EFECE4] border-b border-[#E5DFD2]">
-        {[
-          { key: 'P1', label: t('1st Prize', '首奖'), val: data?.P1, prev: prevData?.P1 },
-          { key: 'P2', label: t('2nd Prize', '二奖'), val: data?.P2, prev: prevData?.P2 },
-          { key: 'P3', label: t('3rd Prize', '三奖'), val: data?.P3, prev: prevData?.P3 }
-        ].map((prize) => (
-          <div key={prize.key} className="flex flex-col items-center px-1.5 py-3 text-center sm:py-3.5">
-            <span className="mb-1 text-xs font-extrabold tracking-wide text-[#5C4B2C] uppercase">
+      <div className="border-b border-[#E5DFD2]">
+        <div className="grid grid-cols-3 divide-x divide-white/15 bg-[#0F1218] text-white">
+          {[
+            { key: 'P1', label: t('1st Prize', '首奖') },
+            { key: 'P2', label: t('2nd Prize', '二奖') },
+            { key: 'P3', label: t('3rd Prize', '三奖') }
+          ].map((prize) => (
+            <div
+              key={prize.key}
+              className="py-1.5 text-center text-xs font-extrabold tracking-[0.06em] uppercase sm:py-2"
+            >
               {prize.label}
-            </span>
-            <NumberCell
-              value={prize.val}
-              prevValue={prize.prev}
-              size="hero"
-              isLive={isLive}
-              justRevealed={flashKeys?.has(prize.key)}
-            />
-          </div>
-        ))}
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-3 divide-x divide-[#EFECE4]">
+          {[
+            { key: 'P1', val: data?.P1, prev: prevData?.P1 },
+            { key: 'P2', val: data?.P2, prev: prevData?.P2 },
+            { key: 'P3', val: data?.P3, prev: prevData?.P3 }
+          ].map((prize) => (
+            <div key={prize.key} className="flex flex-col items-center px-1.5 py-2.5 text-center sm:py-3">
+              <NumberCell
+                value={prize.val}
+                prevValue={prize.prev}
+                size="hero"
+                isLive={isLive}
+                justRevealed={flashKeys?.has(prize.key)}
+              />
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Optional SportsToto Zodiac Row */}
@@ -240,7 +253,7 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
 
       {/* Special Section */}
       <div className="border-b border-[#E5DFD2]">
-        <div className="bg-[#F1EDE4]/80 py-1.5 text-center text-xs font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase sm:py-2">
+        <div className="bg-[#0F1218] py-1.5 text-center text-xs font-extrabold tracking-[0.08em] text-white uppercase sm:py-2">
           {t('Special', '特别奖')}
         </div>
         <div className="grid grid-cols-5 divide-x divide-y divide-[#F3F0E8] px-1 py-1 text-center">
@@ -275,7 +288,7 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
 
       {/* Consolation Section */}
       <div className={showJackpot && (hasPrizeValue(data?.JP1) || hasPrizeValue(data?.JP2)) ? 'border-b border-[#E5DFD2]' : ''}>
-        <div className="bg-[#F1EDE4]/80 py-1.5 text-center text-xs font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase sm:py-2">
+        <div className="bg-[#0F1218] py-1.5 text-center text-xs font-extrabold tracking-[0.08em] text-white uppercase sm:py-2">
           {t('Consolation', '安慰奖')}
         </div>
         <div className="grid grid-cols-5 divide-x divide-y divide-[#F3F0E8] px-1 py-1 text-center">
@@ -368,26 +381,34 @@ export const SportsTotoFireballCard: React.FC<{ data?: Standard4DFeed }> = ({ da
         </div>
       </div>
 
-      <div className="grid grid-cols-3 divide-x divide-[#EFECE4] border-b border-[#E5DFD2] text-center">
-        {[
-          { l: t('1st Prize', '首奖'), nums: fb1 },
-          { l: t('2nd Prize', '二奖'), nums: fb2 },
-          { l: t('3rd Prize', '三奖'), nums: fb3 }
-        ].map((col) => (
-          <div key={col.l} className="p-2.5">
-            <div className="mb-1.5 text-xs font-bold tracking-wider text-[#6B5B3E] uppercase">{col.l}</div>
-            <div className="space-y-1 font-mono-num text-sm font-bold text-[#111827]">
-              {col.nums.map((n, i) => (
-                <div key={i}>{n}</div>
-              ))}
+      <div className="border-b border-[#E5DFD2] text-center">
+        <div className="grid grid-cols-3 divide-x divide-white/15 bg-[#0F1218] text-white">
+          {[t('1st Prize', '首奖'), t('2nd Prize', '二奖'), t('3rd Prize', '三奖')].map((label) => (
+            <div key={label} className="py-1.5 text-center text-xs font-extrabold tracking-[0.06em] uppercase sm:py-2">
+              {label}
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
+        <div className="grid grid-cols-3 divide-x divide-[#EFECE4]">
+          {[
+            { l: '1', nums: fb1 },
+            { l: '2', nums: fb2 },
+            { l: '3', nums: fb3 }
+          ].map((col) => (
+            <div key={col.l} className="p-2.5">
+              <div className="space-y-1 font-mono-num text-sm font-bold text-[#111827]">
+                {col.nums.map((n, i) => (
+                  <div key={i}>{n}</div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
       {fbs.length > 0 && (
         <div className="border-b border-[#E5DFD2]">
-          <div className="bg-[#F1EDE4]/70 py-1 text-center text-xs font-bold tracking-wider text-[#4A3C22] uppercase">
+          <div className="bg-[#0F1218] py-1.5 text-center text-xs font-extrabold tracking-[0.08em] text-white uppercase sm:py-2">
             {t('Special', '特别奖')} ({fbs.length})
           </div>
           <div className="grid grid-cols-5 gap-y-1 px-2 py-2 text-center font-mono-num text-xs font-semibold text-[#1F2937]">
@@ -400,7 +421,7 @@ export const SportsTotoFireballCard: React.FC<{ data?: Standard4DFeed }> = ({ da
 
       {fbc.length > 0 && (
         <div>
-          <div className="bg-[#F1EDE4]/70 py-1 text-center text-xs font-bold tracking-wider text-[#4A3C22] uppercase">
+          <div className="bg-[#0F1218] py-1.5 text-center text-xs font-extrabold tracking-[0.08em] text-white uppercase sm:py-2">
             {t('Consolation', '安慰奖')} ({fbc.length})
           </div>
           <div className="grid grid-cols-5 gap-y-1 px-2 py-2 text-center font-mono-num text-xs font-semibold text-[#1F2937]">
@@ -814,24 +835,32 @@ export const Damacai3Plus3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
         />
       </div>
 
-      <div className="grid grid-cols-3 divide-x divide-[#EFECE4] border-b border-[#E5DFD2] text-center">
-        {[
-          { l: t('1st Prize', '首奖'), v: data?.P1, b: localizeZodiac(data?.PB1, isZh) },
-          { l: t('2nd Prize', '二奖'), v: data?.P2, b: localizeZodiac(data?.PB2, isZh) },
-          { l: t('3rd Prize', '三奖'), v: data?.P3, b: localizeZodiac(data?.PB3, isZh) }
-        ].map((item) => (
-          <div key={item.l} className="px-1.5 py-3">
-            <div className="text-xs font-bold text-[#6B5B3E] uppercase">{item.l}</div>
-            <div className="font-mono-num mt-1 text-base font-extrabold text-[#111827] sm:text-lg">{item.v || '------'}</div>
-            <div className="mt-1 inline-block rounded-full bg-[#FBF5E6] px-2 py-0.5 text-xs font-bold text-[#4A3C22]">
-              {item.b || '---'}
+      <div className="border-b border-[#E5DFD2] text-center">
+        <div className="grid grid-cols-3 divide-x divide-white/15 bg-[#0F1218] text-white">
+          {[t('1st Prize', '首奖'), t('2nd Prize', '二奖'), t('3rd Prize', '三奖')].map((label) => (
+            <div key={label} className="py-1.5 text-center text-xs font-extrabold tracking-[0.06em] uppercase sm:py-2">
+              {label}
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
+        <div className="grid grid-cols-3 divide-x divide-[#EFECE4]">
+          {[
+            { l: '1', v: data?.P1, b: localizeZodiac(data?.PB1, isZh) },
+            { l: '2', v: data?.P2, b: localizeZodiac(data?.PB2, isZh) },
+            { l: '3', v: data?.P3, b: localizeZodiac(data?.PB3, isZh) }
+          ].map((item) => (
+            <div key={item.l} className="px-1.5 py-2.5 sm:py-3">
+              <div className="font-mono-num text-base font-extrabold text-[#111827] sm:text-lg">{item.v || '------'}</div>
+              <div className="mt-1 inline-block rounded-full bg-[#FBF5E6] px-2 py-0.5 text-xs font-bold text-[#4A3C22]">
+                {item.b || '---'}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="border-b border-[#E5DFD2]">
-        <div className="bg-[#F1EDE4]/80 py-1.5 text-center text-xs font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase sm:py-2">
+        <div className="bg-[#0F1218] py-1.5 text-center text-xs font-extrabold tracking-[0.08em] text-white uppercase sm:py-2">
           {t('Special', '特别奖')}
         </div>
         <div className="grid grid-cols-2 divide-x divide-y divide-[#F3F0E8] text-center sm:grid-cols-4">
@@ -844,7 +873,7 @@ export const Damacai3Plus3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
       </div>
 
       <div className={hasPrizeValue(data?.JP1) || hasPrizeValue(data?.JP2) || hasPrizeValue(data?.JP3) ? 'border-b border-[#E5DFD2]' : ''}>
-        <div className="bg-[#F1EDE4]/80 py-1.5 text-center text-xs font-extrabold tracking-[0.08em] text-[#4A3C22] uppercase sm:py-2">
+        <div className="bg-[#0F1218] py-1.5 text-center text-xs font-extrabold tracking-[0.08em] text-white uppercase sm:py-2">
           {t('Consolation', '安慰奖')}
         </div>
         <div className="grid grid-cols-2 divide-x divide-y divide-[#F3F0E8] text-center sm:grid-cols-4">
@@ -908,17 +937,25 @@ export const Sabah3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
           variant="card-light"
         />
       </div>
-      <div className="grid grid-cols-3 divide-x divide-[#EFECE4] py-3.5 text-center">
-        {[
-          { l: t('1st Prize', '首奖'), v: data?.P13D },
-          { l: t('2nd Prize', '二奖'), v: data?.P23D },
-          { l: t('3rd Prize', '三奖'), v: data?.P33D }
-        ].map((p) => (
-          <div key={p.l}>
-            <div className="text-xs font-bold text-[#6B5B3E] uppercase">{p.l}</div>
-            <div className="font-mono-num mt-1 text-3xl font-extrabold text-[#111827]">{p.v || '---'}</div>
-          </div>
-        ))}
+      <div className="text-center">
+        <div className="grid grid-cols-3 divide-x divide-white/15 bg-[#0F1218] text-white">
+          {[t('1st Prize', '首奖'), t('2nd Prize', '二奖'), t('3rd Prize', '三奖')].map((label) => (
+            <div key={label} className="py-1.5 text-center text-xs font-extrabold tracking-[0.06em] uppercase sm:py-2">
+              {label}
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-3 divide-x divide-[#EFECE4] py-3">
+          {[
+            { l: '1', v: data?.P13D },
+            { l: '2', v: data?.P23D },
+            { l: '3', v: data?.P33D }
+          ].map((p) => (
+            <div key={p.l}>
+              <div className="font-mono-num text-3xl font-extrabold text-[#111827]">{p.v || '---'}</div>
+            </div>
+          ))}
+        </div>
       </div>
     </article>
   );

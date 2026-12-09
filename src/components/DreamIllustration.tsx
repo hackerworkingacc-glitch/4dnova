@@ -110,9 +110,7 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
   const sizeCls =
     effectiveSize === 'compact'
       ? 'h-24 w-24'
-      : effectiveSize === 'large'
-        ? 'h-24 w-24 sm:h-32 sm:w-32'
-        : 'w-full aspect-square';
+      : 'w-full aspect-square';
   const { isZh, t } = useLanguage();
   const [manifest, setManifest] = useState<DictArtManifest | null>(() => getCachedArtManifest());
   const [zoomed, setZoomed] = useState(false);

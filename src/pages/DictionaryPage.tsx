@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { Search, Sparkles } from 'lucide-react';
+import { Search, Sparkles, BookmarkPlus, Check } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useNotes } from '../context/NotesContext';
 import { DreamIllustration } from '../components/DreamIllustration';
 import { MultiSelectLogoDropdown } from '../components/MultiSelectLogoDropdown';
 import { DICT_SOURCES } from '../constants/operators';
@@ -159,6 +160,7 @@ function scoreEntry(q: ExtractedQuery, num: string, en: string, zh: string): num
 
 export const DictionaryPage: React.FC = () => {
   const { isZh, t, toPath } = useLanguage();
+  const { createNote } = useNotes();
   const [searchParams, setSearchParams] = useSearchParams();
   const urlParam = searchParams.get('q') ?? searchParams.get('num4d');
   const initialQ = urlParam === null ? '8888' : urlParam;
@@ -171,6 +173,12 @@ export const DictionaryPage: React.FC = () => {
   const [dictData, setDictData] = useState<DictionaryDatabase | null>(null);
   const [shardData, setShardData] = useState<Dict4DShard | null>(null);
   const [loading, setLoading] = useState(true);
+  const [savedNoteIds, setSavedNoteIds] = useState<Record<string, string>>({});
+
+  const saveDictionaryNote = (saveKey: string, num: string, note: string) => {
+    const id = createNote({ num, note });
+    setSavedNoteIds((prev) => ({ ...prev, [saveKey]: id }));
+  };
 
   const isExact4D = /^\d{4}$/.test(query);
 
@@ -403,10 +411,46 @@ export const DictionaryPage: React.FC = () => {
         </div>
       ) : isExact4D ? (
         <section className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
-          <div className="mb-3.5 flex items-center justify-between gap-2 sm:mb-4">
+          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
             <h2 className="text-base font-extrabold text-[#111827] sm:text-lg">
               {t(`4D Dictionary · ${query}`, `${query} 万字图解`)}
             </h2>
+            {(() => {
+              const exactSaveKey = `exact-${query}`;
+              const savedId = savedNoteIds[exactSaveKey];
+              if (savedId) {
+                return (
+                  <Link
+                    to={toPath(`/notes?id=${savedId}`)}
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold whitespace-nowrap text-emerald-700 transition hover:bg-emerald-100 sm:text-sm"
+                  >
+                    <Check className="h-3.5 w-3.5 shrink-0" />
+                    <span>{t('Saved · View Note', '已存 · 查看笔记')}</span>
+                  </Link>
+                );
+              }
+              return (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const meanings = activeSources
+                      .map((src) => {
+                        const num = src.key === 'tpk' ? query.slice(1) : query;
+                        const entry = dictData?.[src.key]?.[num] || shardData?.[src.key]?.[num];
+                        const meaning = isZh ? entry?.[1] || entry?.[0] : entry?.[0] || entry?.[1];
+                        if (!meaning) return '';
+                        return `${isZh ? src.nameZh : src.shortEn}: ${meaning}`;
+                      })
+                      .filter(Boolean);
+                    saveDictionaryNote(exactSaveKey, query, meanings.join(' · '));
+                  }}
+                  className="btn-tactile inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[#C89B3C]/60 bg-[#FBF5E6] px-3 text-xs font-bold whitespace-nowrap text-[#4A3C22] transition hover:border-[#C89B3C] hover:bg-[#F3E8CE] sm:text-sm"
+                >
+                  <BookmarkPlus className="h-3.5 w-3.5 shrink-0 text-[#9A7020]" />
+                  <span>{t('Save to Notes', '保存到笔记')}</span>
+                </button>
+              );
+            })()}
           </div>
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
             {activeSources.map((src) => {
@@ -447,7 +491,7 @@ export const DictionaryPage: React.FC = () => {
                       </Link>
                     )}
                   </div>
-                  <div className="mx-auto my-3 w-full max-w-[210px] sm:max-w-none">
+                  <div className="my-3 w-full">
                     <DreamIllustration en={entry?.[0]} zh={entry?.[1]} num={num} source={src.key} />
                   </div>
                   <div className="border-t border-[#EFECE4] pt-2.5 text-center">
@@ -513,7 +557,7 @@ export const DictionaryPage: React.FC = () => {
                       )}
                     </div>
 
-                    <div className="mx-auto my-3 w-full max-w-[210px] sm:max-w-none">
+                    <div className="my-3 w-full">
                       <DreamIllustration en={item.en} zh={item.zh} num={item.num} source={src.key} />
                     </div>
 
@@ -521,6 +565,39 @@ export const DictionaryPage: React.FC = () => {
                       <div className="text-base leading-relaxed font-semibold tracking-wide text-[#111827] break-words">
                         {isZh ? item.zh || item.en || '—' : item.en || item.zh || '—'}
                       </div>
+                      {(() => {
+                        const cardSaveKey = `kw-${src.key}-${item.num}`;
+                        const savedId = savedNoteIds[cardSaveKey];
+                        const meaning = isZh ? item.zh || item.en || '' : item.en || item.zh || '';
+                        const srcLabel = isZh ? src.nameZh : src.shortEn;
+                        if (savedId) {
+                          return (
+                            <Link
+                              to={toPath(`/notes?id=${savedId}`)}
+                              className="mt-2.5 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100"
+                            >
+                              <Check className="h-3.5 w-3.5 shrink-0" />
+                              <span>{t('Saved · View Note', '已存 · 查看笔记')}</span>
+                            </Link>
+                          );
+                        }
+                        return (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              saveDictionaryNote(
+                                cardSaveKey,
+                                item.num,
+                                meaning ? `${srcLabel}: ${meaning}` : srcLabel
+                              )
+                            }
+                            className="btn-tactile mt-2.5 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 text-xs font-bold text-[#4A3C22] transition hover:border-[#C89B3C] hover:bg-[#FBF5E6]"
+                          >
+                            <BookmarkPlus className="h-3.5 w-3.5 shrink-0 text-[#9A7020]" />
+                            <span>{t('Save to Notes', '保存到笔记')}</span>
+                          </button>
+                        );
+                      })()}
                     </div>
                   </div>
                 ))}

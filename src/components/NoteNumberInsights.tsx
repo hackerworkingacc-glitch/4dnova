@@ -215,32 +215,28 @@ export const NoteNumberInsights: React.FC<NoteNumberInsightsProps> = ({ num }) =
             return (
               <div
                 key={s.key}
-                className="flex items-center gap-3 rounded-xl border border-[#E5DFD2] bg-white p-3"
+                className="flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-[#E5DFD2] bg-white p-3.5"
               >
-                <div className="shrink-0">
+                <div className="flex min-w-0 items-center justify-between gap-2">
+                  <span className="inline-flex min-w-0 items-center gap-1.5 text-sm font-bold text-[#374151]">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${s.dot}`} />
+                    <span className="truncate">{isZh ? s.nameZh : s.shortEn}</span>
+                  </span>
+                  <span className="font-mono-num shrink-0 rounded-md border border-[#E5DFD2] bg-[#FAF8F4] px-2 py-0.5 text-xs font-extrabold text-[#9A7020]">
+                    {keyNum}
+                  </span>
+                </div>
+                <div className="my-3 w-full">
                   <DreamIllustration
                     en={entry?.[0]}
                     zh={entry?.[1]}
                     num={keyNum}
                     source={s.key}
-                    compact
                   />
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="mb-0.5 flex items-center gap-1.5">
-                    <span className={`h-2 w-2 shrink-0 rounded-full ${s.dot}`} />
-                    <span className="truncate text-xs font-bold text-[#6B7280]">
-                      {isZh ? s.nameZh : s.shortEn}
-                    </span>
-                    <span className="font-mono-num text-xs font-bold text-[#9A7020]">
-                      {keyNum}
-                    </span>
-                  </div>
-                  <div className="line-clamp-2 text-sm font-bold text-[#111827]">
+                <div className="border-t border-[#EFECE4] pt-2.5 text-center">
+                  <div className="text-base leading-relaxed font-semibold break-words text-[#111827]">
                     {isZh ? entry?.[1] || entry?.[0] || '—' : entry?.[0] || entry?.[1] || '—'}
-                  </div>
-                  <div className="line-clamp-1 text-xs text-[#6B7280]">
-                    {isZh ? entry?.[0] || '' : entry?.[1] || ''}
                   </div>
                 </div>
               </div>

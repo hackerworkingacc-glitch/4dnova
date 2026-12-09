@@ -15,9 +15,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Check,
-  X
+  X,
+  BookmarkPlus
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useNotes } from '../context/NotesContext';
 import { DreamIllustration } from '../components/DreamIllustration';
 import { MultiSelectLogoDropdown } from '../components/MultiSelectLogoDropdown';
 import { OPERATORS, OP_META_MAP, DICT_SOURCES, WEST_MY_OPS, ALL_OP_CODES } from '../constants/operators';
@@ -551,12 +553,14 @@ export const HistoryPage: React.FC = () => {
   const { num4d: urlNum } = useParams<{ num4d?: string }>();
   const navigate = useNavigate();
   const { isZh, t, toPath } = useLanguage();
+  const { createNote } = useNotes();
 
   const initialNum = urlNum && /^\d{4}$/.test(urlNum) ? urlNum : DEFAULT_HISTORY_NUM;
   const [inputNum, setInputNum] = useState(initialNum);
   const [searchedNum, setSearchedNum] = useState(initialNum);
   const [permutation, setPermutation] = useState(true);
   const [showDict, setShowDict] = useState(false);
+  const [savedNoteIds, setSavedNoteIds] = useState<Record<string, string>>({});
   const [selectedOps, setSelectedOps] = useState<Set<OperatorCode>>(
     () => new Set(OPERATORS.filter((o) => o.defaultChecked).map((o) => o.code))
   );
@@ -1044,7 +1048,7 @@ export const HistoryPage: React.FC = () => {
                           )}
                         </span>
                       </div>
-                      <div className="mx-auto my-3 w-full max-w-[210px] sm:max-w-none">
+                      <div className="my-3 w-full">
                         <DreamIllustration en={entry?.[0]} zh={entry?.[1]} num={num} source={s.key} />
                       </div>
                       <div className="border-t border-[#EFECE4] pt-2.5 text-center">
@@ -1062,7 +1066,7 @@ export const HistoryPage: React.FC = () => {
           {/* Per-Operator Winning Summary Table */}
           <section className="rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
             <div className="border-b border-[#EFECE4] px-4 py-3.5 sm:px-5 sm:py-4">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
                   <BarChart3 className="h-4 w-4 shrink-0 text-[#C89B3C] sm:h-5 sm:w-5" />
                   <h2 className="truncate text-[16px] font-bold text-[#111827] sm:text-lg">
@@ -1070,6 +1074,41 @@ export const HistoryPage: React.FC = () => {
                     <span className="hidden sm:inline">{t(`Winning Summary · ${searchedNum}`, `${searchedNum} 中奖次数统计`)}</span>
                   </h2>
                 </div>
+                {(() => {
+                  const savedId = savedNoteIds[searchedNum];
+                  if (savedId) {
+                    return (
+                      <Link
+                        to={toPath(`/notes?id=${savedId}`)}
+                        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold whitespace-nowrap text-emerald-700 transition hover:bg-emerald-100 sm:text-sm"
+                      >
+                        <Check className="h-3.5 w-3.5 shrink-0" />
+                        <span>{t('Saved · View Note', '已存 · 查看笔记')}</span>
+                      </Link>
+                    );
+                  }
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const firstMeaning = DICT_SOURCES.map((s) => {
+                          const num = s.key === 'tpk' ? searchedNum.slice(1) : searchedNum;
+                          const entry = dictShard?.[s.key]?.[num];
+                          return isZh ? entry?.[1] || entry?.[0] : entry?.[0] || entry?.[1];
+                        }).find(Boolean);
+                        const id = createNote({
+                          num: searchedNum,
+                          note: firstMeaning || ''
+                        });
+                        setSavedNoteIds((prev) => ({ ...prev, [searchedNum]: id }));
+                      }}
+                      className="btn-tactile inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[#C89B3C]/60 bg-[#FBF5E6] px-3 text-xs font-bold whitespace-nowrap text-[#4A3C22] transition hover:border-[#C89B3C] hover:bg-[#F3E8CE] sm:text-sm"
+                    >
+                      <BookmarkPlus className="h-3.5 w-3.5 shrink-0 text-[#9A7020]" />
+                      <span>{t('Save to Notes', '保存到笔记')}</span>
+                    </button>
+                  );
+                })()}
               </div>
 
               {/* Left: Straight | Box tabs  <--->  Right: Styled Lookback Dropdown (single horizontal row) */}
