@@ -469,35 +469,50 @@ export const NoteNumberInsights: React.FC<NoteNumberInsightsProps> = ({ num }) =
             </div>
           ) : (
             <>
-              <div className="divide-y divide-[#F1EDE4]">
-                {visibleDates.map((item, idx) => {
-                  const opMeta = OP_META_MAP[item.op];
-                  return (
-                    <div
-                      key={`${item.date}-${item.op}-${item.tier}-${idx}`}
-                      className="flex items-center justify-between gap-2 px-3 py-2 text-xs hover:bg-[#FAF8F4]/70"
-                    >
-                      <Link
-                        to={toPath(`/past-results/${item.date}`)}
-                        className="font-mono-num font-bold text-[#111827] hover:text-[#9A7020] hover:underline"
+              <table className="w-full table-fixed text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[#E5DFD2] bg-[#FAF8F4] font-bold text-[#6B7280]">
+                    <th className="w-[36%] px-2.5 py-1.5 sm:px-3">{t('Date', '日期')}</th>
+                    <th className="w-[34%] px-1.5 py-1.5">{t('Operator', '万字机构')}</th>
+                    <th className="w-[30%] px-2.5 py-1.5 text-right sm:px-3">{t('Prize', '奖项')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F1EDE4]">
+                  {visibleDates.map((item, idx) => {
+                    const opMeta = OP_META_MAP[item.op];
+                    return (
+                      <tr
+                        key={`${item.date}-${item.op}-${item.tier}-${idx}`}
+                        className="hover:bg-[#FAF8F4]/70"
                       >
-                        {item.date}
-                      </Link>
-                      <div className="flex min-w-0 items-center gap-1.5">
-                        <img
-                          src={opMeta.logo}
-                          alt=""
-                          className="h-4 w-4 shrink-0 rounded-sm object-contain"
-                        />
-                        <span className="truncate font-semibold text-[#374151]">
-                          {isZh ? opMeta.shortZh : opMeta.shortEn}
-                        </span>
-                      </div>
-                      <div className="shrink-0">{renderTierPill(item.tier)}</div>
-                    </div>
-                  );
-                })}
-              </div>
+                        <td className="px-2.5 py-2 sm:px-3">
+                          <Link
+                            to={toPath(`/past-results/${item.date}`)}
+                            className="font-mono-num font-bold whitespace-nowrap text-[#111827] hover:text-[#9A7020] hover:underline"
+                          >
+                            {item.date}
+                          </Link>
+                        </td>
+                        <td className="px-1.5 py-2">
+                          <div className="flex min-w-0 items-center gap-1.5">
+                            <img
+                              src={opMeta.logo}
+                              alt=""
+                              className="h-4 w-4 shrink-0 rounded-sm object-contain"
+                            />
+                            <span className="truncate font-semibold text-[#374151]">
+                              {isZh ? opMeta.shortZh : opMeta.shortEn}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-2.5 py-2 text-right sm:px-3">
+                          {renderTierPill(item.tier)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
 
               {drawDates.length > 10 && (
                 <div className="border-t border-[#F1EDE4] bg-[#FAF8F4]/60 px-3 py-2 text-center">
