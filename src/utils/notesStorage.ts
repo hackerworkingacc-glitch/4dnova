@@ -48,6 +48,7 @@ function sanitizeNoteItem(raw: unknown): NoteItem | null {
     num: normalizeNoteNum(typeof item.num === 'string' ? item.num : ''),
     note: sanitizeNoteMemo(typeof item.note === 'string' ? item.note : ''),
     boxEnabled: typeof item.boxEnabled === 'boolean' ? item.boxEnabled : true,
+    alertEnabled: typeof item.alertEnabled === 'boolean' ? item.alertEnabled : true,
     createdAt,
     updatedAt
   };

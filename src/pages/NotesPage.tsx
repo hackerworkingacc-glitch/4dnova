@@ -9,18 +9,15 @@ import {
   Bell,
   BellOff,
   Trash2,
-  Cloud,
-  ShieldAlert,
-  RotateCcw,
-  Loader2,
-  X
+  Save,
+  Check
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useNotes } from '../context/NotesContext';
-import { isInAppWebView, normalizeNoteNum } from '../utils/notesStorage';
+import { normalizeNoteNum } from '../utils/notesStorage';
 import { downloadDrawReminderIcs } from '../utils/icsReminder';
 import { NoteNumberInsights } from '../components/NoteNumberInsights';
-import { NotebookBackupModal } from '../components/NotebookBackupModal';
+import { NotebookBackupModal, type BackupModalMode } from '../components/NotebookBackupModal';
 
 function formatNoteTime(ts: number, isZh: boolean): string {
   try {
@@ -38,7 +35,6 @@ export const NotesPage: React.FC = () => {
   const [isDesktopLg, setIsDesktopLg] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true
   );
-  const [inlineErr, setInlineErr] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -53,7 +49,6 @@ export const NotesPage: React.FC = () => {
     notes,
     meta,
     loaded,
-    syncing,
     syncError,
     unackedMatches,
     browserNotifyOn,
@@ -61,7 +56,6 @@ export const NotesPage: React.FC = () => {
     updateNote,
     deleteNote,
     acknowledgeMatchesForNote,
-    linkGoogle,
     toggleBrowserNotifications
   } = useNotes();
 
@@ -71,16 +65,17 @@ export const NotesPage: React.FC = () => {
     searchParams.get('id') ? 'detail' : 'list'
   );
   const [query, setQuery] = useState('');
-  const [bannerDismissed, setBannerDismissed] = useState(false);
-  const [backupModal, setBackupModal] = useState<{ open: boolean; tab: 'backup' | 'restore' }>({
+  const [backupModal, setBackupModal] = useState<{ open: boolean; mode: BackupModalMode }>({
     open: false,
-    tab: 'backup'
+    mode: 'prompt'
   });
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [saveTick, setSaveTick] = useState<'idle' | 'saving' | 'saved'>('idle');
-  const [googleBusy, setGoogleBusy] = useState(false);
 
-  // Controlled draft fields for current note (debounced 300ms auto-save)
+  // Tracks notes currently in their first creation session: hide advanced toggles until re-opened later
+  const [freshDraftIds, setFreshDraftIds] = useState<Set<string>>(() => new Set());
+  const firstPromptShownRef = useRef(false);
+
   const [draftNum, setDraftNum] = useState('');
   const [draftMemo, setDraftMemo] = useState('');
   const draftTimerRef = useRef<number | null>(null);
@@ -102,7 +97,6 @@ export const NotesPage: React.FC = () => {
     }
   }, [loaded, isDesktopLg, selectedId, notes]);
 
-  // Keep selectedId pointing to a valid note on desktop when list changes
   const activeNote = useMemo(() => {
     if (selectedId) {
       const found = notes.find((n) => n.id === selectedId);
@@ -142,6 +136,15 @@ export const NotesPage: React.FC = () => {
     };
   }, []);
 
+  const clearFreshMark = (id: string) => {
+    setFreshDraftIds((prev) => {
+      if (!prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+  };
+
   const flushDraft = (noteId: string, nextNum: string, nextMemo: string) => {
     if (draftTimerRef.current) {
       window.clearTimeout(draftTimerRef.current);
@@ -165,7 +168,10 @@ export const NotesPage: React.FC = () => {
       if (draftNum !== activeNote.num || draftMemo.trim() !== activeNote.note) {
         flushDraft(activeNote.id, draftNum, draftMemo);
       }
+      clearFreshMark(activeNote.id);
     }
+    // Re-opening an existing note shows its customization options
+    clearFreshMark(id);
     setSelectedId(id);
     setMobileView('detail');
     setSearchParams({ id }, { replace: true });
@@ -176,12 +182,37 @@ export const NotesPage: React.FC = () => {
       if (draftNum !== activeNote.num || draftMemo.trim() !== activeNote.note) {
         flushDraft(activeNote.id, draftNum, draftMemo);
       }
+      clearFreshMark(activeNote.id);
     }
     const id = createNote({ num: '', note: '' });
+    setFreshDraftIds((prev) => {
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
     setSelectedId(id);
     setMobileView('detail');
     setSearchParams({ id }, { replace: true });
     window.setTimeout(() => numInputRef.current?.focus(), 40);
+  };
+
+  const handleExplicitSave = () => {
+    if (!activeNote) return;
+    flushDraft(activeNote.id, draftNum, draftMemo);
+
+    const hasContent = draftNum.length > 0 || draftMemo.trim().length > 0;
+    const isFirstSavedNote =
+      hasContent &&
+      notes.length === 1 &&
+      !meta.backupAcked &&
+      !meta.vault &&
+      !meta.google &&
+      !firstPromptShownRef.current;
+
+    if (isFirstSavedNote) {
+      firstPromptShownRef.current = true;
+      setBackupModal({ open: true, mode: 'prompt' });
+    }
   };
 
   const handleBackToList = () => {
@@ -189,6 +220,7 @@ export const NotesPage: React.FC = () => {
       if (draftNum !== activeNote.num || draftMemo.trim() !== activeNote.note) {
         flushDraft(activeNote.id, draftNum, draftMemo);
       }
+      clearFreshMark(activeNote.id);
     }
     setMobileView('list');
     setSearchParams({}, { replace: true });
@@ -200,6 +232,7 @@ export const NotesPage: React.FC = () => {
       return;
     }
     if (draftTimerRef.current) window.clearTimeout(draftTimerRef.current);
+    clearFreshMark(id);
     deleteNote(id);
     setConfirmDeleteId(null);
     const remaining = notes.filter((n) => n.id !== id);
@@ -226,69 +259,34 @@ export const NotesPage: React.FC = () => {
     [unackedMatches]
   );
 
-  const showUsageGatedBackupBanner =
-    loaded && notes.length >= 1 && !meta.backupAcked && !bannerDismissed;
-  const inWebView = useMemo(() => isInAppWebView(), []);
+  const isFreshCreation = Boolean(activeNote && freshDraftIds.has(activeNote.id));
+  const activeAlertOn = activeNote ? activeNote.alertEnabled !== false : true;
 
   return (
     <div className="mx-auto max-w-7xl space-y-4 px-3 pt-4 pb-8 sm:space-y-5 sm:px-6 sm:pt-6">
-      {/* Header Card */}
+      {/* Header Card: Clean Title Left + New Note Top-Right Only */}
       <section className="rounded-2xl border border-[#E5DFD2] bg-white p-3.5 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex items-center justify-between gap-2.5">
           <div className="flex min-w-0 items-center gap-2">
             <NotebookPen className="h-5 w-5 shrink-0 text-[#C89B3C]" />
             <h1 className="truncate text-[18px] font-extrabold tracking-tight text-[#111827] sm:text-2xl">
               {t('My 4D Notes', '心水笔记')}
             </h1>
-            <span className="inline-flex shrink-0 items-center rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-0.5 text-xs font-semibold text-[#4B5563]">
-              {notes.length} {t('notes', '条')}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {notes.length >= 1 ? (
-              <button
-                type="button"
-                onClick={() => setBackupModal({ open: true, tab: 'backup' })}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition ${
-                  meta.backupAcked
-                    ? 'border-[#C89B3C]/40 bg-[#FBF5E6] text-[#4A3C22] hover:bg-[#F3E7C8]'
-                    : 'border-[#E5DFD2] bg-[#FAF8F4] text-[#4B5563] hover:border-[#C89B3C]'
-                }`}
-              >
-                {syncing ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#9A7020]" />
-                ) : (
-                  <Cloud className="h-3.5 w-3.5 text-[#9A7020]" />
-                )}
-                <span>
-                  {syncError
-                    ? t('Sync pending', '待重连同步')
-                    : meta.backupAcked
-                      ? t('Auto-synced', '云端已同步')
-                      : t('Local only', '仅本机保存')}
-                </span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setBackupModal({ open: true, tab: 'restore' })}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E5DFD2] bg-white px-3 text-xs font-bold text-[#374151] transition hover:border-[#C89B3C] hover:bg-[#FAF8F4]"
-              >
-                <RotateCcw className="h-3.5 w-3.5 text-[#9A7020]" />
-                <span>{t('Restore Notes', '恢复旧笔记')}</span>
-              </button>
+            {notes.length > 0 && (
+              <span className="inline-flex shrink-0 items-center rounded-full border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-0.5 text-xs font-semibold text-[#4B5563]">
+                {notes.length} {t('notes', '条')}
+              </span>
             )}
-
-            <button
-              type="button"
-              onClick={handleCreateNote}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#0F1218] px-3.5 text-xs font-bold text-[#F0CB75] transition hover:bg-[#1E2433] sm:text-sm"
-            >
-              <Plus className="h-4 w-4" />
-              <span>{t('New Note', '记新号码')}</span>
-            </button>
           </div>
+
+          <button
+            type="button"
+            onClick={handleCreateNote}
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[#0F1218] px-3.5 text-xs font-bold whitespace-nowrap text-[#F0CB75] transition hover:bg-[#1E2433] sm:text-sm"
+          >
+            <Plus className="h-4 w-4 shrink-0" />
+            <span>{t('New Note', '记新号码')}</span>
+          </button>
         </div>
 
         {/* Search Filter (when >= 4 notes) */}
@@ -304,85 +302,6 @@ export const NotesPage: React.FC = () => {
             />
           </div>
         )}
-
-        {/* Usage-Gated Backup Banner (NEVER shown on empty notebook or after acked) */}
-        {showUsageGatedBackupBanner && (
-          <div className="mt-3.5 flex flex-col gap-2.5 rounded-xl border border-[#C89B3C]/45 bg-[#FBF5E6]/85 p-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-2 text-xs leading-relaxed text-[#4A3C22] sm:text-sm">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#9A7020]" />
-              <span>
-                {t(
-                  'Notes are currently stored on this device only. Protect once with a Recovery Card — future notes sync automatically.',
-                  '笔记目前仅保存在本机。保存一次专属恢复卡即可防丢——之后新增或修改会自动同步，无需重复存图。'
-                )}
-              </span>
-            </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setBackupModal({ open: true, tab: 'backup' })}
-                className="h-9 rounded-xl bg-[#0F1218] px-3 text-xs font-bold text-[#F0CB75] transition hover:bg-[#1E2433]"
-              >
-                {t('Save Recovery Card', '保存恢复卡')}
-              </button>
-              <button
-                type="button"
-                disabled={googleBusy}
-                onClick={async () => {
-                  setGoogleBusy(true);
-                  setInlineErr(null);
-                  try {
-                    await linkGoogle();
-                  } catch {
-                    setInlineErr(
-                      t(
-                        'Google sign-in was cancelled or failed. You can save a Recovery Card instead.',
-                        'Google 登录已取消或暂不可用，你可以改用「保存恢复卡」。'
-                      )
-                    );
-                  } finally {
-                    setGoogleBusy(false);
-                  }
-                }}
-                className="h-9 rounded-xl border border-[#E5DFD2] bg-white px-3 text-xs font-bold text-[#111827] transition hover:bg-[#FAF8F4] disabled:opacity-50"
-              >
-                {googleBusy ? t('Connecting...', '连接中...') : t('Google Sync', 'Google 同步')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setBannerDismissed(true)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-[#6B7280] hover:bg-black/5 hover:text-[#111827]"
-                aria-label={t('Remind later', '稍后提醒')}
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {inlineErr && (
-          <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800">
-            <span>{inlineErr}</span>
-            <button
-              type="button"
-              onClick={() => setInlineErr(null)}
-              className="rounded-lg p-1 hover:bg-red-100"
-              aria-label={t('Dismiss', '关闭')}
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        )}
-
-        {/* Soft In-App WebView Hint */}
-        {inWebView && notes.length >= 1 && !meta.backupAcked && (
-          <p className="mt-2.5 text-xs font-medium text-[#6B7280]">
-            {t(
-              'Tip: You are using an in-app browser (WhatsApp/WeChat). Save a Recovery Card or open in Safari/Chrome so notes stay safe.',
-              '提示：当前在聊天内置浏览器中打开，建议保存恢复卡或改用 Safari / Chrome 打开，避免缓存被清理。'
-            )}
-          </p>
-        )}
       </section>
 
       {/* Main Content */}
@@ -392,15 +311,15 @@ export const NotesPage: React.FC = () => {
         <section className="rounded-2xl border border-[#E5DFD2] bg-white px-4 py-12 text-center shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
           <NotebookPen className="mx-auto mb-3 h-10 w-10 text-[#C89B3C]" />
           <h2 className="text-base font-extrabold text-[#111827] sm:text-lg">
-            {t('Capture lucky numbers in 5 seconds', '5 秒记下你的灵感号码')}
+            {t('Write down lucky numbers in 5 seconds', '5 秒记下你的心水号码')}
           </h2>
           <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#4B5563] sm:text-sm">
             {t(
-              'Jot down a car plate, dream number, or birthday — no login required. Instant Dream Dictionary and 42-year history load automatically.',
-              '无需登录，随手记下车牌、梦境号码或生日备忘；填入 4 位数即自动关联南洋万字图与 42 年开彩战绩。'
+              'Jot down a car plate, birthday, or special number — no sign-in needed. 4D Dictionary and 42-year history load automatically.',
+              '无需登录，随时记下车牌、生日或灵感号码；输入 4 位数即自动关联万字图解与 42 年开彩战绩。'
             )}
           </p>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <div className="mt-5 flex justify-center">
             <button
               type="button"
               onClick={handleCreateNote}
@@ -408,14 +327,6 @@ export const NotesPage: React.FC = () => {
             >
               <Plus className="h-4 w-4" />
               <span>{t('Write First Note', '记下第一条号码')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setBackupModal({ open: true, tab: 'restore' })}
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#E5DFD2] bg-white px-4 text-sm font-bold text-[#374151] transition hover:border-[#C89B3C] hover:bg-[#FAF8F4]"
-            >
-              <RotateCcw className="h-4 w-4 text-[#9A7020]" />
-              <span>{t('Restore from Photo', '相册恢复笔记')}</span>
             </button>
           </div>
         </section>
@@ -478,8 +389,8 @@ export const NotesPage: React.FC = () => {
           {/* Note Detail & Live Insights */}
           <section
             className={`space-y-4 lg:block ${
-              mobileView === 'list' && !activeNote ? 'hidden' : 'block'
-            } ${mobileView === 'list' && activeNote ? 'hidden lg:block' : ''}`}
+              mobileView === 'list' ? 'hidden lg:block' : 'block'
+            }`}
           >
             {!activeNote ? (
               <div className="hidden rounded-2xl border border-[#E5DFD2] bg-white px-6 py-16 text-center text-sm font-medium text-[#6B7280] lg:block">
@@ -487,7 +398,7 @@ export const NotesPage: React.FC = () => {
               </div>
             ) : (
               <div className="space-y-4 rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
-                {/* Mobile Back + Auto-save Status */}
+                {/* Mobile Back + Save Status */}
                 <div className="flex items-center justify-between gap-2">
                   <button
                     type="button"
@@ -501,13 +412,16 @@ export const NotesPage: React.FC = () => {
                   <div className="ml-auto flex items-center gap-2 text-xs font-semibold text-[#6B7280]">
                     {saveTick === 'saving' && <span>{t('Saving...', '保存中...')}</span>}
                     {saveTick === 'saved' && (
-                      <span className="text-[#9A7020]">{t('Saved', '已自动保存')}</span>
+                      <span className="inline-flex items-center gap-1 text-[#9A7020]">
+                        <Check className="h-3.5 w-3.5" />
+                        <span>{t('Saved', '已保存')}</span>
+                      </span>
                     )}
                   </div>
                 </div>
 
                 {/* Minimalist 2-Field Editor */}
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-[180px_minmax(0,1fr)]">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-[190px_minmax(0,1fr)]">
                   <div>
                     <label
                       htmlFor="note-4d-input"
@@ -528,8 +442,8 @@ export const NotesPage: React.FC = () => {
                         scheduleDraftSave(activeNote.id, clean, draftMemo);
                       }}
                       onBlur={() => flushDraft(activeNote.id, draftNum, draftMemo)}
-                      placeholder="8842"
-                      className="font-mono-num h-12 w-full rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3.5 text-2xl font-extrabold tracking-[0.18em] text-[#0F1218] placeholder:text-[#9CA3AF] focus:border-[#C89B3C] focus:bg-white focus:outline-none"
+                      placeholder={t('Enter 4 digits', '请输入4位数')}
+                      className="h-12 w-full rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3.5 text-2xl font-extrabold tracking-[0.18em] text-[#0F1218] font-mono-num placeholder:font-sans placeholder:text-sm placeholder:font-medium placeholder:tracking-normal placeholder:text-[#9CA3AF] focus:border-[#C89B3C] focus:bg-white focus:outline-none"
                     />
                   </div>
 
@@ -552,106 +466,123 @@ export const NotesPage: React.FC = () => {
                       }}
                       onBlur={() => flushDraft(activeNote.id, draftNum, draftMemo)}
                       placeholder={t(
-                        'e.g. Dreamt of golden snake / Car plate at junction',
-                        '例如：昨晚梦到金色大蛇 / 路口看到的车牌'
+                        'e.g. Car plate / Birthday / Special sign',
+                        '例如：车牌号码 / 生日 / 特别见闻'
                       )}
                       className="w-full resize-y rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3.5 py-2.5 text-sm leading-relaxed text-[#111827] placeholder:text-[#6B7280] focus:border-[#C89B3C] focus:bg-white focus:outline-none"
                     />
                   </div>
                 </div>
 
-                {/* Inline Utility Toolbar (Zero Exit Popups) */}
+                {/* Action Bar: Hide 3 default-ON toggles during first creation; show when re-opening */}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-y border-[#F1EDE4] py-2.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {/* Box Match Switch */}
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={activeNote.boxEnabled}
-                      onClick={() =>
-                        updateNote(activeNote.id, { boxEnabled: !activeNote.boxEnabled })
-                      }
-                      className={`inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-xs font-bold transition ${
-                        activeNote.boxEnabled
-                          ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
-                          : 'border-[#E5DFD2] bg-white text-[#6B7280]'
-                      }`}
-                    >
-                      <span>{t('Box Match', '包字/跳字比对')}</span>
-                      <span
-                        className={`inline-flex h-4 w-7 items-center rounded-full transition-colors ${
-                          activeNote.boxEnabled ? 'bg-[#C89B3C]' : 'bg-gray-300'
-                        }`}
-                      >
-                        <span
-                          className={`inline-block h-3 w-3 rounded-full bg-white shadow transition-transform ${
-                            activeNote.boxEnabled ? 'translate-x-3.5' : 'translate-x-0.5'
-                          }`}
-                        />
-                      </span>
-                    </button>
-
-                    {/* Inline .ics Draw Calendar Reminder */}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        downloadDrawReminderIcs({
-                          noteNum: draftNum,
-                          memo: draftMemo,
-                          isZh
-                        })
-                      }
-                      className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E5DFD2] bg-white px-3 text-xs font-bold text-[#374151] transition hover:border-[#C89B3C] hover:bg-[#FAF8F4]"
-                    >
-                      <CalendarClock className="h-3.5 w-3.5 text-[#9A7020]" />
-                      <span>{t('Draw Alarm (.ics)', '添加开彩日历闹钟')}</span>
-                    </button>
-
-                    {/* Optional Browser Live Alert Toggle */}
-                    {typeof Notification !== 'undefined' && (
+                  {!isFreshCreation ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {/* Box Match Switch */}
                       <button
                         type="button"
-                        onClick={() => void toggleBrowserNotifications()}
-                        className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition ${
-                          browserNotifyOn
-                            ? 'border-[#C89B3C]/50 bg-[#FBF5E6] text-[#4A3C22]'
-                            : 'border-[#E5DFD2] bg-white text-[#6B7280] hover:text-[#111827]'
+                        role="switch"
+                        aria-checked={activeNote.boxEnabled}
+                        onClick={() =>
+                          updateNote(activeNote.id, { boxEnabled: !activeNote.boxEnabled })
+                        }
+                        className={`inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-xs font-bold transition ${
+                          activeNote.boxEnabled
+                            ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
+                            : 'border-[#E5DFD2] bg-white text-[#6B7280]'
                         }`}
                       >
-                        {browserNotifyOn ? (
+                        <span>{t('Box Match', '包字比对')}</span>
+                        <span
+                          className={`inline-flex h-4 w-7 items-center rounded-full transition-colors ${
+                            activeNote.boxEnabled ? 'bg-[#C89B3C]' : 'bg-gray-300'
+                          }`}
+                        >
+                          <span
+                            className={`inline-block h-3 w-3 rounded-full bg-white shadow transition-transform ${
+                              activeNote.boxEnabled ? 'translate-x-3.5' : 'translate-x-0.5'
+                            }`}
+                          />
+                        </span>
+                      </button>
+
+                      {/* Live Match Alert Switch (Default ON, can turn OFF here) */}
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={activeAlertOn}
+                        onClick={async () => {
+                          const nextVal = !activeAlertOn;
+                          updateNote(activeNote.id, { alertEnabled: nextVal });
+                          if (nextVal && !browserNotifyOn) {
+                            await toggleBrowserNotifications();
+                          }
+                        }}
+                        className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition ${
+                          activeAlertOn
+                            ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
+                            : 'border-[#E5DFD2] bg-white text-[#6B7280]'
+                        }`}
+                      >
+                        {activeAlertOn ? (
                           <Bell className="h-3.5 w-3.5 text-[#9A7020]" />
                         ) : (
                           <BellOff className="h-3.5 w-3.5" />
                         )}
-                        <span>
-                          {browserNotifyOn
-                            ? t('Alerts On', '桌面提醒已开')
-                            : t('Live Alerts', '开启网页提醒')}
-                        </span>
+                        <span>{t('Live Alerts', '开彩提醒')}</span>
                       </button>
-                    )}
-                  </div>
 
-                  {/* Delete with Inline Confirm */}
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteNote(activeNote.id)}
-                    className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition ${
-                      confirmDeleteId === activeNote.id
-                        ? 'border-red-300 bg-red-600 text-white hover:bg-red-700'
-                        : 'border-[#E5DFD2] bg-white text-[#6B7280] hover:border-red-200 hover:text-red-700'
-                    }`}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>
-                      {confirmDeleteId === activeNote.id
-                        ? t('Confirm Delete?', '确认删除？')
-                        : t('Delete', '删除')}
-                    </span>
-                  </button>
+                      {/* Inline .ics Draw Calendar Reminder */}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          downloadDrawReminderIcs({
+                            noteNum: draftNum,
+                            memo: draftMemo,
+                            isZh
+                          })
+                        }
+                        className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E5DFD2] bg-white px-3 text-xs font-bold text-[#374151] transition hover:border-[#C89B3C] hover:bg-[#FAF8F4]"
+                      >
+                        <CalendarClock className="h-3.5 w-3.5 text-[#9A7020]" />
+                        <span>{t('Draw Alarm (.ics)', '开彩日历闹钟')}</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div />
+                  )}
+
+                  {/* Save + Delete Buttons */}
+                  <div className="ml-auto flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleExplicitSave}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#C89B3C] px-3.5 text-xs font-bold text-white transition hover:bg-[#B38629]"
+                    >
+                      <Save className="h-3.5 w-3.5" />
+                      <span>{t('Save', '保存')}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteNote(activeNote.id)}
+                      className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition ${
+                        confirmDeleteId === activeNote.id
+                          ? 'border-red-300 bg-red-600 text-white hover:bg-red-700'
+                          : 'border-[#E5DFD2] bg-white text-[#6B7280] hover:border-red-200 hover:text-red-700'
+                      }`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>
+                        {confirmDeleteId === activeNote.id
+                          ? t('Confirm?', '确认删除？')
+                          : t('Delete', '删除')}
+                      </span>
+                    </button>
+                  </div>
                 </div>
 
-                {/* Instant Dream Dictionary + 42-Year History */}
+                {/* Instant 4D Dictionary (top) + 42-Year History & Operator Table (bottom) */}
                 <NoteNumberInsights num={draftNum} />
               </div>
             )}
@@ -659,9 +590,47 @@ export const NotesPage: React.FC = () => {
         </div>
       )}
 
+      {/* Very Bottom Subtle "Forgot Password"-style Restore / Backup Footer Hint */}
+      <footer className="pt-2 text-center text-xs text-[#6B7280]">
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+          <span>
+            {t('Switched phones or lost notes?', '换了新手机或想找回旧笔记？')}{' '}
+            <button
+              type="button"
+              onClick={() => setBackupModal({ open: true, mode: 'restore' })}
+              className="font-semibold text-[#9A7020] underline underline-offset-2 hover:text-[#4A3C22]"
+            >
+              {t('Restore from Recovery QR', '点击上传恢复卡二维码找回')}
+            </button>
+          </span>
+
+          {notes.length >= 1 && (
+            <>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={() =>
+                  setBackupModal({
+                    open: true,
+                    mode: meta.backupAcked ? 'guide' : 'prompt'
+                  })
+                }
+                className="font-semibold text-[#6B7280] underline underline-offset-2 hover:text-[#111827]"
+              >
+                {syncError
+                  ? t('Sync pending — retry backup', '云端待重连 · 点击查看备份')
+                  : meta.backupAcked
+                    ? t('View backup card / Google sync', '查看恢复卡 / 云端同步')
+                    : t('Back up notes to prevent loss', '设置笔记防丢备份')}
+              </button>
+            </>
+          )}
+        </div>
+      </footer>
+
       <NotebookBackupModal
         open={backupModal.open}
-        initialTab={backupModal.tab}
+        initialMode={backupModal.mode}
         onClose={() => setBackupModal((prev) => ({ ...prev, open: false }))}
       />
     </div>

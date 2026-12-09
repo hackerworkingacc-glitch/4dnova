@@ -180,6 +180,22 @@ describe('icsReminder & liveNoteMatcher', () => {
     assert.equal(matches[0].noteId, 'n-m');
   });
 
+  it('skips notes where alertEnabled is explicitly false', () => {
+    const notes: NoteItem[] = [
+      { id: 'muted', num: '8842', note: 'Muted', boxEnabled: true, alertEnabled: false, createdAt: 1700000000000, updatedAt: 1700000000000 }
+    ];
+    const payloadEn = JSON.stringify({
+      M: { DD: '09-Dec-2026 (Wed)', LS: '1', P1: '8842' }
+    });
+    const matches = matchNotesAgainstLiveDoc(
+      notes,
+      'west',
+      { region: 'west', payloadEn, isLive: true, updatedAt: '2026-12-09T11:15:00Z' },
+      Date.parse('2026-12-09T11:20:00Z')
+    );
+    assert.equal(matches.length, 0);
+  });
+
   it('formatNeutralMatchMessage uses strictly neutral wording with zero celebratory words', () => {
     const match = {
       matchKey: '2026-12-09:T:Special:4288:n1',

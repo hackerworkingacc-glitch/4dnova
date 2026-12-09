@@ -3,6 +3,7 @@ export interface NoteItem {
   num: string;
   note: string;
   boxEnabled: boolean;
+  alertEnabled?: boolean;
   createdAt: number;
   updatedAt: number;
 }

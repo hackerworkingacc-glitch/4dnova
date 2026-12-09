@@ -72,7 +72,10 @@ interface NotesContextValue {
   unackedMatches: LiveNoteMatch[];
   browserNotifyOn: boolean;
   createNote: (initial?: { num?: string; note?: string }) => string;
-  updateNote: (id: string, patch: Partial<Pick<NoteItem, 'num' | 'note' | 'boxEnabled'>>) => void;
+  updateNote: (
+    id: string,
+    patch: Partial<Pick<NoteItem, 'num' | 'note' | 'boxEnabled' | 'alertEnabled'>>
+  ) => void;
   deleteNote: (id: string) => void;
   ensureVaultCreated: () => Promise<{ vaultId: string; vaultKeyB64: string }>;
   markBackupAcked: () => Promise<void>;
@@ -305,7 +308,9 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   const recomputeMatches = useCallback(() => {
-    const validNotes = stateRef.current.notes.filter((n) => /^\d{4}$/.test(n.num));
+    const validNotes = stateRef.current.notes.filter(
+      (n) => /^\d{4}$/.test(n.num) && n.alertEnabled !== false
+    );
     if (validNotes.length === 0) {
       setUnackedMatches([]);
       return;
@@ -348,7 +353,7 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   const hasFourDigitNote = useMemo(
-    () => state.notes.some((n) => /^\d{4}$/.test(n.num)),
+    () => state.notes.some((n) => /^\d{4}$/.test(n.num) && n.alertEnabled !== false),
     [state.notes]
   );
 
@@ -390,6 +395,7 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         num: normalizeNoteNum(initial?.num || ''),
         note: sanitizeNoteMemo(initial?.note || ''),
         boxEnabled: true,
+        alertEnabled: true,
         createdAt: now,
         updatedAt: now
       };
@@ -403,7 +409,10 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   );
 
   const updateNote = useCallback(
-    (id: string, patch: Partial<Pick<NoteItem, 'num' | 'note' | 'boxEnabled'>>) => {
+    (
+      id: string,
+      patch: Partial<Pick<NoteItem, 'num' | 'note' | 'boxEnabled' | 'alertEnabled'>>
+    ) => {
       commitState((prev) => ({
         ...prev,
         notes: prev.notes.map((n) =>
@@ -413,6 +422,7 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 ...(patch.num !== undefined ? { num: normalizeNoteNum(patch.num) } : {}),
                 ...(patch.note !== undefined ? { note: sanitizeNoteMemo(patch.note) } : {}),
                 ...(patch.boxEnabled !== undefined ? { boxEnabled: patch.boxEnabled } : {}),
+                ...(patch.alertEnabled !== undefined ? { alertEnabled: patch.alertEnabled } : {}),
                 updatedAt: Date.now()
               }
             : n

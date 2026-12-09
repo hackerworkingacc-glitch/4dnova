@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizeNoteHistory } from '../src/utils/noteHistorySummary.ts';
+import { summarizeNoteHistory, summarizeNoteHistoryByOperator } from '../src/utils/noteHistorySummary.ts';
 
 describe('noteHistorySummary', () => {
   it('picks newest ISO date as lastDate even when dates array is sorted descending', () => {
@@ -27,5 +27,38 @@ describe('noteHistorySummary', () => {
     assert.equal(summary.top3Hits, 1);
     assert.equal(summary.boxHits, 3);
     assert.equal(summary.lastDate, '2026-12-08');
+  });
+
+  it('filters summary and computes per-operator Top 3 / Special / Consolation / Total counts', () => {
+    const meta = {
+      ops: ['M', 'D', 'T'] as ('M' | 'D' | 'T')[],
+      tiers: ['1st', '2nd', '3rd', 'Special', 'Consolation'] as (
+        | '1st'
+        | '2nd'
+        | '3rd'
+        | 'Special'
+        | 'Consolation'
+      )[],
+      dates: ['2026-12-08', '2025-01-01']
+    };
+    const rows: [number, number, string, number][] = [
+      [0, 0, '3818', 0], // M 1st
+      [0, 1, '3818', 3], // M Special
+      [1, 0, '3818', 4], // D Consolation
+      [2, 0, '8138', 1]  // T 2nd (box)
+    ];
+
+    const summary = summarizeNoteHistory(rows, meta, '3818', new Set(['M', 'D']));
+    assert.equal(summary.straightHits, 3);
+    assert.equal(summary.top3Hits, 1);
+    assert.equal(summary.boxHits, 3);
+
+    const byOp = summarizeNoteHistoryByOperator(rows, meta, '3818', ['M', 'D', 'T']);
+    assert.deepEqual(byOp.rows, [
+      { op: 'M', top3: 1, special: 1, consolation: 0, total: 2 },
+      { op: 'D', top3: 0, special: 0, consolation: 1, total: 1 },
+      { op: 'T', top3: 0, special: 0, consolation: 0, total: 0 }
+    ]);
+    assert.deepEqual(byOp.totals, { top3: 1, special: 1, consolation: 1, total: 3 });
   });
 });

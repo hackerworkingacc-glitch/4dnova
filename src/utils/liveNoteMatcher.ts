@@ -137,7 +137,7 @@ export function matchNotesAgainstLiveDoc(
 
   const docUpdatedAtMs = docData.updatedAt ? Date.parse(docData.updatedAt) : null;
 
-  const validNotes = notes.filter((n) => /^\d{4}$/.test(n.num));
+  const validNotes = notes.filter((n) => /^\d{4}$/.test(n.num) && n.alertEnabled !== false);
   if (validNotes.length === 0) return [];
 
   const matches: LiveNoteMatch[] = [];

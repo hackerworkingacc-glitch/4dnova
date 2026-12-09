@@ -9,22 +9,29 @@ import {
   Loader2,
   ShieldCheck,
   AlertCircle,
-  KeyRound
+  KeyRound,
+  ArrowRight,
+  ChevronLeft,
+  Smartphone,
+  RefreshCw,
+  FolderSearch
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useNotes } from '../context/NotesContext';
 import { formatRestoreToken } from '../utils/vaultCrypto';
 import { decodeQrFromImageFile, generateQrDataUrl } from '../utils/qrRecovery';
 
+export type BackupModalMode = 'prompt' | 'guide' | 'restore';
+
 interface NotebookBackupModalProps {
   open: boolean;
-  initialTab?: 'backup' | 'restore';
+  initialMode?: BackupModalMode;
   onClose: () => void;
 }
 
 export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
   open,
-  initialTab = 'backup',
+  initialMode = 'prompt',
   onClose
 }) => {
   const { t, toPath } = useLanguage();
@@ -37,7 +44,7 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
     unlinkGoogle
   } = useNotes();
 
-  const [tab, setTab] = useState<'backup' | 'restore'>(initialTab);
+  const [mode, setMode] = useState<BackupModalMode>(initialMode);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [vaultToken, setVaultToken] = useState<string>('');
   const [loadingCard, setLoadingCard] = useState(false);
@@ -53,13 +60,13 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
 
   useEffect(() => {
     if (open) {
-      setTab(initialTab);
+      setMode(initialMode);
       setStatusMsg(null);
     }
-  }, [open, initialTab]);
+  }, [open, initialMode]);
 
   useEffect(() => {
-    if (!open || tab !== 'backup') return;
+    if (!open || mode !== 'guide') return;
     let active = true;
     setLoadingCard(true);
     setStatusMsg(null);
@@ -79,8 +86,8 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
           setStatusMsg({
             type: 'err',
             text: t(
-              'Unable to prepare cloud recovery card. Check your connection and try again.',
-              '暂时无法生成云端恢复卡，请检查网络后重试。'
+              'Unable to reach cloud backup right now. Please check your internet connection and try again.',
+              '暂时无法连接云端备份，请检查网络后再试（本机笔记已安全保存）。'
             )
           });
         }
@@ -92,7 +99,7 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
     return () => {
       active = false;
     };
-  }, [open, tab, ensureVaultCreated, toPath, t]);
+  }, [open, mode, ensureVaultCreated, toPath, t]);
 
   if (!open) return null;
 
@@ -151,16 +158,16 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
       setStatusMsg({
         type: 'ok',
         text: t(
-          'Recovery card saved! Future note edits will auto-sync — no need to save again.',
-          '恢复卡已保存！以后新增或修改笔记会自动同步，无需重复存图。'
+          'Saved! Future notes will auto-sync — you never need to save a second card.',
+          '已保存！以后新写的笔记都会自动同步，无需再存第二张图。'
         )
       });
     } catch {
       setStatusMsg({
         type: 'err',
         text: t(
-          'Could not download automatically. You can take a screenshot and tap "I already took a screenshot" below.',
-          '自动保存失败时，你也可以直接截屏保存此图，然后点击下方“我已截图保存”。'
+          'Could not save automatically. You can take a screenshot of the card above, then tap "I already took a screenshot".',
+          '自动保存失败时，请直接用手机截屏这张二维码图，再点下方“我已自己截图保存”。'
         )
       });
     } finally {
@@ -196,8 +203,8 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
         setStatusMsg({
           type: 'err',
           text: t(
-            'No recovery QR found in this photo. Please select the 4DNova Recovery Card image or paste your code below.',
-            '未能从这张图片中识别到恢复二维码，请确认选择了正确的星耀万字恢复卡，或在下方粘贴备用码。'
+            'No recovery QR found in this photo. Please select your 4DNova Recovery Card photo or paste your code below.',
+            '未能在这张图片里找到恢复二维码，请确认选对了恢复卡图片，或在下方粘贴备用恢复码。'
           )
         });
         return;
@@ -206,15 +213,15 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
       setStatusMsg({
         type: 'ok',
         text: t(
-          `Restored ${count} notes! Auto-sync is active.`,
-          `已成功恢复 ${count} 条笔记，并已重新开启自动同步。`
+          `Restored ${count} notes! Future updates will stay synced.`,
+          `已成功找回 ${count} 条笔记，并恢复自动同步。`
         )
       });
     } catch (err: unknown) {
       setStatusMsg({
         type: 'err',
         text:
-          err instanceof Error
+          err instanceof Error && err.message
             ? err.message
             : t('Failed to restore notes.', '恢复笔记失败，请检查恢复卡。')
       });
@@ -234,15 +241,15 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
       setStatusMsg({
         type: 'ok',
         text: t(
-          `Restored ${count} notes! Auto-sync is active.`,
-          `已成功恢复 ${count} 条笔记，并已开启自动同步。`
+          `Restored ${count} notes! Future updates will stay synced.`,
+          `已成功找回 ${count} 条笔记，并恢复自动同步。`
         )
       });
     } catch (err: unknown) {
       setStatusMsg({
         type: 'err',
         text:
-          err instanceof Error
+          err instanceof Error && err.message
             ? err.message
             : t('Invalid recovery code.', '无效的恢复代码，请检查后重试。')
       });
@@ -258,12 +265,15 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
       await linkGoogle();
       setStatusMsg({
         type: 'ok',
-        text: t('Google account linked and synced.', '已成功绑定 Google 账号并完成同步。')
+        text: t('Google account linked! Your notes are safely backed up.', '已绑定 Google 账号！笔记已安全同步到云端。')
       });
     } catch {
       setStatusMsg({
         type: 'err',
-        text: t('Google sign-in was cancelled or failed.', 'Google 登录已取消或暂不可用。')
+        text: t(
+          'Google sign-in was cancelled or unavailable. You can choose "Other" to save a Recovery Card instead.',
+          'Google 登录已取消或暂不可用，你可以选择「其他方式」保存恢复卡，一样不会丢。'
+        )
       });
     } finally {
       setGoogleBusy(false);
@@ -281,9 +291,26 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
         {/* Modal Header */}
         <div className="flex items-center justify-between gap-2 pb-3">
           <div className="flex items-center gap-2">
+            {mode === 'guide' && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('prompt');
+                  setStatusMsg(null);
+                }}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E5DFD2] bg-white text-[#374151] hover:text-[#111827]"
+                aria-label={t('Back', '返回')}
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+            )}
             <ShieldCheck className="h-5 w-5 text-[#9A7020]" />
             <h2 className="text-base font-extrabold text-[#111827]">
-              {t('Protect & Restore Notes', '笔记防丢备份与恢复')}
+              {mode === 'prompt'
+                ? t('Keep Your Notes Safe', '保存笔记，防止丢失')
+                : mode === 'guide'
+                  ? t('Save Without Google (3 Easy Steps)', '免账号防丢 · 手把手 3 步指南')
+                  : t('Restore Old Notes', '找回旧笔记')}
             </h2>
           </div>
           <button
@@ -293,38 +320,6 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
             aria-label={t('Close', '关闭')}
           >
             <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        {/* Mode Switch */}
-        <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-xl border border-[#E5DFD2] bg-white p-1">
-          <button
-            type="button"
-            onClick={() => {
-              setTab('backup');
-              setStatusMsg(null);
-            }}
-            className={`h-9 rounded-lg text-xs font-bold transition sm:text-sm ${
-              tab === 'backup'
-                ? 'bg-[#0F1218] text-[#F0CB75]'
-                : 'text-[#4B5563] hover:bg-[#FAF8F4]'
-            }`}
-          >
-            {t('Backup Card', '保存恢复卡')}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTab('restore');
-              setStatusMsg(null);
-            }}
-            className={`h-9 rounded-lg text-xs font-bold transition sm:text-sm ${
-              tab === 'restore'
-                ? 'bg-[#0F1218] text-[#F0CB75]'
-                : 'text-[#4B5563] hover:bg-[#FAF8F4]'
-            }`}
-          >
-            {t('Restore from Photo', '相册扫码恢复')}
           </button>
         </div>
 
@@ -345,137 +340,231 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
           </div>
         )}
 
-        {tab === 'backup' ? (
+        {/* Mode 1: Calm 3-Option Prompt after saving first note */}
+        {mode === 'prompt' && (
           <div className="space-y-3">
-            {/* Printable / Exportable Branded Recovery Card */}
-            <div
-              ref={cardRef}
-              className="rounded-2xl border border-[#E5DFD2] bg-white p-4 text-center shadow-xs"
-            >
-              <div className="mb-1 text-xs font-bold tracking-wider text-[#9A7020] uppercase">
-                4DNova · 星耀万字
-              </div>
-              <div className="text-sm font-extrabold text-[#111827]">
-                {t('Personal 4D Notebook Recovery Card', '个人心水笔记 · 专属恢复卡')}
-              </div>
-
-              <div className="my-3 flex items-center justify-center">
-                {loadingCard || !qrDataUrl ? (
-                  <div className="flex h-44 w-44 items-center justify-center rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]">
-                    <Loader2 className="h-6 w-6 animate-spin text-[#C89B3C]" />
-                  </div>
-                ) : (
-                  <div className="rounded-xl border border-[#E5DFD2] bg-white p-2">
-                    <img
-                      src={qrDataUrl}
-                      alt={t('Notebook Recovery QR', '笔记本恢复二维码')}
-                      className="h-44 w-44 object-contain"
-                    />
-                  </div>
-                )}
-              </div>
-
-              <p className="rounded-xl bg-[#FAF8F4] px-3 py-2 text-xs leading-relaxed font-medium text-[#374151]">
-                {t(
-                  'Save this image ONCE to your phone. All future notes auto-sync automatically — never share this card.',
-                  '此卡只需保存一次到手机相册；日后新记或修改号码都会自动云端同步，无需重复存图。请勿转发他人。'
-                )}
-              </p>
-
-              {vaultToken && (
-                <div className="mt-2 font-mono-num text-xs break-all text-[#6B7280]">
-                  {vaultToken.slice(0, 12)}···{vaultToken.slice(-8)}
-                </div>
+            <div className="rounded-2xl border border-[#E5DFD2] bg-white p-4 text-xs leading-relaxed text-[#374151] sm:text-sm">
+              {t(
+                'Your first note is saved on this phone! To make sure you never lose your numbers if you clear your browser or switch phones, pick one option:',
+                '你的第一条心水笔记已保存！为了防止以后换手机或清理手机缓存把记录弄丢，建议选一种方式备份：'
               )}
             </div>
 
-            {/* Save & Acknowledgment Controls */}
+            {meta.google ? (
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#C89B3C]/40 bg-[#FBF5E6] px-3.5 py-3 text-xs">
+                <span className="truncate font-bold text-[#4A3C22]">
+                  {t('Linked:', '已绑定：')} {meta.google.email || t('Google Account', 'Google 账号')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void unlinkGoogle()}
+                  className="shrink-0 font-bold text-red-700 hover:underline"
+                >
+                  {t('Disconnect', '解除绑定')}
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void handleGoogleConnect()}
+                disabled={googleBusy}
+                className="flex h-11 w-full items-center justify-between rounded-xl bg-[#0F1218] px-4 text-sm font-bold text-[#F0CB75] transition hover:bg-[#1E2433] disabled:opacity-50"
+              >
+                <span>
+                  {googleBusy
+                    ? t('Connecting Google...', '正在连接 Google...')
+                    : t('Sign in with Google', '用 Google 账号一键保存')}
+                </span>
+                {googleBusy ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <ArrowRight className="h-4 w-4" />
+                )}
+              </button>
+            )}
+
             <button
               type="button"
-              onClick={handleSaveCard}
-              disabled={loadingCard || savingImage || !qrDataUrl}
-              className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#0F1218] px-4 text-sm font-bold text-[#F0CB75] transition hover:bg-[#1E2433] disabled:opacity-50"
+              onClick={() => setMode('guide')}
+              className="flex w-full items-center justify-between rounded-xl border border-[#C89B3C] bg-white px-4 py-3 text-left transition hover:bg-[#FBF5E6]/60"
             >
-              {savingImage ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Download className="h-4 w-4" />
-              )}
-              <span>{t('Save Image to Phone', '保存恢复卡到手机相册')}</span>
+              <div>
+                <div className="text-sm font-extrabold text-[#111827]">
+                  {t('Other (No Google Account)', '其他方式（没有 Google 账号点这里）')}
+                </div>
+                <div className="mt-0.5 text-xs text-[#6B7280]">
+                  {t(
+                    'Step-by-step picture guide to save a 1-time QR card',
+                    '图文手把手教程：存一张恢复卡到相册即可'
+                  )}
+                </div>
+              </div>
+              <ArrowRight className="h-4 w-4 shrink-0 text-[#9A7020]" />
             </button>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-              {!meta.backupAcked ? (
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex h-10 w-full items-center justify-center rounded-xl border border-[#E5DFD2] bg-white text-xs font-bold text-[#4B5563] transition hover:bg-[#FAF8F4] sm:text-sm"
+            >
+              {t('Maybe Later', '以后再说')}
+            </button>
+          </div>
+        )}
+
+        {/* Mode 2: Illustrated Step-by-Step Guide (Other / No Google) */}
+        {mode === 'guide' && (
+          <div className="space-y-3.5">
+            {/* Step 1: Save Card */}
+            <div className="rounded-2xl border border-[#E5DFD2] bg-white p-3.5 sm:p-4">
+              <div className="mb-2 flex items-center gap-2">
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0F1218] text-xs font-extrabold text-[#F0CB75]">
+                  1
+                </span>
+                <div className="text-sm font-extrabold text-[#111827]">
+                  {t('Save this card to your phone album once', '第 1 步：把这张恢复卡存进手机相册（只需存一次）')}
+                </div>
+              </div>
+
+              <div
+                ref={cardRef}
+                className="my-2.5 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] p-3.5 text-center"
+              >
+                <div className="text-xs font-bold tracking-wider text-[#9A7020] uppercase">
+                  4DNova · 星耀万字
+                </div>
+                <div className="mt-0.5 text-sm font-extrabold text-[#111827]">
+                  {t('Personal 4D Notebook Recovery Card', '我的心水笔记 · 专属恢复卡')}
+                </div>
+
+                <div className="my-3 flex items-center justify-center">
+                  {loadingCard ? (
+                    <div className="flex h-40 w-40 items-center justify-center rounded-xl border border-[#E5DFD2] bg-white">
+                      <Loader2 className="h-6 w-6 animate-spin text-[#C89B3C]" />
+                    </div>
+                  ) : qrDataUrl ? (
+                    <div className="rounded-xl border border-[#E5DFD2] bg-white p-2">
+                      <img
+                        src={qrDataUrl}
+                        alt={t('Notebook Recovery QR', '笔记本恢复二维码')}
+                        className="h-40 w-40 object-contain"
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex h-40 w-40 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#E5DFD2] bg-white px-3 text-center text-xs text-[#6B7280]">
+                      <AlertCircle className="h-6 w-6 text-[#C89B3C]" />
+                      <span>{t('QR unavailable offline', '暂未连接到云端')}</span>
+                    </div>
+                  )}
+                </div>
+
+                <p className="rounded-lg bg-white px-2.5 py-2 text-xs leading-relaxed font-medium text-[#374151]">
+                  {t(
+                    'Keep this photo safe. Do not share it with others.',
+                    '请将此图留在手机相册里，请勿转发给其他人。'
+                  )}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleSaveCard}
+                disabled={loadingCard || savingImage || !qrDataUrl}
+                className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#0F1218] px-4 text-sm font-bold text-[#F0CB75] transition hover:bg-[#1E2433] disabled:opacity-50"
+              >
+                {savingImage ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="h-4 w-4" />
+                )}
+                <span>{t('Save Card to Phone Album', '一键保存恢复卡到相册')}</span>
+              </button>
+
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={handleAckScreenshot}
                   className="text-xs font-semibold text-[#4B5563] underline-offset-2 hover:text-[#111827] hover:underline"
                 >
                   {t(
-                    "I already took a screenshot (Don't remind again)",
-                    '我已自己截图保存（不再提醒）'
+                    'I already took a screenshot',
+                    '我已自己截屏保存'
                   )}
                 </button>
-              ) : (
-                <span className="text-xs font-semibold text-[#9A7020]">
-                  {t('☁️ One-time backup active', '☁️ 已开启自动同步 · 无需重复存图')}
-                </span>
-              )}
-
-              <button
-                type="button"
-                onClick={handleCopyCode}
-                disabled={!vaultToken}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#E5DFD2] bg-white px-2.5 py-1 text-xs font-semibold text-[#374151] hover:bg-[#FAF8F4]"
-              >
-                {copiedCode ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
-                    <span>{t('Copied', '已复制')}</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    <span>{t('Copy Code', '复制恢复码')}</span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            {/* Optional Google Sign-In Section */}
-            <div className="border-t border-[#E5DFD2] pt-3">
-              <div className="mb-2 text-xs font-bold text-[#6B7280]">
-                {t('Optional: Sync with Google Account', '可选：绑定 Google 账号跨设备同步')}
-              </div>
-              {meta.google ? (
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E5DFD2] bg-white px-3 py-2 text-xs">
-                  <span className="truncate font-semibold text-[#111827]">
-                    {meta.google.email || t('Google Connected', '已绑定 Google 账号')}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => void unlinkGoogle()}
-                    className="shrink-0 font-bold text-red-700 hover:underline"
-                  >
-                    {t('Disconnect', '解除绑定')}
-                  </button>
-                </div>
-              ) : (
                 <button
                   type="button"
-                  onClick={() => void handleGoogleConnect()}
-                  disabled={googleBusy}
-                  className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#E5DFD2] bg-white px-4 text-xs font-bold text-[#111827] transition hover:bg-[#FAF8F4] sm:text-sm"
+                  onClick={handleCopyCode}
+                  disabled={!vaultToken}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-1 text-xs font-semibold text-[#374151] hover:bg-[#F1EDE4]"
                 >
-                  {googleBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                  <span>{t('Sign in with Google', '使用 Google 账号一键同步')}</span>
+                  {copiedCode ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      <span>{t('Copied', '已复制')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>{t('Copy Code', '复制备用码')}</span>
+                    </>
+                  )}
                 </button>
-              )}
+              </div>
+            </div>
+
+            {/* Step 2: Visual reassurance — no repeated saving */}
+            <div className="rounded-2xl border border-[#E5DFD2] bg-white p-3.5">
+              <div className="flex items-start gap-2.5">
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#C89B3C] text-xs font-extrabold text-white">
+                  2
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-extrabold text-[#111827]">
+                    {t('Future notes sync automatically', '第 2 步：以后记新号码自动同步，不用重存图')}
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-[#FAF8F4] px-3 py-2 text-xs font-semibold text-[#374151]">
+                    <span className="flex items-center gap-1.5">
+                      <Smartphone className="h-4 w-4 text-[#9A7020]" />
+                      <span>{t('Write / Edit Notes', '随时增改笔记')}</span>
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#9A7020]" />
+                    <span className="flex items-center gap-1.5">
+                      <RefreshCw className="h-4 w-4 text-emerald-700" />
+                      <span>{t('Same Card Works Always', '同一张图永久有效')}</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Step 3: How to restore later */}
+            <div className="rounded-2xl border border-[#E5DFD2] bg-white p-3.5">
+              <div className="flex items-start gap-2.5">
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F1EDE4] text-xs font-extrabold text-[#4A3C22]">
+                  3
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-extrabold text-[#111827]">
+                    {t('Switching phones later?', '第 3 步：日后换新手机怎么找回？')}
+                  </div>
+                  <p className="mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-[#4B5563]">
+                    <FolderSearch className="mt-0.5 h-4 w-4 shrink-0 text-[#9A7020]" />
+                    <span>
+                      {t(
+                        'Scroll to the bottom of the Notes page, tap "Restore from Recovery QR", and pick this photo from your album.',
+                        '拉到「心水笔记」页面最下方，点击找回旧笔记链接并从相册选中这张图，全部号码 1 秒还原。'
+                      )}
+                    </span>
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
-        ) : (
+        )}
+
+        {/* Mode 3: Restore from Album QR (Opened from bottom "Forgot Password"-style link) */}
+        {mode === 'restore' && (
           <div className="space-y-4">
-            {/* Album Photo Upload */}
             <div className="rounded-2xl border border-dashed border-[#C89B3C] bg-white p-4 text-center">
               <input
                 ref={fileInputRef}
@@ -488,7 +577,7 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
               <p className="mb-3 text-xs leading-relaxed text-[#4B5563] sm:text-sm">
                 {t(
                   'Pick the Recovery Card photo saved in your phone album to restore all notes.',
-                  '从手机相册选择之前保存的「星耀万字恢复卡」照片，无需开相机即可直接恢复全部笔记。'
+                  '从手机相册选择之前保存的「星耀万字恢复卡」照片，即可直接恢复全部笔记。'
                 )}
               </p>
               <button
@@ -506,18 +595,17 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
               </button>
             </div>
 
-            {/* Manual Token Fallback */}
             <form onSubmit={(e) => void handleManualRestore(e)} className="space-y-2">
               <label className="flex items-center gap-1.5 text-xs font-bold text-[#4B5563]">
                 <KeyRound className="h-3.5 w-3.5 text-[#9A7020]" />
-                <span>{t('Or paste backup link / code', '或直接粘贴恢复链接 / 备用码')}</span>
+                <span>{t('Or paste backup code / link', '或粘贴备用恢复码 / 链接')}</span>
               </label>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={manualInput}
                   onChange={(e) => setManualInput(e.target.value)}
-                  placeholder={t('Paste link or code here...', '在此粘贴链接或代码...')}
+                  placeholder={t('Paste code here...', '在此粘贴代码...')}
                   className="h-10 min-w-0 flex-1 rounded-xl border border-[#E5DFD2] bg-white px-3 text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#C89B3C] focus:outline-none sm:text-sm"
                 />
                 <button
@@ -530,7 +618,6 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
               </div>
             </form>
 
-            {/* Google Account Restore */}
             <div className="border-t border-[#E5DFD2] pt-3">
               <button
                 type="button"
@@ -538,7 +625,7 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
                 disabled={googleBusy}
                 className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#E5DFD2] bg-white px-4 text-xs font-bold text-[#111827] transition hover:bg-[#FAF8F4] sm:text-sm"
               >
-                <span>{t('Or restore via Google Account', '或登录已绑定的 Google 账号恢复')}</span>
+                <span>{t('Or sign in with Google to restore', '或用 Google 账号登录找回')}</span>
               </button>
             </div>
           </div>
