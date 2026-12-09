@@ -90,6 +90,37 @@ export function buildDrawReminderIcs(params: {
   return lines.join('\r\n') + '\r\n';
 }
 
+export function buildGoogleCalendarUrl(params: {
+  noteNum?: string;
+  memo?: string;
+  isZh: boolean;
+  now?: Date;
+}): string {
+  const now = params.now ?? new Date();
+  const startDay = getNextRegularDrawDateMyt(now);
+  const hasNum = Boolean(params.noteNum && /^\d{4}$/.test(params.noteNum));
+  const title = params.isZh
+    ? hasNum
+      ? `4DNova 万字开彩提醒 · ${params.noteNum}`
+      : '4DNova 万字开彩提醒'
+    : hasNum
+      ? `4DNova 4D Draw Reminder · ${params.noteNum}`
+      : '4DNova 4D Draw Reminder';
+  const details = params.isZh
+    ? `每周三、六、日 18:55 开彩前提醒${hasNum && params.memo ? `（${params.noteNum}: ${params.memo}）` : ''}`
+    : `4DNova Wed/Sat/Sun 6:55 PM MYT draw reminder${hasNum && params.memo ? ` (${params.noteNum}: ${params.memo})` : ''}`;
+
+  const q = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: title,
+    dates: `${startDay}T185500/${startDay}T191500`,
+    ctz: 'Asia/Kuala_Lumpur',
+    recur: 'RRULE:FREQ=WEEKLY;BYDAY=WE,SA,SU',
+    details
+  });
+  return `https://calendar.google.com/calendar/render?${q.toString()}`;
+}
+
 export function downloadDrawReminderIcs(params: {
   noteNum?: string;
   memo?: string;

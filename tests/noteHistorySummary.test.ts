@@ -1,6 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizeNoteHistory, summarizeNoteHistoryByOperator } from '../src/utils/noteHistorySummary.ts';
+import {
+  summarizeNoteHistory,
+  summarizeNoteHistoryByOperator,
+  getNoteDrawDates
+} from '../src/utils/noteHistorySummary.ts';
 
 describe('noteHistorySummary', () => {
   it('picks newest ISO date as lastDate even when dates array is sorted descending', () => {
@@ -60,5 +64,39 @@ describe('noteHistorySummary', () => {
       { op: 'T', top3: 0, special: 0, consolation: 0, total: 0 }
     ]);
     assert.deepEqual(byOp.totals, { top3: 1, special: 1, consolation: 1, total: 3 });
+  });
+
+  it('respects cutoffIso timeframe and returns concrete straight draw dates sorted newest first', () => {
+    const meta = {
+      ops: ['M', 'T'] as ('M' | 'T')[],
+      tiers: ['1st', '2nd', '3rd', 'Special', 'Consolation'] as (
+        | '1st'
+        | '2nd'
+        | '3rd'
+        | 'Special'
+        | 'Consolation'
+      )[],
+      dates: ['2026-12-06', '2025-11-01', '2020-01-05']
+    };
+    const rows: [number, number, string, number][] = [
+      [0, 2, '3358', 0], // 2020-01-05
+      [1, 0, '3358', 3], // 2026-12-06
+      [0, 1, '3358', 4], // 2025-11-01
+      [1, 0, '8533', 1]  // box hit only
+    ];
+
+    const cutoff = '2025-01-01';
+    const summary = summarizeNoteHistory(rows, meta, '3358', new Set(['M', 'T']), cutoff);
+    assert.equal(summary.straightHits, 2);
+    assert.equal(summary.boxHits, 3);
+
+    const byOp = summarizeNoteHistoryByOperator(rows, meta, '3358', ['M', 'T'], cutoff);
+    assert.equal(byOp.totals.total, 2);
+
+    const drawDates = getNoteDrawDates(rows, meta, '3358', new Set(['M', 'T']), cutoff);
+    assert.deepEqual(drawDates, [
+      { date: '2026-12-06', op: 'T', tier: 'Special' },
+      { date: '2025-11-01', op: 'M', tier: 'Consolation' }
+    ]);
   });
 });

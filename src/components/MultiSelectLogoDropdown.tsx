@@ -10,6 +10,7 @@ export interface LogoSelectOption<T extends string = string> {
 
 export interface QuickAction {
   label: string;
+  active?: boolean;
   onClick: () => void;
 }
 
@@ -157,7 +158,11 @@ export function MultiSelectLogoDropdown<T extends string = string>({
                       e.stopPropagation();
                       act.onClick();
                     }}
-                    className="btn-tactile rounded-full border border-[#E5DFD2] bg-white px-3 py-1 text-xs font-bold text-[#4A3C22] transition hover:border-[#C89B3C] hover:bg-[#FBF5E6]"
+                    className={`btn-tactile rounded-full border px-3 py-1 text-xs font-bold transition ${
+                      act.active
+                        ? 'border-[#C89B3C] bg-[#0F1218] text-[#F0CB75]'
+                        : 'border-[#E5DFD2] bg-white text-[#4A3C22] hover:border-[#C89B3C] hover:bg-[#FBF5E6]'
+                    }`}
                   >
                     {act.label}
                   </button>

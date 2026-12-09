@@ -16,11 +16,18 @@ export interface NoteOperatorSummaryRow {
   total: number;
 }
 
+export interface NoteDrawDateItem {
+  date: string;
+  op: OperatorCode;
+  tier: '1st' | '2nd' | '3rd' | 'Special' | 'Consolation';
+}
+
 export function summarizeNoteHistory(
   rows: ShardTuple[],
   meta: HistoryMeta | null,
   num: string,
-  selectedOps?: Set<OperatorCode>
+  selectedOps?: Set<OperatorCode>,
+  cutoffIso?: string
 ): NoteHistorySummary {
   if (!meta || !/^\d{4}$/.test(num)) {
     return { straightHits: 0, top3Hits: 0, boxHits: 0, lastDate: '—' };
@@ -35,8 +42,10 @@ export function summarizeNoteHistory(
     const op = meta.ops[row[0]];
     if (selectedOps && !selectedOps.has(op)) continue;
 
-    boxHits++;
     const dateStr = meta.dates[row[1]] || '';
+    if (cutoffIso && (!dateStr || dateStr < cutoffIso)) continue;
+
+    boxHits++;
     const drawn = row[2];
     const tier = meta.tiers[row[3]];
 
@@ -63,7 +72,8 @@ export function summarizeNoteHistoryByOperator(
   rows: ShardTuple[],
   meta: HistoryMeta | null,
   num: string,
-  opOrder: OperatorCode[]
+  opOrder: OperatorCode[],
+  cutoffIso?: string
 ): {
   rows: NoteOperatorSummaryRow[];
   totals: { top3: number; special: number; consolation: number; total: number };
@@ -79,6 +89,9 @@ export function summarizeNoteHistoryByOperator(
       const target = map.get(op);
       if (!target) continue;
       if (row[2] !== num) continue;
+
+      const dateStr = meta.dates[row[1]] || '';
+      if (cutoffIso && (!dateStr || dateStr < cutoffIso)) continue;
 
       const tier = meta.tiers[row[3]];
       target.total++;
@@ -103,4 +116,31 @@ export function summarizeNoteHistoryByOperator(
     { top3: 0, special: 0, consolation: 0, total: 0 }
   );
   return { rows: outRows, totals };
+}
+
+export function getNoteDrawDates(
+  rows: ShardTuple[],
+  meta: HistoryMeta | null,
+  num: string,
+  selectedOps?: Set<OperatorCode>,
+  cutoffIso?: string
+): NoteDrawDateItem[] {
+  if (!meta || !/^\d{4}$/.test(num)) return [];
+  const items: NoteDrawDateItem[] = [];
+
+  for (const row of rows) {
+    if (row[2] !== num) continue;
+    const op = meta.ops[row[0]];
+    if (selectedOps && !selectedOps.has(op)) continue;
+
+    const date = meta.dates[row[1]] || '';
+    if (!date) continue;
+    if (cutoffIso && date < cutoffIso) continue;
+
+    const tier = meta.tiers[row[3]];
+    items.push({ date, op, tier });
+  }
+
+  items.sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));
+  return items;
 }

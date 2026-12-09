@@ -11,10 +11,7 @@ import {
   AlertCircle,
   KeyRound,
   ArrowRight,
-  ChevronLeft,
-  Smartphone,
-  RefreshCw,
-  FolderSearch
+  ChevronLeft
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useNotes } from '../context/NotesContext';
@@ -86,7 +83,7 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
           setStatusMsg({
             type: 'err',
             text: t(
-              'Unable to reach cloud backup right now. Please check your internet connection and try again.',
+              'Unable to reach cloud backup right now. Please check your connection and try again.',
               '暂时无法连接云端备份，请检查网络后再试（本机笔记已安全保存）。'
             )
           });
@@ -103,7 +100,7 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
 
   if (!open) return null;
 
-  const handleSaveCard = async () => {
+  const handleSaveQr = async () => {
     if (!cardRef.current || savingImage) return;
     setSavingImage(true);
     setStatusMsg(null);
@@ -117,7 +114,7 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
       });
       if (!blob) throw new Error('Image export returned empty');
 
-      const fileName = '4dnova-notes-recovery-card.png';
+      const fileName = '4dnova-notes-qr-code.png';
       const file = new File([blob], fileName, { type: 'image/png' });
 
       if (
@@ -129,7 +126,7 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
         try {
           await navigator.share({
             files: [file],
-            title: t('4DNova 4D Notebook Recovery Card', '星耀万字 · 4D笔记本恢复卡')
+            title: t('4DNova 4D Notebook QR Code', '星耀万字 · 4D笔记本恢复二维码')
           });
         } catch (shareErr: unknown) {
           if ((shareErr as { name?: string })?.name === 'AbortError') {
@@ -158,16 +155,16 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
       setStatusMsg({
         type: 'ok',
         text: t(
-          'Saved! Future notes will auto-sync — you never need to save a second card.',
-          '已保存！以后新写的笔记都会自动同步，无需再存第二张图。'
+          'Saved! Future notes auto-sync automatically — save this QR Code once only.',
+          '已保存！只需保存一次，以后新增或修改笔记都会自动同步更新。'
         )
       });
     } catch {
       setStatusMsg({
         type: 'err',
         text: t(
-          'Could not save automatically. You can take a screenshot of the card above, then tap "I already took a screenshot".',
-          '自动保存失败时，请直接用手机截屏这张二维码图，再点下方“我已自己截图保存”。'
+          'Could not save automatically. You can take a screenshot of the QR Code above, then tap "I already took a screenshot".',
+          '自动保存失败时，请直接截屏这张二维码，再点击下方“我已自己截屏保存”。'
         )
       });
     } finally {
@@ -203,8 +200,8 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
         setStatusMsg({
           type: 'err',
           text: t(
-            'No recovery QR found in this photo. Please select your 4DNova Recovery Card photo or paste your code below.',
-            '未能在这张图片里找到恢复二维码，请确认选对了恢复卡图片，或在下方粘贴备用恢复码。'
+            'No recovery QR Code found in this photo. Please select your 4DNova QR Code image or paste your code below.',
+            '未能在这张图片里找到恢复二维码，请确认选对了恢复二维码图片，或在下方粘贴备用码。'
           )
         });
         return;
@@ -223,7 +220,7 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
         text:
           err instanceof Error && err.message
             ? err.message
-            : t('Failed to restore notes.', '恢复笔记失败，请检查恢复卡。')
+            : t('Failed to restore notes.', '恢复笔记失败，请检查恢复二维码。')
       });
     } finally {
       setRestoring(false);
@@ -271,8 +268,8 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
       setStatusMsg({
         type: 'err',
         text: t(
-          'Google sign-in was cancelled or unavailable. You can choose "Other" to save a Recovery Card instead.',
-          'Google 登录已取消或暂不可用，你可以选择「其他方式」保存恢复卡，一样不会丢。'
+          'Google sign-in was cancelled or unavailable. You can choose "Other" to save a QR Code instead.',
+          'Google 登录已取消或暂不可用，你可以选择「其他方式」保存恢复二维码，一样不会丢。'
         )
       });
     } finally {
@@ -309,7 +306,7 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
               {mode === 'prompt'
                 ? t('Keep Your Notes Safe', '保存笔记，防止丢失')
                 : mode === 'guide'
-                  ? t('Save Without Google (3 Easy Steps)', '免账号防丢 · 手把手 3 步指南')
+                  ? t('Save Recovery QR Code', '保存恢复二维码（只需一步）')
                   : t('Restore Old Notes', '找回旧笔记')}
             </h2>
           </div>
@@ -394,8 +391,8 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
                 </div>
                 <div className="mt-0.5 text-xs text-[#6B7280]">
                   {t(
-                    'Step-by-step picture guide to save a 1-time QR card',
-                    '图文手把手教程：存一张恢复卡到相册即可'
+                    'Save a 1-time QR Code to your phone album',
+                    '免账号 · 保存恢复二维码到相册即可'
                   )}
                 </div>
               </div>
@@ -412,157 +409,101 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
           </div>
         )}
 
-        {/* Mode 2: Illustrated Step-by-Step Guide (Other / No Google) */}
+        {/* Mode 2: Single-Step QR Code Guide (Save once, auto-syncs forever) */}
         {mode === 'guide' && (
-          <div className="space-y-3.5">
-            {/* Step 1: Save Card */}
-            <div className="rounded-2xl border border-[#E5DFD2] bg-white p-3.5 sm:p-4">
-              <div className="mb-2 flex items-center gap-2">
-                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0F1218] text-xs font-extrabold text-[#F0CB75]">
-                  1
-                </span>
-                <div className="text-sm font-extrabold text-[#111827]">
-                  {t('Save this card to your phone album once', '第 1 步：把这张恢复卡存进手机相册（只需存一次）')}
-                </div>
+          <div className="rounded-2xl border border-[#E5DFD2] bg-white p-3.5 sm:p-4">
+            <div className="mb-2 text-sm font-extrabold text-[#111827]">
+              {t(
+                'Save once — future notes auto-sync automatically.',
+                '只需保存一次，以后新增或修改笔记都会自动同步更新。'
+              )}
+            </div>
+
+            <div
+              ref={cardRef}
+              className="my-2.5 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] p-3.5 text-center"
+            >
+              <div className="text-xs font-bold tracking-wider text-[#9A7020] uppercase">
+                4DNova · 星耀万字
+              </div>
+              <div className="mt-0.5 text-sm font-extrabold text-[#111827]">
+                {t('Personal 4D Notebook QR Code', '个人心水笔记 · 专属恢复二维码')}
               </div>
 
-              <div
-                ref={cardRef}
-                className="my-2.5 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] p-3.5 text-center"
-              >
-                <div className="text-xs font-bold tracking-wider text-[#9A7020] uppercase">
-                  4DNova · 星耀万字
-                </div>
-                <div className="mt-0.5 text-sm font-extrabold text-[#111827]">
-                  {t('Personal 4D Notebook Recovery Card', '我的心水笔记 · 专属恢复卡')}
-                </div>
-
-                <div className="my-3 flex items-center justify-center">
-                  {loadingCard ? (
-                    <div className="flex h-40 w-40 items-center justify-center rounded-xl border border-[#E5DFD2] bg-white">
-                      <Loader2 className="h-6 w-6 animate-spin text-[#C89B3C]" />
-                    </div>
-                  ) : qrDataUrl ? (
-                    <div className="rounded-xl border border-[#E5DFD2] bg-white p-2">
-                      <img
-                        src={qrDataUrl}
-                        alt={t('Notebook Recovery QR', '笔记本恢复二维码')}
-                        className="h-40 w-40 object-contain"
-                      />
-                    </div>
-                  ) : (
-                    <div className="flex h-40 w-40 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#E5DFD2] bg-white px-3 text-center text-xs text-[#6B7280]">
-                      <AlertCircle className="h-6 w-6 text-[#C89B3C]" />
-                      <span>{t('QR unavailable offline', '暂未连接到云端')}</span>
-                    </div>
-                  )}
-                </div>
-
-                <p className="rounded-lg bg-white px-2.5 py-2 text-xs leading-relaxed font-medium text-[#374151]">
-                  {t(
-                    'Keep this photo safe. Do not share it with others.',
-                    '请将此图留在手机相册里，请勿转发给其他人。'
-                  )}
-                </p>
+              <div className="my-3 flex items-center justify-center">
+                {loadingCard ? (
+                  <div className="flex h-40 w-40 items-center justify-center rounded-xl border border-[#E5DFD2] bg-white">
+                    <Loader2 className="h-6 w-6 animate-spin text-[#C89B3C]" />
+                  </div>
+                ) : qrDataUrl ? (
+                  <div className="rounded-xl border border-[#E5DFD2] bg-white p-2">
+                    <img
+                      src={qrDataUrl}
+                      alt={t('Notebook Recovery QR Code', '笔记本恢复二维码')}
+                      className="h-40 w-40 object-contain"
+                    />
+                  </div>
+                ) : (
+                  <div className="flex h-40 w-40 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#E5DFD2] bg-white px-3 text-center text-xs text-[#6B7280]">
+                    <AlertCircle className="h-6 w-6 text-[#C89B3C]" />
+                    <span>{t('QR Code unavailable offline', '暂未连接到云端')}</span>
+                  </div>
+                )}
               </div>
 
+              <p className="rounded-lg bg-white px-2.5 py-2 text-xs leading-relaxed font-medium text-[#374151]">
+                {t(
+                  'Keep this QR Code in your phone album. Do not share it with others.',
+                  '请将此二维码留在手机相册里，切勿转发他人。'
+                )}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleSaveQr}
+              disabled={loadingCard || savingImage || !qrDataUrl}
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#0F1218] px-4 text-sm font-bold text-[#F0CB75] transition hover:bg-[#1E2433] disabled:opacity-50"
+            >
+              {savingImage ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Download className="h-4 w-4" />
+              )}
+              <span>{t('Save QR Code to Phone Album', '保存二维码到手机相册')}</span>
+            </button>
+
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
-                onClick={handleSaveCard}
-                disabled={loadingCard || savingImage || !qrDataUrl}
-                className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#0F1218] px-4 text-sm font-bold text-[#F0CB75] transition hover:bg-[#1E2433] disabled:opacity-50"
+                onClick={handleAckScreenshot}
+                className="text-xs font-semibold text-[#4B5563] underline-offset-2 hover:text-[#111827] hover:underline"
               >
-                {savingImage ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Download className="h-4 w-4" />
-                )}
-                <span>{t('Save Card to Phone Album', '一键保存恢复卡到相册')}</span>
+                {t('I already took a screenshot', '我已自己截屏保存')}
               </button>
-
-              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={handleAckScreenshot}
-                  className="text-xs font-semibold text-[#4B5563] underline-offset-2 hover:text-[#111827] hover:underline"
-                >
-                  {t(
-                    'I already took a screenshot',
-                    '我已自己截屏保存'
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCopyCode}
-                  disabled={!vaultToken}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-1 text-xs font-semibold text-[#374151] hover:bg-[#F1EDE4]"
-                >
-                  {copiedCode ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-emerald-600" />
-                      <span>{t('Copied', '已复制')}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" />
-                      <span>{t('Copy Code', '复制备用码')}</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Step 2: Visual reassurance — no repeated saving */}
-            <div className="rounded-2xl border border-[#E5DFD2] bg-white p-3.5">
-              <div className="flex items-start gap-2.5">
-                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#C89B3C] text-xs font-extrabold text-white">
-                  2
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="text-sm font-extrabold text-[#111827]">
-                    {t('Future notes sync automatically', '第 2 步：以后记新号码自动同步，不用重存图')}
-                  </div>
-                  <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-[#FAF8F4] px-3 py-2 text-xs font-semibold text-[#374151]">
-                    <span className="flex items-center gap-1.5">
-                      <Smartphone className="h-4 w-4 text-[#9A7020]" />
-                      <span>{t('Write / Edit Notes', '随时增改笔记')}</span>
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#9A7020]" />
-                    <span className="flex items-center gap-1.5">
-                      <RefreshCw className="h-4 w-4 text-emerald-700" />
-                      <span>{t('Same Card Works Always', '同一张图永久有效')}</span>
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Step 3: How to restore later */}
-            <div className="rounded-2xl border border-[#E5DFD2] bg-white p-3.5">
-              <div className="flex items-start gap-2.5">
-                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F1EDE4] text-xs font-extrabold text-[#4A3C22]">
-                  3
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="text-sm font-extrabold text-[#111827]">
-                    {t('Switching phones later?', '第 3 步：日后换新手机怎么找回？')}
-                  </div>
-                  <p className="mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-[#4B5563]">
-                    <FolderSearch className="mt-0.5 h-4 w-4 shrink-0 text-[#9A7020]" />
-                    <span>
-                      {t(
-                        'Scroll to the bottom of the Notes page, tap "Restore from Recovery QR", and pick this photo from your album.',
-                        '拉到「心水笔记」页面最下方，点击找回旧笔记链接并从相册选中这张图，全部号码 1 秒还原。'
-                      )}
-                    </span>
-                  </p>
-                </div>
-              </div>
+              <button
+                type="button"
+                onClick={handleCopyCode}
+                disabled={!vaultToken}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E5DFD2] bg-[#FAF8F4] px-2.5 py-1 text-xs font-semibold text-[#374151] hover:bg-[#F1EDE4]"
+              >
+                {copiedCode ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    <span>{t('Copied', '已复制')}</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>{t('Copy Code', '复制备用码')}</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
         )}
 
-        {/* Mode 3: Restore from Album QR (Opened from bottom "Forgot Password"-style link) */}
+        {/* Mode 3: Restore from Album QR Code */}
         {mode === 'restore' && (
           <div className="space-y-4">
             <div className="rounded-2xl border border-dashed border-[#C89B3C] bg-white p-4 text-center">
@@ -576,8 +517,8 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
               <ImagePlus className="mx-auto mb-2 h-8 w-8 text-[#C89B3C]" />
               <p className="mb-3 text-xs leading-relaxed text-[#4B5563] sm:text-sm">
                 {t(
-                  'Pick the Recovery Card photo saved in your phone album to restore all notes.',
-                  '从手机相册选择之前保存的「星耀万字恢复卡」照片，即可直接恢复全部笔记。'
+                  'Pick the Recovery QR Code saved in your phone album to restore all notes.',
+                  '从手机相册选择之前保存的「恢复二维码」图片，即可直接找回全部笔记。'
                 )}
               </p>
               <button
@@ -591,7 +532,7 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
                 ) : (
                   <ImagePlus className="h-4 w-4" />
                 )}
-                <span>{t('Choose Photo from Album', '从手机相册选择图片')}</span>
+                <span>{t('Choose QR Code from Album', '从手机相册选择二维码图片')}</span>
               </button>
             </div>
 
