@@ -64,6 +64,35 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Optional Google-signed-in personal 4D notebook backups (single doc per user)
+    match /users/{uid} {
+      allow get, create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['notes', 'deletedIds', 'backupAcked', 'updatedAt', 'v'])
+        && request.resource.data.notes is list
+        && request.resource.data.notes.size() <= 200
+        && request.resource.data.deletedIds is map
+        && request.resource.data.deletedIds.size() <= 500
+        && request.resource.data.backupAcked is bool
+        && request.resource.data.updatedAt is number
+        && request.resource.data.v == 1;
+      allow list, delete: if false;
+    }
+
+    // Client-side AES-GCM encrypted 4D notebook vaults (Album QR Recovery Card)
+    match /note_vaults/{vaultId} {
+      allow get: if vaultId.matches('^[a-f0-9]{32}$');
+      allow create, update: if vaultId.matches('^[a-f0-9]{32}$')
+        && request.resource.data.keys().hasOnly(['ciphertext', 'iv', 'updatedAt', 'v'])
+        && request.resource.data.ciphertext is string
+        && request.resource.data.ciphertext.size() <= 120000
+        && request.resource.data.iv is string
+        && request.resource.data.iv.size() <= 64
+        && request.resource.data.updatedAt is number
+        && request.resource.data.v == 1;
+      allow list, delete: if false;
+    }
+
     // ===============================================================
     // Default Deny
     // ===============================================================
