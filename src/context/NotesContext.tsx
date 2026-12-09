@@ -9,7 +9,7 @@ import {
   sanitizeNoteMemo,
   saveDualNotebook
 } from '../utils/notesStorage.ts';
-import { generateVaultCredentials, parseRestoreToken } from '../utils/vaultCrypto.ts';
+import { generateVaultCredentials, parseRestoreToken, VaultDecryptError } from '../utils/vaultCrypto.ts';
 import {
   pullGoogleUserState,
   pullVaultState,
@@ -117,6 +117,8 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const cloudSyncTimerRef = useRef<number | null>(null);
   const docsByRegionRef = useRef<Partial<Record<LiveRegion, LiveDrawFirestoreDoc | null>>>({});
+  const localLoadPromiseRef = useRef<Promise<NotebookState> | null>(null);
+  const linkingGoogleRef = useRef(false);
 
   const scheduleCloudSync = useCallback((nextState: NotebookState) => {
     if (!nextState.meta.vault && !nextState.meta.google) return;
@@ -158,11 +160,14 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Initial load + #restore= hash handling + background cloud pull
   useEffect(() => {
     let active = true;
+    const localPromise = loadDualNotebook();
+    localLoadPromiseRef.current = localPromise;
+
     (async () => {
-      let current = await loadDualNotebook();
+      const initial = await localPromise;
       if (!active) return;
-      stateRef.current = current;
-      setState(current);
+      stateRef.current = initial;
+      setState(initial);
       setLoaded(true);
 
       // Handle #restore=<vaultId>.<key> URL if present
@@ -181,17 +186,18 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             const remote = await pullVaultState(parsed.vaultId, parsed.vaultKeyB64);
             if (!active) return;
             if (remote) {
-              current = mergeNotebookStates(current, remote);
-              current.meta.vault = parsed;
-              current.meta.backupAcked = true;
-              stateRef.current = current;
-              setState(current);
-              await saveDualNotebook(current);
+              // Merge against latest stateRef.current so edits made during fetch are preserved
+              const merged = mergeNotebookStates(stateRef.current, remote);
+              merged.meta.vault = parsed;
+              merged.meta.backupAcked = true;
+              stateRef.current = merged;
+              setState(merged);
+              await saveDualNotebook(merged);
               setRestoreNotice({
                 type: 'ok',
                 text: isZhRef.current
-                  ? `已恢复并同步 ${current.notes.length} 条心水笔记。`
-                  : `Restored and synced ${current.notes.length} notes.`
+                  ? `已恢复并同步 ${merged.notes.length} 条心水笔记。`
+                  : `Restored and synced ${merged.notes.length} notes.`
               });
             } else {
               setRestoreNotice({
@@ -201,33 +207,45 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                   : 'Cloud vault not found for this recovery card.'
               });
             }
-          } catch {
+          } catch (err) {
             if (active) {
               setRestoreNotice({
                 type: 'err',
-                text: isZhRef.current
-                  ? '恢复云端笔记失败，请稍后重试。'
-                  : 'Failed to restore notes from cloud. Please try again.'
+                text:
+                  err instanceof VaultDecryptError
+                    ? isZhRef.current
+                      ? '恢复密钥不匹配或云端数据异常，本机笔记保持不变。'
+                      : 'Recovery key mismatch or corrupted cloud vault; local notes were kept.'
+                    : isZhRef.current
+                      ? '恢复云端笔记失败，请稍后重试。'
+                      : 'Failed to restore notes from cloud. Please try again.'
               });
             }
           }
         }
-      } else if (current.meta.vault || current.meta.google) {
+      } else if (initial.meta.vault || initial.meta.google) {
         // Silent background reconciliation from cloud
         try {
-          let merged = current;
-          if (current.meta.vault) {
-            const vRemote = await pullVaultState(
-              current.meta.vault.vaultId,
-              current.meta.vault.vaultKeyB64
-            );
-            if (vRemote) merged = mergeNotebookStates(merged, vRemote);
+          const vRemote = initial.meta.vault
+            ? await pullVaultState(initial.meta.vault.vaultId, initial.meta.vault.vaultKeyB64)
+            : null;
+          const gRemote = initial.meta.google
+            ? await pullGoogleUserState(initial.meta.google.uid)
+            : null;
+          if (!active) return;
+
+          // Merge against the latest stateRef.current after awaits
+          let merged = stateRef.current;
+          let changed = false;
+          if (vRemote) {
+            merged = mergeNotebookStates(merged, vRemote);
+            changed = true;
           }
-          if (current.meta.google) {
-            const gRemote = await pullGoogleUserState(current.meta.google.uid);
-            if (gRemote) merged = mergeNotebookStates(merged, gRemote);
+          if (gRemote) {
+            merged = mergeNotebookStates(merged, gRemote);
+            changed = true;
           }
-          if (active && merged !== current) {
+          if (changed) {
             stateRef.current = merged;
             setState(merged);
             await saveDualNotebook(merged);
@@ -249,12 +267,17 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     let unsub: (() => void) | null = null;
     let cancelled = false;
     void subscribeGoogleAuth(async (user) => {
-      if (cancelled || !user) return;
-      const existing = stateRef.current;
-      if (existing.meta.google?.uid === user.uid) return;
+      if (cancelled || !user || linkingGoogleRef.current) return;
+      if (localLoadPromiseRef.current) {
+        await localLoadPromiseRef.current;
+      }
+      if (cancelled || linkingGoogleRef.current) return;
+      if (stateRef.current.meta.google?.uid === user.uid) return;
       try {
         const gRemote = await pullGoogleUserState(user.uid);
-        let next = gRemote ? mergeNotebookStates(existing, gRemote) : { ...existing };
+        if (cancelled || linkingGoogleRef.current) return;
+        const latest = stateRef.current;
+        let next = gRemote ? mergeNotebookStates(latest, gRemote) : { ...latest };
         next = {
           ...next,
           meta: {
@@ -268,7 +291,7 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         await saveDualNotebook(next);
         await syncNotebookToCloud(next);
       } catch {
-        // Ignore transient sync error on auth listener
+        setSyncError('sync_failed');
       }
     }).then((fn) => {
       if (cancelled) fn();
@@ -456,8 +479,20 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     await saveDualNotebook(next);
     if (next.meta.vault || next.meta.google) {
       setSyncing(true);
+      setSyncError(null);
       try {
-        await syncNotebookToCloud(next);
+        const syncedAt = await syncNotebookToCloud(next);
+        if (syncedAt > 0) {
+          const updated: NotebookState = {
+            ...stateRef.current,
+            meta: { ...stateRef.current.meta, lastSyncedAt: syncedAt }
+          };
+          stateRef.current = updated;
+          setState(updated);
+          await saveDualNotebook(updated);
+        }
+      } catch {
+        setSyncError('sync_failed');
       } finally {
         setSyncing(false);
       }
@@ -471,7 +506,21 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         isZhRef.current ? '无效的恢复卡二维码或备份代码' : 'Invalid recovery card QR or code'
       );
     }
-    const remote = await pullVaultState(parsed.vaultId, parsed.vaultKeyB64);
+    let remote: NotebookState | null = null;
+    try {
+      remote = await pullVaultState(parsed.vaultId, parsed.vaultKeyB64);
+    } catch (err) {
+      if (err instanceof VaultDecryptError) {
+        throw new Error(
+          isZhRef.current
+            ? '恢复密钥不匹配或云端数据异常，请确认恢复卡是否正确。'
+            : 'Recovery card key does not match or cloud data is corrupted.'
+        );
+      }
+      throw new Error(
+        isZhRef.current ? '连接云端恢复失败，请检查网络后重试。' : 'Failed to reach cloud backup.'
+      );
+    }
     if (!remote) {
       throw new Error(
         isZhRef.current ? '找不到对应的云端备份记录' : 'No cloud backup found for this card'
@@ -483,18 +532,25 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     stateRef.current = merged;
     setState(merged);
     await saveDualNotebook(merged);
-    await syncNotebookToCloud(merged);
+    try {
+      await syncNotebookToCloud(merged);
+      setSyncError(null);
+    } catch {
+      setSyncError('sync_failed');
+    }
     return merged.notes.length;
   }, []);
 
   const linkGoogle = useCallback(async () => {
-    const user = await signInWithGooglePopupOrRedirect();
-    if (!user) return;
+    linkingGoogleRef.current = true;
     setSyncing(true);
     setSyncError(null);
     try {
+      const user = await signInWithGooglePopupOrRedirect();
+      if (!user) return;
       const remote = await pullGoogleUserState(user.uid);
-      let next = remote ? mergeNotebookStates(stateRef.current, remote) : { ...stateRef.current };
+      const latest = stateRef.current;
+      let next = remote ? mergeNotebookStates(latest, remote) : { ...latest };
       next = {
         ...next,
         meta: {
@@ -517,6 +573,7 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         await saveDualNotebook(withTs);
       }
     } finally {
+      linkingGoogleRef.current = false;
       setSyncing(false);
     }
   }, []);

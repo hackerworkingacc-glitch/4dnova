@@ -44,10 +44,18 @@ async function loadFileAsImageSource(file: File): Promise<{
 }
 
 export async function decodeQrFromImageFile(file: File): Promise<string | null> {
-  const [{ default: jsQR }, source] = await Promise.all([
-    import('jsqr'),
-    loadFileAsImageSource(file)
-  ]);
+  let source: Awaited<ReturnType<typeof loadFileAsImageSource>>;
+  let jsQR: (typeof import('jsqr'))['default'];
+  try {
+    const [jsqrMod, loadedSource] = await Promise.all([
+      import('jsqr'),
+      loadFileAsImageSource(file)
+    ]);
+    jsQR = jsqrMod.default;
+    source = loadedSource;
+  } catch {
+    return null;
+  }
 
   try {
     const canvas = document.createElement('canvas');

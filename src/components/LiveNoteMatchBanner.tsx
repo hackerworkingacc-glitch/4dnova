@@ -55,9 +55,9 @@ export const LiveNoteMatchBanner: React.FC = () => {
             key={match.matchKey}
             className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#C89B3C]/45 bg-white px-3 py-2 shadow-xs"
           >
-            <div className="flex min-w-0 items-center gap-2 text-xs font-medium text-[#111827] sm:text-sm">
-              <BellRing className="h-4 w-4 shrink-0 text-[#C89B3C]" />
-              <span className="truncate">{formatNeutralMatchMessage(match, isZh)}</span>
+            <div className="flex min-w-0 w-full items-start gap-2 text-xs leading-snug font-medium text-[#111827] sm:w-auto sm:flex-1 sm:items-center sm:text-sm">
+              <BellRing className="mt-0.5 h-4 w-4 shrink-0 text-[#C89B3C] sm:mt-0" />
+              <span className="min-w-0 break-words">{formatNeutralMatchMessage(match, isZh)}</span>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
               <Link

@@ -4,6 +4,7 @@ import {
   generateVaultCredentials,
   encryptVaultPayload,
   decryptVaultPayload,
+  VaultDecryptError,
   formatRestoreToken,
   parseRestoreToken
 } from '../src/utils/vaultCrypto.ts';
@@ -44,7 +45,8 @@ describe('vaultCrypto & notesCloudSync', () => {
 
     const other = generateVaultCredentials();
     await assert.rejects(
-      () => decryptVaultPayload(other.vaultKeyB64, encrypted.ciphertext, encrypted.iv)
+      () => decryptVaultPayload(other.vaultKeyB64, encrypted.ciphertext, encrypted.iv),
+      (err: unknown) => err instanceof VaultDecryptError
     );
   });
 

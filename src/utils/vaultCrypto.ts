@@ -67,21 +67,33 @@ export async function encryptVaultPayload(
   };
 }
 
+export class VaultDecryptError extends Error {
+  constructor(message = 'Vault decryption failed') {
+    super(message);
+    this.name = 'VaultDecryptError';
+  }
+}
+
 export async function decryptVaultPayload(
   vaultKeyB64: string,
   ciphertext: string,
   iv: string
 ): Promise<NotebookState> {
-  const key = await importAesKey(vaultKeyB64, ['decrypt']);
-  const plainBuf = await globalThis.crypto.subtle.decrypt(
-    { name: 'AES-GCM', iv: fromBase64Url(iv) },
-    key,
-    fromBase64Url(ciphertext)
-  );
-  const json = new TextDecoder().decode(plainBuf);
-  const parsed = parseNotebookState(json);
-  if (!parsed) throw new Error('Invalid decrypted notebook payload');
-  return parsed;
+  try {
+    const key = await importAesKey(vaultKeyB64, ['decrypt']);
+    const plainBuf = await globalThis.crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: fromBase64Url(iv) },
+      key,
+      fromBase64Url(ciphertext)
+    );
+    const json = new TextDecoder().decode(plainBuf);
+    const parsed = parseNotebookState(json);
+    if (!parsed) throw new VaultDecryptError('Invalid decrypted notebook payload');
+    return parsed;
+  } catch (err) {
+    if (err instanceof VaultDecryptError) throw err;
+    throw new VaultDecryptError('Recovery key mismatch or corrupted vault data');
+  }
 }
 
 export function formatRestoreToken(vaultId: string, vaultKeyB64: string): string {

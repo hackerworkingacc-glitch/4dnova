@@ -10,6 +10,7 @@ export interface DrawnEntry {
   drawIsoDate: string;
   tier: PrizeTierLabel;
   num: string;
+  isOpLive: boolean;
 }
 
 export interface LiveNoteMatch {
@@ -86,11 +87,12 @@ export function extractDrawEntriesFromRegionPayload(
       if (!feed) continue;
       const drawIsoDate = parseFeedDateToIso(feed.DD);
       if (!drawIsoDate) continue;
+      const isOpLive = feed.LS === '1';
 
       for (const { field, tier } of PRIZE_FIELDS) {
         const val = feed[field];
         if (typeof val === 'string' && /^\d{4}$/.test(val)) {
-          entries.push({ opCode, drawIsoDate, tier, num: val });
+          entries.push({ opCode, drawIsoDate, tier, num: val, isOpLive });
         }
       }
     }
@@ -103,18 +105,21 @@ export function extractDrawEntriesFromRegionPayload(
 function isDrawEligibleForNote(
   note: NoteItem,
   drawIsoDate: string,
-  isLiveDraw: boolean,
+  isOpLive: boolean,
   docUpdatedAtMs: number | null,
   nowMs: number
 ): boolean {
   const drawAgeMs = nowMs - Date.parse(`${drawIsoDate}T12:00:00Z`);
   if (!Number.isFinite(drawAgeMs) || drawAgeMs > SEVEN_DAYS_MS) return false;
 
-  if (isLiveDraw) return true;
+  const noteCreatedIso = isoDateInMyt(note.createdAt);
+  if (drawIsoDate < noteCreatedIso) return false;
+
+  if (isOpLive) return true;
   if (docUpdatedAtMs !== null && Number.isFinite(docUpdatedAtMs)) {
     return docUpdatedAtMs >= note.createdAt;
   }
-  return drawIsoDate > isoDateInMyt(note.createdAt);
+  return drawIsoDate > noteCreatedIso;
 }
 
 export function matchNotesAgainstLiveDoc(
@@ -131,7 +136,6 @@ export function matchNotesAgainstLiveDoc(
   if (entries.length === 0) return [];
 
   const docUpdatedAtMs = docData.updatedAt ? Date.parse(docData.updatedAt) : null;
-  const isLiveDraw = Boolean(docData.isLive);
 
   const validNotes = notes.filter((n) => /^\d{4}$/.test(n.num));
   if (validNotes.length === 0) return [];
@@ -142,7 +146,7 @@ export function matchNotesAgainstLiveDoc(
   for (const note of validNotes) {
     const noteCanon = sortedDigitsKey(note.num);
     for (const entry of entries) {
-      if (!isDrawEligibleForNote(note, entry.drawIsoDate, isLiveDraw, docUpdatedAtMs, nowMs)) {
+      if (!isDrawEligibleForNote(note, entry.drawIsoDate, entry.isOpLive, docUpdatedAtMs, nowMs)) {
         continue;
       }
 

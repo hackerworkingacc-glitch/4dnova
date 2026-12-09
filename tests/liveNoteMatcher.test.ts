@@ -113,6 +113,73 @@ describe('icsReminder & liveNoteMatcher', () => {
     assert.equal(matches[0].noteId, 'sat');
   });
 
+  it('ignores Sunday West MY numbers when Monday Cambodia draw updates live_draws/west updatedAt', () => {
+    const payloadEn = JSON.stringify({
+      M: { DD: '06-Dec-2026 (Sun)', LS: '0', P1: '1234' },
+      G: { DD: '07-Dec-2026 (Mon)', LS: '0', P1: '9999' }
+    });
+    const createdMonday: NoteItem = {
+      id: 'mon-only',
+      num: '1234',
+      note: 'Added Monday morning',
+      boxEnabled: true,
+      createdAt: Date.parse('2026-12-07T02:00:00Z'),
+      updatedAt: Date.parse('2026-12-07T02:00:00Z')
+    };
+
+    const matches = matchNotesAgainstLiveDoc(
+      [createdMonday],
+      'west',
+      {
+        region: 'west',
+        payloadEn,
+        isLive: false,
+        updatedAt: '2026-12-07T11:30:00Z'
+      },
+      Date.parse('2026-12-07T11:35:00Z')
+    );
+
+    assert.equal(matches.length, 0);
+  });
+
+  it('uses per-operator LS=1 instead of doc-level isLive so stale operators in the same doc do not false-alert', () => {
+    const payloadEn = JSON.stringify({
+      M: { DD: '09-Dec-2026 (Wed)', LS: '1', P1: '8888' },
+      D: { DD: '06-Dec-2026 (Sun)', LS: '0', P1: '1234' }
+    });
+    const noteM: NoteItem = {
+      id: 'n-m',
+      num: '8888',
+      note: 'Live M',
+      boxEnabled: true,
+      createdAt: Date.parse('2026-12-09T09:00:00Z'),
+      updatedAt: Date.parse('2026-12-09T09:00:00Z')
+    };
+    const noteD: NoteItem = {
+      id: 'n-d',
+      num: '1234',
+      note: 'Added Monday after Sun D settled',
+      boxEnabled: true,
+      createdAt: Date.parse('2026-12-07T02:00:00Z'),
+      updatedAt: Date.parse('2026-12-07T02:00:00Z')
+    };
+
+    const matches = matchNotesAgainstLiveDoc(
+      [noteM, noteD],
+      'west',
+      {
+        region: 'west',
+        payloadEn,
+        isLive: true,
+        updatedAt: '2026-12-09T11:05:00Z'
+      },
+      Date.parse('2026-12-09T11:06:00Z')
+    );
+
+    assert.equal(matches.length, 1);
+    assert.equal(matches[0].noteId, 'n-m');
+  });
+
   it('formatNeutralMatchMessage uses strictly neutral wording with zero celebratory words', () => {
     const match = {
       matchKey: '2026-12-09:T:Special:4288:n1',

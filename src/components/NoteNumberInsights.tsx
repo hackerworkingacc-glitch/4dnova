@@ -10,6 +10,7 @@ import {
   type HistoryMeta,
   type ShardTuple
 } from '../utils/historyShard';
+import { summarizeNoteHistory } from '../utils/noteHistorySummary';
 import { DreamIllustration } from './DreamIllustration';
 
 interface NoteNumberInsightsProps {
@@ -54,32 +55,10 @@ export const NoteNumberInsights: React.FC<NoteNumberInsightsProps> = ({ num }) =
     };
   }, [num, isValid]);
 
-  const stats = useMemo(() => {
-    if (!isValid || !historyMeta) {
-      return { straightHits: 0, top3Hits: 0, boxHits: 0, lastDate: '—' };
-    }
-    let straightHits = 0;
-    let top3Hits = 0;
-    let lastDateIdx = -1;
-
-    for (const row of shardRows) {
-      const dateIdx = row[1];
-      const drawn = row[2];
-      const tier = historyMeta.tiers[row[3]];
-      if (dateIdx > lastDateIdx) lastDateIdx = dateIdx;
-      if (drawn === num) {
-        straightHits++;
-        if (tier === '1st' || tier === '2nd' || tier === '3rd') top3Hits++;
-      }
-    }
-
-    return {
-      straightHits,
-      top3Hits,
-      boxHits: shardRows.length,
-      lastDate: lastDateIdx >= 0 ? historyMeta.dates[lastDateIdx] || '—' : '—'
-    };
-  }, [isValid, historyMeta, shardRows, num]);
+  const stats = useMemo(
+    () => (isValid ? summarizeNoteHistory(shardRows, historyMeta, num) : { straightHits: 0, top3Hits: 0, boxHits: 0, lastDate: '—' }),
+    [isValid, historyMeta, shardRows, num]
+  );
 
   if (!isValid) {
     return (

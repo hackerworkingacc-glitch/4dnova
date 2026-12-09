@@ -35,11 +35,26 @@ function formatNoteTime(ts: number, isZh: boolean): string {
 
 export const NotesPage: React.FC = () => {
   const { isZh, t } = useLanguage();
+  const [isDesktopLg, setIsDesktopLg] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true
+  );
+  const [inlineErr, setInlineErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent) => setIsDesktopLg(e.matches);
+    setIsDesktopLg(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   const {
     notes,
     meta,
     loaded,
     syncing,
+    syncError,
     unackedMatches,
     browserNotifyOn,
     createNote,
@@ -82,10 +97,10 @@ export const NotesPage: React.FC = () => {
 
   // Pre-select newest note for desktop split pane without leaving mobile list view
   useEffect(() => {
-    if (loaded && !selectedId && notes.length > 0) {
+    if (loaded && isDesktopLg && !selectedId && notes.length > 0) {
       setSelectedId(notes[0].id);
     }
-  }, [loaded, selectedId, notes]);
+  }, [loaded, isDesktopLg, selectedId, notes]);
 
   // Keep selectedId pointing to a valid note on desktop when list changes
   const activeNote = useMemo(() => {
@@ -95,6 +110,8 @@ export const NotesPage: React.FC = () => {
     }
     return null;
   }, [notes, selectedId]);
+
+  const isDetailVisible = Boolean(activeNote && (isDesktopLg || mobileView === 'detail'));
 
   useEffect(() => {
     if (!activeNote) {
@@ -109,9 +126,15 @@ export const NotesPage: React.FC = () => {
       setDraftMemo(activeNote.note);
       setSaveTick('idle');
       setConfirmDeleteId(null);
+    }
+  }, [activeNote]);
+
+  // Acknowledge live matches ONLY when the detail view for that note is actually visible
+  useEffect(() => {
+    if (activeNote && isDetailVisible) {
       acknowledgeMatchesForNote(activeNote.id);
     }
-  }, [activeNote, acknowledgeMatchesForNote]);
+  }, [activeNote, isDetailVisible, acknowledgeMatchesForNote]);
 
   useEffect(() => {
     return () => {
@@ -180,7 +203,7 @@ export const NotesPage: React.FC = () => {
     deleteNote(id);
     setConfirmDeleteId(null);
     const remaining = notes.filter((n) => n.id !== id);
-    if (remaining.length > 0) {
+    if (isDesktopLg && remaining.length > 0) {
       setSelectedId(remaining[0].id);
       setSearchParams({ id: remaining[0].id }, { replace: true });
     } else {
@@ -239,9 +262,11 @@ export const NotesPage: React.FC = () => {
                   <Cloud className="h-3.5 w-3.5 text-[#9A7020]" />
                 )}
                 <span>
-                  {meta.backupAcked
-                    ? t('Auto-synced', '云端已同步')
-                    : t('Local only', '仅本机保存')}
+                  {syncError
+                    ? t('Sync pending', '待重连同步')
+                    : meta.backupAcked
+                      ? t('Auto-synced', '云端已同步')
+                      : t('Local only', '仅本机保存')}
                 </span>
               </button>
             ) : (
@@ -305,8 +330,16 @@ export const NotesPage: React.FC = () => {
                 disabled={googleBusy}
                 onClick={async () => {
                   setGoogleBusy(true);
+                  setInlineErr(null);
                   try {
                     await linkGoogle();
+                  } catch {
+                    setInlineErr(
+                      t(
+                        'Google sign-in was cancelled or failed. You can save a Recovery Card instead.',
+                        'Google 登录已取消或暂不可用，你可以改用「保存恢复卡」。'
+                      )
+                    );
                   } finally {
                     setGoogleBusy(false);
                   }
@@ -324,6 +357,20 @@ export const NotesPage: React.FC = () => {
                 <X className="h-4 w-4" />
               </button>
             </div>
+          </div>
+        )}
+
+        {inlineErr && (
+          <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800">
+            <span>{inlineErr}</span>
+            <button
+              type="button"
+              onClick={() => setInlineErr(null)}
+              className="rounded-lg p-1 hover:bg-red-100"
+              aria-label={t('Dismiss', '关闭')}
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
           </div>
         )}
 
