@@ -1,7 +1,9 @@
 import React, { Suspense, lazy, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
+import { NotesProvider } from './context/NotesContext';
 import { Navbar } from './components/Navbar';
+import { LiveNoteMatchBanner } from './components/LiveNoteMatchBanner';
 import { Footer } from './components/Footer';
 
 const AddToHomeModal = lazy(() =>
@@ -85,6 +87,7 @@ const AppShell: React.FC = () => {
   return (
     <div className="flex min-h-screen flex-col bg-[#F7F5F0]">
       <Navbar onOpenInstall={() => setInstallOpen(true)} />
+      <LiveNoteMatchBanner />
       <main className="flex-1">
         <Suspense fallback={<RouteFallback />}>
           <Routes>
@@ -108,7 +111,9 @@ export const App: React.FC = () => {
   return (
     <BrowserRouter>
       <LanguageProvider>
-        <AppShell />
+        <NotesProvider>
+          <AppShell />
+        </NotesProvider>
       </LanguageProvider>
     </BrowserRouter>
   );

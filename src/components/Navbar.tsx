@@ -6,6 +6,7 @@ import {
   BarChart3,
   BookOpen,
   Sparkles,
+  NotebookPen,
   ChevronDown,
   Menu,
   X,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { useLanguage } from '../context/LanguageContext';
+import { useNotes } from '../context/NotesContext';
 
 interface NavbarProps {
   onOpenInstall: () => void;
@@ -20,6 +22,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
   const { lang, isZh, t, toPath, switchLang } = useLanguage();
+  const { unackedMatches } = useNotes();
   const location = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -79,6 +82,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
       label: t('AI Picks', 'AI 推荐'),
       icon: Sparkles,
       active: cleanPath.startsWith('/ai-picks')
+    },
+    {
+      path: '/notes',
+      label: t('Notes', '心水笔记'),
+      icon: NotebookPen,
+      active: cleanPath.startsWith('/notes'),
+      hasBadge: unackedMatches.length > 0
     }
   ];
 
@@ -116,16 +126,22 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
                 key={item.path}
                 to={toPath(item.path)}
                 onClick={handleNavClick}
-                className={`relative flex items-center gap-2 rounded-lg px-3.5 py-2 text-[15px] font-bold transition-colors ${
+                className={`relative flex items-center gap-1.5 rounded-lg px-2.5 xl:px-3.5 py-2 text-[14px] xl:text-[15px] font-bold transition-colors whitespace-nowrap ${
                   item.active
                     ? 'text-[#E6B958]'
                     : 'text-gray-300 hover:bg-white/5 hover:text-white'
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-4 w-4 shrink-0" />
                 <span>{item.label}</span>
+                {'hasBadge' in item && item.hasBadge && (
+                  <span
+                    className="h-2 w-2 rounded-full bg-[#C89B3C] ring-2 ring-[#0F1218]"
+                    aria-label={t('New draw match', '开彩比对提醒')}
+                  />
+                )}
                 {item.active && (
-                  <span className="absolute right-3 bottom-0 left-3 h-0.5 rounded-full bg-[#C89B3C]" />
+                  <span className="absolute right-2.5 bottom-0 left-2.5 h-0.5 rounded-full bg-[#C89B3C]" />
                 )}
               </Link>
             );
@@ -236,6 +252,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInstall }) => {
                 >
                   <Icon className="h-4 w-4" />
                   <span>{item.label}</span>
+                  {'hasBadge' in item && item.hasBadge && (
+                    <span className="ml-auto h-2.5 w-2.5 rounded-full bg-[#C89B3C]" />
+                  )}
                 </Link>
               );
             })}
