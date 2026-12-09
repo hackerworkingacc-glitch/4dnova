@@ -93,6 +93,33 @@ service cloud.firestore {
       allow list, delete: if false;
     }
 
+    // Scheduled Web Push reminders for 4D Notebook notes (write-only from client; processed by Apps Script)
+    match /draw_reminders/{reminderId} {
+      allow get, list, delete: if false;
+      allow create, update: if reminderId.matches('^[a-zA-Z0-9_-]{8,80}$')
+        && request.resource.data.keys().hasOnly([
+          'token', 'noteId', 'noteNum', 'noteMemo', 'drawDate',
+          'remindTime', 'remindAtMs', 'lang', 'sent', 'createdAt'
+        ])
+        && request.resource.data.token is string
+        && request.resource.data.token.size() >= 20
+        && request.resource.data.token.size() <= 512
+        && request.resource.data.noteId is string
+        && request.resource.data.noteId.size() <= 80
+        && request.resource.data.noteNum is string
+        && request.resource.data.noteNum.size() <= 4
+        && request.resource.data.noteMemo is string
+        && request.resource.data.noteMemo.size() <= 100
+        && request.resource.data.drawDate is string
+        && request.resource.data.drawDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && request.resource.data.remindTime is string
+        && request.resource.data.remindTime.matches('^\\d{2}:\\d{2}$')
+        && request.resource.data.remindAtMs is number
+        && request.resource.data.lang in ['en', 'zh']
+        && request.resource.data.sent == false
+        && request.resource.data.createdAt is number;
+    }
+
     // ===============================================================
     // Default Deny
     // ===============================================================

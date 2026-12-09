@@ -1,9 +1,16 @@
+export interface NoteReminder {
+  drawDate: string;   // YYYY-MM-DD
+  remindTime: string; // HH:mm MYT
+  enabled: boolean;
+}
+
 export interface NoteItem {
   id: string;
   num: string;
   note: string;
   boxEnabled: boolean;
   alertEnabled?: boolean;
+  reminder?: NoteReminder;
   createdAt: number;
   updatedAt: number;
 }

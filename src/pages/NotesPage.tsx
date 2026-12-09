@@ -1,25 +1,29 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import {
   NotebookPen,
   Plus,
   Search,
   ChevronLeft,
-  CalendarClock,
   Bell,
   BellOff,
+  BellRing,
   Trash2,
   Save,
   Check,
-  ExternalLink,
-  Download
+  X
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useNotes } from '../context/NotesContext';
 import { normalizeNoteNum } from '../utils/notesStorage';
-import { buildGoogleCalendarUrl, downloadDrawReminderIcs } from '../utils/icsReminder';
+import { formatDrawDate } from '../utils/dateFormat';
+import { DEFAULT_SPECIAL_DRAWS, getNextDrawInfo, type SpecialDrawEntry } from '../utils/drawSchedule';
+import { loadSpecialDraws } from '../utils/staticData';
 import { NoteNumberInsights } from '../components/NoteNumberInsights';
 import { NotebookBackupModal, type BackupModalMode } from '../components/NotebookBackupModal';
+import { DrawReminderView } from '../components/DrawReminderView';
+import type { NoteReminder } from '../types/notes';
 
 function formatNoteTime(ts: number, isZh: boolean): string {
   try {
@@ -37,6 +41,11 @@ export const NotesPage: React.FC = () => {
   const [isDesktopLg, setIsDesktopLg] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true
   );
+  const [specialDraws, setSpecialDraws] = useState<SpecialDrawEntry[]>(DEFAULT_SPECIAL_DRAWS);
+
+  useEffect(() => {
+    loadSpecialDraws().then(setSpecialDraws).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -53,12 +62,10 @@ export const NotesPage: React.FC = () => {
     loaded,
     syncError,
     unackedMatches,
-    browserNotifyOn,
     createNote,
     updateNote,
     deleteNote,
-    acknowledgeMatchesForNote,
-    toggleBrowserNotifications
+    acknowledgeMatchesForNote
   } = useNotes();
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -72,25 +79,32 @@ export const NotesPage: React.FC = () => {
     mode: 'prompt'
   });
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [saveTick, setSaveTick] = useState<'idle' | 'saving' | 'saved'>('idle');
-  const [reminderOpen, setReminderOpen] = useState(false);
-  const [icsSavedHint, setIcsSavedHint] = useState(false);
+  const [savePromptOpen, setSavePromptOpen] = useState(false);
+  const [reminderViewOpen, setReminderViewOpen] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  // Tracks notes currently in their first creation session: hide toggles until re-opened later
+  // Tracks notes created in this editing pass: hide Box/Alerts/Reminder toggles until re-opened later
   const [freshDraftIds, setFreshDraftIds] = useState<Set<string>>(() => new Set());
   const firstPromptShownRef = useRef(false);
 
   const [draftNum, setDraftNum] = useState('');
   const [draftMemo, setDraftMemo] = useState('');
-  const draftTimerRef = useRef<number | null>(null);
+  const [draftBox, setDraftBox] = useState(true);
+  const [draftAlert, setDraftAlert] = useState(true);
   const loadedNoteIdRef = useRef<string | null>(null);
   const numInputRef = useRef<HTMLInputElement>(null);
+
+  const nextDraw = useMemo(
+    () => getNextDrawInfo('west', [], false, isZh, specialDraws),
+    [isZh, specialDraws]
+  );
 
   const urlNoteId = searchParams.get('id');
   useEffect(() => {
     if (urlNoteId && notes.some((n) => n.id === urlNoteId)) {
       setSelectedId(urlNoteId);
       setMobileView('detail');
+      setReminderViewOpen(false);
     }
   }, [urlNoteId, notes]);
 
@@ -116,18 +130,19 @@ export const NotesPage: React.FC = () => {
       loadedNoteIdRef.current = null;
       setDraftNum('');
       setDraftMemo('');
-      setReminderOpen(false);
-      setIcsSavedHint(false);
+      setDraftBox(true);
+      setDraftAlert(true);
+      setReminderViewOpen(false);
       return;
     }
     if (loadedNoteIdRef.current !== activeNote.id) {
       loadedNoteIdRef.current = activeNote.id;
       setDraftNum(activeNote.num);
       setDraftMemo(activeNote.note);
-      setSaveTick('idle');
+      setDraftBox(activeNote.boxEnabled);
+      setDraftAlert(activeNote.alertEnabled !== false);
       setConfirmDeleteId(null);
-      setReminderOpen(false);
-      setIcsSavedHint(false);
+      setReminderViewOpen(false);
     }
   }, [activeNote]);
 
@@ -138,12 +153,6 @@ export const NotesPage: React.FC = () => {
     }
   }, [activeNote, isDetailVisible, acknowledgeMatchesForNote]);
 
-  useEffect(() => {
-    return () => {
-      if (draftTimerRef.current) window.clearTimeout(draftTimerRef.current);
-    };
-  }, []);
-
   const clearFreshMark = (id: string) => {
     setFreshDraftIds((prev) => {
       if (!prev.has(id)) return prev;
@@ -153,44 +162,42 @@ export const NotesPage: React.FC = () => {
     });
   };
 
-  const flushDraft = (noteId: string, nextNum: string, nextMemo: string) => {
-    if (draftTimerRef.current) {
-      window.clearTimeout(draftTimerRef.current);
-      draftTimerRef.current = null;
+  const cleanupOrCommitLeavingNote = () => {
+    if (!activeNote || loadedNoteIdRef.current !== activeNote.id) return;
+    const isFresh = freshDraftIds.has(activeNote.id);
+    const hasContent = draftNum.length > 0 || draftMemo.trim().length > 0;
+    if (isFresh && !hasContent) {
+      clearFreshMark(activeNote.id);
+      deleteNote(activeNote.id);
+      return;
     }
-    updateNote(noteId, { num: nextNum, note: nextMemo });
-    setSaveTick('saved');
+    clearFreshMark(activeNote.id);
   };
 
-  const scheduleDraftSave = (noteId: string, nextNum: string, nextMemo: string) => {
-    setSaveTick('saving');
-    if (draftTimerRef.current) window.clearTimeout(draftTimerRef.current);
-    draftTimerRef.current = window.setTimeout(() => {
-      updateNote(noteId, { num: nextNum, note: nextMemo });
-      setSaveTick('saved');
-    }, 300);
-  };
+  const isFreshCreation = Boolean(activeNote && freshDraftIds.has(activeNote.id));
+  const hasAnyContent = draftNum.length > 0 || draftMemo.trim().length > 0;
+  const isDirty = Boolean(
+    activeNote &&
+      hasAnyContent &&
+      (isFreshCreation ||
+        draftNum !== activeNote.num ||
+        draftMemo.trim() !== activeNote.note ||
+        draftBox !== activeNote.boxEnabled ||
+        draftAlert !== (activeNote.alertEnabled !== false))
+  );
 
   const handleSelectNote = (id: string) => {
-    if (activeNote && loadedNoteIdRef.current === activeNote.id) {
-      if (draftNum !== activeNote.num || draftMemo.trim() !== activeNote.note) {
-        flushDraft(activeNote.id, draftNum, draftMemo);
-      }
-      clearFreshMark(activeNote.id);
-    }
+    cleanupOrCommitLeavingNote();
     clearFreshMark(id);
+    setReminderViewOpen(false);
     setSelectedId(id);
     setMobileView('detail');
     setSearchParams({ id }, { replace: true });
   };
 
   const handleCreateNote = () => {
-    if (activeNote && loadedNoteIdRef.current === activeNote.id) {
-      if (draftNum !== activeNote.num || draftMemo.trim() !== activeNote.note) {
-        flushDraft(activeNote.id, draftNum, draftMemo);
-      }
-      clearFreshMark(activeNote.id);
-    }
+    cleanupOrCommitLeavingNote();
+    setReminderViewOpen(false);
     const id = createNote({ num: '', note: '' });
     setFreshDraftIds((prev) => {
       const next = new Set(prev);
@@ -203,32 +210,51 @@ export const NotesPage: React.FC = () => {
     window.setTimeout(() => numInputRef.current?.focus(), 40);
   };
 
-  const handleExplicitSave = () => {
-    if (!activeNote) return;
-    flushDraft(activeNote.id, draftNum, draftMemo);
-
-    const hasContent = draftNum.length > 0 || draftMemo.trim().length > 0;
-    const isFirstSavedNote =
-      hasContent &&
+  const maybePromptFirstBackup = () => {
+    const validCount = notes.filter((n) => n.num.length > 0 || n.note.trim().length > 0).length;
+    if (
+      validCount >= 1 &&
       notes.length === 1 &&
       !meta.backupAcked &&
       !meta.vault &&
       !meta.google &&
-      !firstPromptShownRef.current;
-
-    if (isFirstSavedNote) {
+      !firstPromptShownRef.current
+    ) {
       firstPromptShownRef.current = true;
       setBackupModal({ open: true, mode: 'prompt' });
     }
   };
 
-  const handleBackToList = () => {
-    if (activeNote && loadedNoteIdRef.current === activeNote.id) {
-      if (draftNum !== activeNote.num || draftMemo.trim() !== activeNote.note) {
-        flushDraft(activeNote.id, draftNum, draftMemo);
-      }
-      clearFreshMark(activeNote.id);
+  const returnToNotesMenu = (msg?: string) => {
+    setReminderViewOpen(false);
+    setSavePromptOpen(false);
+    setMobileView('list');
+    if (!isDesktopLg) {
+      setSelectedId(null);
     }
+    setSearchParams({}, { replace: true });
+    if (msg) {
+      setToastMsg(msg);
+      window.setTimeout(() => setToastMsg(null), 5000);
+    }
+    maybePromptFirstBackup();
+  };
+
+  const handleExplicitSave = () => {
+    if (!activeNote || !isDirty) return;
+    updateNote(activeNote.id, {
+      num: draftNum,
+      note: draftMemo,
+      boxEnabled: draftBox,
+      alertEnabled: draftAlert
+    });
+    clearFreshMark(activeNote.id);
+    setSavePromptOpen(true);
+  };
+
+  const handleBackToList = () => {
+    cleanupOrCommitLeavingNote();
+    setReminderViewOpen(false);
     setMobileView('list');
     setSearchParams({}, { replace: true });
   };
@@ -238,10 +264,10 @@ export const NotesPage: React.FC = () => {
       setConfirmDeleteId(id);
       return;
     }
-    if (draftTimerRef.current) window.clearTimeout(draftTimerRef.current);
     clearFreshMark(id);
     deleteNote(id);
     setConfirmDeleteId(null);
+    setReminderViewOpen(false);
     const remaining = notes.filter((n) => n.id !== id);
     if (isDesktopLg && remaining.length > 0) {
       setSelectedId(remaining[0].id);
@@ -251,6 +277,11 @@ export const NotesPage: React.FC = () => {
       setMobileView('list');
       setSearchParams({}, { replace: true });
     }
+  };
+
+  const handleSaveReminder = (reminder: NoteReminder | undefined) => {
+    if (!activeNote) return;
+    updateNote(activeNote.id, { reminder });
   };
 
   const filteredNotes = useMemo(() => {
@@ -265,9 +296,6 @@ export const NotesPage: React.FC = () => {
     () => new Set(unackedMatches.map((m) => m.noteId)),
     [unackedMatches]
   );
-
-  const isFreshCreation = Boolean(activeNote && freshDraftIds.has(activeNote.id));
-  const activeAlertOn = activeNote ? activeNote.alertEnabled !== false : true;
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-140px)] max-w-7xl flex-col px-3 pt-4 pb-6 sm:px-6 sm:pt-6">
@@ -296,6 +324,23 @@ export const NotesPage: React.FC = () => {
               <span>{t('New Note', '记新号码')}</span>
             </button>
           </div>
+
+          {toastMsg && (
+            <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-[#C89B3C]/45 bg-[#FBF5E6] px-3 py-2 text-xs font-semibold text-[#4A3C22] sm:text-sm">
+              <div className="flex items-center gap-2">
+                <Check className="h-4 w-4 shrink-0 text-[#9A7020]" />
+                <span>{toastMsg}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setToastMsg(null)}
+                className="rounded-lg p-1 text-[#6B7280] hover:text-[#111827]"
+                aria-label={t('Dismiss', '关闭')}
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
 
           {/* Search Filter (when >= 4 notes) */}
           {notes.length >= 4 && (
@@ -367,13 +412,19 @@ export const NotesPage: React.FC = () => {
                         }`}
                       >
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
                             <span className="font-mono-num text-base font-extrabold tracking-wider text-[#0F1218]">
                               {item.num || '----'}
                             </span>
                             {item.boxEnabled && (
                               <span className="rounded-md bg-[#F1EDE4] px-1.5 py-0.5 text-xs font-bold text-[#9A7020]">
                                 {t('Box', '包字')}
+                              </span>
+                            )}
+                            {item.reminder?.enabled && (
+                              <span className="inline-flex items-center gap-0.5 rounded-md bg-[#FBF5E6] px-1.5 py-0.5 text-xs font-bold text-[#9A7020]">
+                                <BellRing className="h-3 w-3" />
+                                <span className="font-mono-num">{item.reminder.remindTime}</span>
                               </span>
                             )}
                             {hasMatch && (
@@ -394,7 +445,7 @@ export const NotesPage: React.FC = () => {
               )}
             </aside>
 
-            {/* Note Detail & Live Insights */}
+            {/* Note Detail OR Reminder Setup Screen */}
             <section
               className={`space-y-4 lg:block ${
                 mobileView === 'list' ? 'hidden lg:block' : 'block'
@@ -404,9 +455,16 @@ export const NotesPage: React.FC = () => {
                 <div className="hidden rounded-2xl border border-[#E5DFD2] bg-white px-6 py-16 text-center text-sm font-medium text-[#6B7280] lg:block">
                   {t('Select a note from the list or tap New Note.', '从左侧选择一条笔记，或点击「记新号码」。')}
                 </div>
+              ) : reminderViewOpen ? (
+                <DrawReminderView
+                  note={activeNote}
+                  onSaveReminder={handleSaveReminder}
+                  onDone={(msg) => returnToNotesMenu(msg)}
+                  onCancel={() => returnToNotesMenu()}
+                />
               ) : (
                 <div className="space-y-4 rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
-                  {/* Mobile Back + Save Status */}
+                  {/* Mobile Back */}
                   <div className="flex items-center justify-between gap-2">
                     <button
                       type="button"
@@ -416,16 +474,11 @@ export const NotesPage: React.FC = () => {
                       <ChevronLeft className="h-4 w-4" />
                       <span>{t('All Notes', '全部笔记')}</span>
                     </button>
-
-                    <div className="ml-auto flex items-center gap-2 text-xs font-semibold text-[#6B7280]">
-                      {saveTick === 'saving' && <span>{t('Saving...', '保存中...')}</span>}
-                      {saveTick === 'saved' && (
-                        <span className="inline-flex items-center gap-1 text-[#9A7020]">
-                          <Check className="h-3.5 w-3.5" />
-                          <span>{t('Saved', '已保存')}</span>
-                        </span>
-                      )}
-                    </div>
+                    {isDirty && (
+                      <span className="ml-auto text-xs font-semibold text-[#9A7020]">
+                        {t('Unsaved changes', '有未保存的修改')}
+                      </span>
+                    )}
                   </div>
 
                   {/* Minimalist 2-Field Editor */}
@@ -444,12 +497,7 @@ export const NotesPage: React.FC = () => {
                         inputMode="numeric"
                         maxLength={4}
                         value={draftNum}
-                        onChange={(e) => {
-                          const clean = normalizeNoteNum(e.target.value);
-                          setDraftNum(clean);
-                          scheduleDraftSave(activeNote.id, clean, draftMemo);
-                        }}
-                        onBlur={() => flushDraft(activeNote.id, draftNum, draftMemo)}
+                        onChange={(e) => setDraftNum(normalizeNoteNum(e.target.value))}
                         placeholder={t('Enter 4 digits', '请输入4位数')}
                         className="font-mono-num h-12 w-full rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] px-3.5 text-2xl font-extrabold tracking-[0.18em] text-[#0F1218] placeholder:font-sans placeholder:text-sm placeholder:font-medium placeholder:tracking-normal placeholder:text-[#9CA3AF] focus:border-[#C89B3C] focus:bg-white focus:outline-none"
                       />
@@ -467,12 +515,7 @@ export const NotesPage: React.FC = () => {
                         rows={2}
                         maxLength={500}
                         value={draftMemo}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setDraftMemo(val);
-                          scheduleDraftSave(activeNote.id, draftNum, val);
-                        }}
-                        onBlur={() => flushDraft(activeNote.id, draftNum, draftMemo)}
+                        onChange={(e) => setDraftMemo(e.target.value)}
                         placeholder={t(
                           'e.g. Car plate / Birthday / Special sign',
                           '例如：车牌号码 / 生日 / 特别见闻'
@@ -482,171 +525,107 @@ export const NotesPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Compact Action Row */}
-                  <div className="space-y-2 border-y border-[#F1EDE4] py-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      {!isFreshCreation ? (
-                        <div className="no-scrollbar flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto">
-                          {/* Box */}
-                          <button
-                            type="button"
-                            role="switch"
-                            aria-checked={activeNote.boxEnabled}
-                            onClick={() =>
-                              updateNote(activeNote.id, { boxEnabled: !activeNote.boxEnabled })
-                            }
-                            className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold whitespace-nowrap transition ${
-                              activeNote.boxEnabled
-                                ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
-                                : 'border-[#E5DFD2] bg-white text-[#6B7280]'
-                            }`}
-                          >
-                            <span>{t('Box', '包字')}</span>
-                            <span
-                              className={`inline-flex h-3.5 w-6 items-center rounded-full transition-colors ${
-                                activeNote.boxEnabled ? 'bg-[#C89B3C]' : 'bg-gray-300'
-                              }`}
-                            >
-                              <span
-                                className={`inline-block h-2.5 w-2.5 rounded-full bg-white shadow transition-transform ${
-                                  activeNote.boxEnabled ? 'translate-x-3' : 'translate-x-0.5'
-                                }`}
-                              />
-                            </span>
-                          </button>
-
-                          {/* Alerts */}
-                          <button
-                            type="button"
-                            role="switch"
-                            aria-checked={activeAlertOn}
-                            onClick={async () => {
-                              const nextVal = !activeAlertOn;
-                              updateNote(activeNote.id, { alertEnabled: nextVal });
-                              if (nextVal && !browserNotifyOn) {
-                                await toggleBrowserNotifications();
-                              }
-                            }}
-                            className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border px-2.5 text-xs font-bold whitespace-nowrap transition ${
-                              activeAlertOn
-                                ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
-                                : 'border-[#E5DFD2] bg-white text-[#6B7280]'
-                            }`}
-                          >
-                            {activeAlertOn ? (
-                              <Bell className="h-3.5 w-3.5 text-[#9A7020]" />
-                            ) : (
-                              <BellOff className="h-3.5 w-3.5" />
-                            )}
-                            <span>{t('Alerts', '提醒')}</span>
-                          </button>
-
-                          {/* Reminder (opens clear calendar explanation instead of mystery file download) */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setReminderOpen((v) => !v);
-                              setIcsSavedHint(false);
-                            }}
-                            className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border px-2.5 text-xs font-bold whitespace-nowrap transition ${
-                              reminderOpen
-                                ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
-                                : 'border-[#E5DFD2] bg-white text-[#374151] hover:border-[#C89B3C]'
-                            }`}
-                          >
-                            <CalendarClock className="h-3.5 w-3.5 text-[#9A7020]" />
-                            <span>{t('Reminder', '日历')}</span>
-                          </button>
-                        </div>
-                      ) : (
-                        <div />
-                      )}
-
-                      {/* Save + Delete Buttons */}
-                      <div className="ml-auto flex shrink-0 items-center gap-1.5">
+                  {/* Action Row: Single-row Box/Alerts/Reminder when re-opened + Dirty-gated Save + Delete */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-y border-[#F1EDE4] py-2.5">
+                    {!isFreshCreation ? (
+                      <div className="no-scrollbar flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto">
+                        {/* Box */}
                         <button
                           type="button"
-                          onClick={handleExplicitSave}
-                          className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-[#C89B3C] px-3 text-xs font-bold text-white transition hover:bg-[#B38629]"
-                        >
-                          <Save className="h-3.5 w-3.5" />
-                          <span>{t('Save', '保存')}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteNote(activeNote.id)}
-                          className={`inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 text-xs font-bold transition ${
-                            confirmDeleteId === activeNote.id
-                              ? 'border-red-300 bg-red-600 text-white hover:bg-red-700'
-                              : 'border-[#E5DFD2] bg-white text-[#6B7280] hover:border-red-200 hover:text-red-700'
+                          role="switch"
+                          aria-checked={draftBox}
+                          onClick={() => setDraftBox((v) => !v)}
+                          className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold whitespace-nowrap transition ${
+                            draftBox
+                              ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
+                              : 'border-[#E5DFD2] bg-white text-[#6B7280]'
                           }`}
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>{t('Box', '包字')}</span>
+                          <span
+                            className={`inline-flex h-3.5 w-6 items-center rounded-full transition-colors ${
+                              draftBox ? 'bg-[#C89B3C]' : 'bg-gray-300'
+                            }`}
+                          >
+                            <span
+                              className={`inline-block h-2.5 w-2.5 rounded-full bg-white shadow transition-transform ${
+                                draftBox ? 'translate-x-3' : 'translate-x-0.5'
+                              }`}
+                            />
+                          </span>
+                        </button>
+
+                        {/* Alerts */}
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={draftAlert}
+                          onClick={() => setDraftAlert((v) => !v)}
+                          className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border px-2.5 text-xs font-bold whitespace-nowrap transition ${
+                            draftAlert
+                              ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
+                              : 'border-[#E5DFD2] bg-white text-[#6B7280]'
+                          }`}
+                        >
+                          {draftAlert ? (
+                            <Bell className="h-3.5 w-3.5 text-[#9A7020]" />
+                          ) : (
+                            <BellOff className="h-3.5 w-3.5" />
+                          )}
+                          <span>{t('Alerts', '提醒')}</span>
+                        </button>
+
+                        {/* Scheduled Notification Reminder */}
+                        <button
+                          type="button"
+                          onClick={() => setReminderViewOpen(true)}
+                          className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border px-2.5 text-xs font-bold whitespace-nowrap transition ${
+                            activeNote.reminder?.enabled
+                              ? 'border-[#C89B3C] bg-[#FBF5E6] text-[#4A3C22]'
+                              : 'border-[#E5DFD2] bg-white text-[#374151] hover:border-[#C89B3C]'
+                          }`}
+                        >
+                          <BellRing className="h-3.5 w-3.5 text-[#9A7020]" />
                           <span>
-                            {confirmDeleteId === activeNote.id
-                              ? t('Confirm?', '确认？')
-                              : t('Delete', '删除')}
+                            {activeNote.reminder?.enabled
+                              ? activeNote.reminder.remindTime
+                              : t('Reminder', '定时')}
                           </span>
                         </button>
                       </div>
-                    </div>
-
-                    {/* Clear Calendar Reminder Popover Panel */}
-                    {reminderOpen && !isFreshCreation && (
-                      <div className="rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] p-3 text-xs">
-                        <div className="font-bold text-[#111827]">
-                          {t(
-                            'Add Draw Time to Your Phone Calendar (Wed / Sat / Sun 6:55 PM)',
-                            '把开彩时间加入手机日历（每周三、六、日 18:55 准时提醒）'
-                          )}
-                        </div>
-                        <p className="mt-0.5 text-[#6B7280]">
-                          {t(
-                            'Never miss draw time before betting closes — pick your calendar app:',
-                            '开彩前几分钟手机自动响铃提醒，选择你常用的日历：'
-                          )}
-                        </p>
-                        <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                          <a
-                            href={buildGoogleCalendarUrl({
-                              noteNum: draftNum,
-                              memo: draftMemo,
-                              isZh
-                            })}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#0F1218] px-3 font-bold text-[#F0CB75] transition hover:bg-[#1E2433]"
-                          >
-                            <span>{t('Google Calendar', 'Google 日历（直接添加）')}</span>
-                            <ExternalLink className="h-3 w-3" />
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              downloadDrawReminderIcs({
-                                noteNum: draftNum,
-                                memo: draftMemo,
-                                isZh
-                              });
-                              setIcsSavedHint(true);
-                            }}
-                            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E5DFD2] bg-white px-3 font-bold text-[#374151] transition hover:border-[#C89B3C]"
-                          >
-                            <Download className="h-3 w-3 text-[#9A7020]" />
-                            <span>{t('Apple / Phone Calendar (.ics)', '苹果 / 手机自带日历')}</span>
-                          </button>
-                        </div>
-                        {icsSavedHint && (
-                          <p className="mt-2 font-medium text-[#9A7020]">
-                            {t(
-                              'Calendar file (.ics) saved — tap the downloaded file to add the recurring alarm to your phone Calendar.',
-                              '已生成日历提醒文件（.ics），点开刚刚下载的文件即可把每周提醒加进手机日历。'
-                            )}
-                          </p>
-                        )}
-                      </div>
+                    ) : (
+                      <div />
                     )}
+
+                    {/* Save (disabled when unchanged) + Delete */}
+                    <div className="ml-auto flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={!isDirty}
+                        onClick={handleExplicitSave}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-[#C89B3C] px-3 text-xs font-bold text-white transition hover:bg-[#B38629] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
+                      >
+                        <Save className="h-3.5 w-3.5" />
+                        <span>{t('Save', '保存')}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteNote(activeNote.id)}
+                        className={`inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 text-xs font-bold transition ${
+                          confirmDeleteId === activeNote.id
+                            ? 'border-red-300 bg-red-600 text-white hover:bg-red-700'
+                            : 'border-[#E5DFD2] bg-white text-[#6B7280] hover:border-red-200 hover:text-red-700'
+                        }`}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>
+                          {confirmDeleteId === activeNote.id
+                            ? t('Confirm?', '确认？')
+                            : t('Delete', '删除')}
+                        </span>
+                      </button>
+                    </div>
                   </div>
 
                   {/* Instant 4D Dictionary (top) + 42-Year History & Operator Table + Draw Dates (bottom) */}
@@ -695,6 +674,60 @@ export const NotesPage: React.FC = () => {
           )}
         </div>
       </footer>
+
+      {/* Post-Save Confirmation Dialog: "Set notification reminder for next draw?" */}
+      {savePromptOpen &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-xs"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                returnToNotesMenu(t('Note saved.', '笔记已保存。'));
+              }
+            }}
+          >
+            <div className="w-full max-w-sm rounded-2xl border border-[#E5DFD2] bg-white p-5 shadow-2xl">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FBF5E6] text-[#9A7020]">
+                  <Check className="h-5 w-5" />
+                </span>
+                <h2 className="text-base font-extrabold text-[#111827]">
+                  {t('Note Saved!', '笔记已保存！')}
+                </h2>
+              </div>
+
+              <p className="mt-3 text-xs leading-relaxed text-[#374151] sm:text-sm">
+                {t(
+                  `Would you like us to send a phone notification reminder before the next draw (${formatDrawDate(nextDraw.isoDate, false)})?`,
+                  `是否要在下一个开彩日（${formatDrawDate(nextDraw.isoDate, true)}）发通知提醒您查看这组号码？`
+                )}
+              </p>
+
+              <div className="mt-4 grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    returnToNotesMenu(t('Note saved.', '笔记已保存。'))
+                  }
+                  className="h-10 rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] text-xs font-bold text-[#374151] transition hover:bg-[#F1EDE4] sm:text-sm"
+                >
+                  {t('No, Back to Notes', '不用，返回笔记')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSavePromptOpen(false);
+                    setReminderViewOpen(true);
+                  }}
+                  className="h-10 rounded-xl bg-[#0F1218] text-xs font-bold text-[#F0CB75] transition hover:bg-[#1E2433] sm:text-sm"
+                >
+                  {t('Yes, Set Time', '要，设置时间')}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
 
       <NotebookBackupModal
         open={backupModal.open}

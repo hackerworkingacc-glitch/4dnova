@@ -1,6 +1,7 @@
 import type {
   DualStorageAdapters,
   NoteItem,
+  NoteReminder,
   NotebookMeta,
   NotebookState
 } from '../types/notes.ts';
@@ -36,6 +37,23 @@ export function createEmptyNotebookState(): NotebookState {
   };
 }
 
+function sanitizeReminder(raw: unknown): NoteReminder | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Record<string, unknown>;
+  const drawDate = typeof r.drawDate === 'string' ? r.drawDate.trim() : '';
+  const remindTime = typeof r.remindTime === 'string' ? r.remindTime.trim() : '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(drawDate) || !/^\d{2}:\d{2}$/.test(remindTime)) {
+    return undefined;
+  }
+  const [hh, mm] = remindTime.split(':').map(Number);
+  if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return undefined;
+  return {
+    drawDate,
+    remindTime,
+    enabled: typeof r.enabled === 'boolean' ? r.enabled : true
+  };
+}
+
 function sanitizeNoteItem(raw: unknown): NoteItem | null {
   if (!raw || typeof raw !== 'object') return null;
   const item = raw as Record<string, unknown>;
@@ -43,12 +61,14 @@ function sanitizeNoteItem(raw: unknown): NoteItem | null {
   if (!id) return null;
   const createdAt = typeof item.createdAt === 'number' && Number.isFinite(item.createdAt) ? item.createdAt : Date.now();
   const updatedAt = typeof item.updatedAt === 'number' && Number.isFinite(item.updatedAt) ? item.updatedAt : createdAt;
+  const reminder = sanitizeReminder(item.reminder);
   return {
     id,
     num: normalizeNoteNum(typeof item.num === 'string' ? item.num : ''),
     note: sanitizeNoteMemo(typeof item.note === 'string' ? item.note : ''),
     boxEnabled: typeof item.boxEnabled === 'boolean' ? item.boxEnabled : true,
     alertEnabled: typeof item.alertEnabled === 'boolean' ? item.alertEnabled : true,
+    ...(reminder ? { reminder } : {}),
     createdAt,
     updatedAt
   };

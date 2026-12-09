@@ -74,7 +74,7 @@ interface NotesContextValue {
   createNote: (initial?: { num?: string; note?: string }) => string;
   updateNote: (
     id: string,
-    patch: Partial<Pick<NoteItem, 'num' | 'note' | 'boxEnabled' | 'alertEnabled'>>
+    patch: Partial<Pick<NoteItem, 'num' | 'note' | 'boxEnabled' | 'alertEnabled' | 'reminder'>>
   ) => void;
   deleteNote: (id: string) => void;
   ensureVaultCreated: () => Promise<{ vaultId: string; vaultKeyB64: string }>;
@@ -411,7 +411,7 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const updateNote = useCallback(
     (
       id: string,
-      patch: Partial<Pick<NoteItem, 'num' | 'note' | 'boxEnabled' | 'alertEnabled'>>
+      patch: Partial<Pick<NoteItem, 'num' | 'note' | 'boxEnabled' | 'alertEnabled' | 'reminder'>>
     ) => {
       commitState((prev) => ({
         ...prev,
@@ -423,6 +423,13 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 ...(patch.note !== undefined ? { note: sanitizeNoteMemo(patch.note) } : {}),
                 ...(patch.boxEnabled !== undefined ? { boxEnabled: patch.boxEnabled } : {}),
                 ...(patch.alertEnabled !== undefined ? { alertEnabled: patch.alertEnabled } : {}),
+                ...('reminder' in patch
+                  ? patch.reminder
+                    ? { reminder: patch.reminder }
+                    : {}
+                  : n.reminder
+                    ? { reminder: n.reminder }
+                    : {}),
                 updatedAt: Date.now()
               }
             : n

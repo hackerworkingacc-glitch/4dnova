@@ -288,7 +288,7 @@ function getFirestoreAccessToken() {
     var claim = Utilities.base64EncodeWebSafe(
       JSON.stringify({
         iss: saEmail,
-        scope: 'https://www.googleapis.com/auth/datastore',
+        scope: 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging',
         aud: 'https://oauth2.googleapis.com/token',
         exp: nowSec + 3600,
         iat: nowSec
@@ -600,6 +600,121 @@ function triggerDailyArchive() {
 }
 
 /**
+ * Function 4 — Scheduled Notebook Draw Reminder Push (`processScheduledDrawReminders`):
+ *   - Runs every 5 minutes, checks `draw_reminders` where `sent == false` and `remindAtMs <= now`.
+ *   - Sends FCM Web Push HTTP v1 notification and marks `sent = true`.
+ */
+function processScheduledDrawReminders() {
+  var token = getFirestoreAccessToken();
+  var queryUrl =
+    'https://firestore.googleapis.com/v1/projects/' +
+    FIREBASE_PROJECT_ID +
+    '/databases/(default)/documents:runQuery';
+
+  var queryResp = UrlFetchApp.fetch(queryUrl, {
+    method: 'post',
+    muteHttpExceptions: true,
+    contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + token },
+    payload: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId: 'draw_reminders' }],
+        where: {
+          fieldFilter: {
+            field: { fieldPath: 'sent' },
+            op: 'EQUAL',
+            value: { booleanValue: false }
+          }
+        },
+        limit: 100
+      }
+    })
+  });
+
+  if (queryResp.getResponseCode() < 200 || queryResp.getResponseCode() >= 300) {
+    Logger.log('draw_reminders query error: ' + queryResp.getContentText());
+    return;
+  }
+
+  var rows = JSON.parse(queryResp.getContentText());
+  if (!Array.isArray(rows) || rows.length === 0) return;
+
+  var nowMs = Date.now();
+  var staleCutoffMs = nowMs - 6 * 60 * 60 * 1000;
+  var fcmUrl =
+    'https://fcm.googleapis.com/v1/projects/' +
+    FIREBASE_PROJECT_ID +
+    '/messages:send';
+
+  for (var i = 0; i < rows.length; i++) {
+    var doc = rows[i].document;
+    if (!doc || !doc.fields) continue;
+
+    var f = doc.fields;
+    var remindAtMs = Number(
+      (f.remindAtMs && (f.remindAtMs.integerValue || f.remindAtMs.doubleValue)) || 0
+    );
+    if (!remindAtMs || remindAtMs > nowMs) continue;
+
+    var fcmToken = (f.token && f.token.stringValue) || '';
+    var noteId = (f.noteId && f.noteId.stringValue) || '';
+    var noteNum = (f.noteNum && f.noteNum.stringValue) || '';
+    var noteMemo = (f.noteMemo && f.noteMemo.stringValue) || '';
+    var lang = (f.lang && f.lang.stringValue) || 'en';
+
+    if (fcmToken && remindAtMs >= staleCutoffMs) {
+      var isZh = lang === 'zh';
+      var title = isZh
+        ? '4D星耀 · 开彩前提醒'
+        : '4DNova · Draw Day Reminder';
+      var numPart = noteNum ? noteNum + ' ' : '';
+      var body = isZh
+        ? '今日开彩！记得查看你记下的 ' + numPart + (noteMemo ? '（' + noteMemo + '）' : '')
+        : 'Draw day today! Check your note: ' + numPart + (noteMemo ? '(' + noteMemo + ')' : '');
+      var targetUrl = (isZh ? '/zh-cn/notes' : '/notes') + (noteId ? '?id=' + encodeURIComponent(noteId) : '');
+
+      var fcmResp = UrlFetchApp.fetch(fcmUrl, {
+        method: 'post',
+        muteHttpExceptions: true,
+        contentType: 'application/json',
+        headers: { Authorization: 'Bearer ' + token },
+        payload: JSON.stringify({
+          message: {
+            token: fcmToken,
+            data: {
+              title: title,
+              body: body,
+              url: targetUrl,
+              tag: '4dnova-reminder-' + noteId
+            },
+            webpush: {
+              headers: { Urgency: 'high' },
+              fcm_options: { link: targetUrl }
+            }
+          }
+        })
+      });
+      var fcmCode = fcmResp.getResponseCode();
+      if (fcmCode >= 500) {
+        Logger.log('FCM transient 5xx (' + fcmCode + '), will retry next run');
+        continue;
+      }
+    }
+
+    var patchUrl = 'https://firestore.googleapis.com/v1/' + doc.name + '?updateMask.fieldPaths=sent';
+    UrlFetchApp.fetch(patchUrl, {
+      method: 'patch',
+      muteHttpExceptions: true,
+      contentType: 'application/json',
+      headers: { Authorization: 'Bearer ' + token },
+      payload: JSON.stringify({
+        fields: { sent: { booleanValue: true } }
+      })
+    });
+  }
+}
+
+/**
  * ONE-CLICK SETUP:
  * Select `installAllTriggers` in the Apps Script toolbar and click Run ONCE!
  * It will:
@@ -614,7 +729,8 @@ function installAllTriggers() {
     if (
       fn === 'triggerDailyArchive' ||
       fn === 'checkAndArchiveIfComplete' ||
-      fn === 'syncLiveToFirestore'
+      fn === 'syncLiveToFirestore' ||
+      fn === 'processScheduledDrawReminders'
     ) {
       ScriptApp.deleteTrigger(triggers[i]);
     }
@@ -625,6 +741,9 @@ function installAllTriggers() {
 
   // 2. Smart Completion Archiver: every 5 minutes (exits immediately outside 19:45-23:00 MYT)
   ScriptApp.newTrigger('checkAndArchiveIfComplete').timeBased().everyMinutes(5).create();
+
+  // 3. Scheduled Notebook Draw Reminder Pusher: every 5 minutes
+  ScriptApp.newTrigger('processScheduledDrawReminders').timeBased().everyMinutes(5).create();
 
   // 3. Immediately seed current draws into Firestore right now
   forceSyncAllRegionsToFirestore();
