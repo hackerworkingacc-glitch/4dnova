@@ -565,7 +565,12 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     try {
       const user = await signInWithGooglePopupOrRedirect();
       if (!user) return;
-      const remote = await pullGoogleUserState(user.uid);
+      let remote: NotebookState | null = null;
+      try {
+        remote = await pullGoogleUserState(user.uid);
+      } catch {
+        // Proceed with local state if remote doc cannot be read yet; cloud sync below will retry
+      }
       const latest = stateRef.current;
       let next = remote ? mergeNotebookStates(latest, remote) : { ...latest };
       next = {
@@ -579,15 +584,19 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       stateRef.current = next;
       setState(next);
       await saveDualNotebook(next);
-      const syncedAt = await syncNotebookToCloud(next);
-      if (syncedAt > 0) {
-        const withTs: NotebookState = {
-          ...stateRef.current,
-          meta: { ...stateRef.current.meta, lastSyncedAt: syncedAt }
-        };
-        stateRef.current = withTs;
-        setState(withTs);
-        await saveDualNotebook(withTs);
+      try {
+        const syncedAt = await syncNotebookToCloud(next);
+        if (syncedAt > 0) {
+          const withTs: NotebookState = {
+            ...stateRef.current,
+            meta: { ...stateRef.current.meta, lastSyncedAt: syncedAt }
+          };
+          stateRef.current = withTs;
+          setState(withTs);
+          await saveDualNotebook(withTs);
+        }
+      } catch {
+        setSyncError('sync_failed');
       }
     } finally {
       linkingGoogleRef.current = false;

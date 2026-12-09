@@ -264,14 +264,33 @@ export const NotebookBackupModal: React.FC<NotebookBackupModalProps> = ({
         type: 'ok',
         text: t('Google account linked! Your notes are safely backed up.', '已绑定 Google 账号！笔记已安全同步到云端。')
       });
-    } catch {
-      setStatusMsg({
-        type: 'err',
-        text: t(
-          'Google sign-in was cancelled or unavailable. You can choose "Other" to save a QR Code instead.',
-          'Google 登录已取消或暂不可用，你可以选择「其他方式」保存恢复二维码，一样不会丢。'
-        )
-      });
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        setStatusMsg({
+          type: 'err',
+          text: t(
+            'Google sign-in window was closed before finishing. Please try again or choose QR Code backup.',
+            '你关闭了 Google 登录窗口，请重试或改用「恢复二维码」备份。'
+          )
+        });
+      } else if (code === 'auth/unauthorized-domain') {
+        setStatusMsg({
+          type: 'err',
+          text: t(
+            `This domain (${window.location.hostname}) is not authorized in Firebase Authentication settings.`,
+            `当前域名（${window.location.hostname}）尚未加入 Firebase 登录白名单。`
+          )
+        });
+      } else {
+        setStatusMsg({
+          type: 'err',
+          text: t(
+            `Google sign-in failed${code ? ` (${code})` : ''}. You can choose "Other" to save a QR Code instead.`,
+            `Google 登录暂不可用${code ? `（${code}）` : ''}，你可以选择「其他方式」保存恢复二维码，一样不会丢。`
+          )
+        });
+      }
     } finally {
       setGoogleBusy(false);
     }

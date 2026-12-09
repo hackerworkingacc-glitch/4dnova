@@ -1,7 +1,9 @@
 import { getFirebaseApp, getFirebaseDb } from './firebase';
 import { buildReminderDocId, computeMytReminderEpochMs } from '../utils/reminderTime';
 
-const VAPID_KEY = (import.meta.env.VITE_FIREBASE_VAPID_KEY || '').trim();
+const DEFAULT_VAPID_KEY =
+  'BEIv33hI-t1vweR5qsWuRlxgSkpG8_PD33n1aY4Zh-2cYeVOLRKEon0dLDFj4vSzE1ZMRaUMX1VxH4CilWW3Xe8';
+const VAPID_KEY = (import.meta.env.VITE_FIREBASE_VAPID_KEY || DEFAULT_VAPID_KEY).trim();
 
 export interface WebPushEnvStatus {
   supported: boolean;
