@@ -1,3 +1,5 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const BASE_URL = 'https://dresults-4f6ef.web.app';
 
 const MONTHS = {
@@ -231,14 +233,19 @@ function parseLegacyHtmlBlock(htmlStr, opCode, isoDate) {
   };
 }
 
-async function fetchJsonSafe(url) {
-  try {
-    const res = await fetch(url, { headers: { Accept: 'application/json' } });
-    if (!res.ok) return null;
-    return await res.json();
-  } catch {
-    return null;
+async function fetchJsonSafe(url, retries = 1) {
+  for (let i = 0; i <= retries; i += 1) {
+    try {
+      const res = await fetch(url, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(6000)
+      });
+      if (res.ok) return await res.json();
+    } catch {
+      // retry once cleanly on transient network/cold blip
+    }
   }
+  return null;
 }
 
 async function fetchOperatorResult(db, opCode, requestedIsoDate) {
@@ -320,18 +327,29 @@ async function fetchOperatorResult(db, opCode, requestedIsoDate) {
   };
 }
 
-async function fetchBufferSafe(url) {
-  try {
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    return Buffer.from(await res.arrayBuffer());
-  } catch {
-    return null;
+async function fetchBufferSafe(url, retries = 1) {
+  for (let i = 0; i <= retries; i += 1) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+      if (res.ok) return Buffer.from(await res.arrayBuffer());
+    } catch {
+      // retry once cleanly on transient network/cold blip
+    }
   }
+  return null;
 }
 
 function getArtManifestCached() {
   if (!manifestPromise) {
+    const localFile = path.join(__dirname, 'dict-art-manifest.json');
+    if (fs.existsSync(localFile)) {
+      try {
+        manifestPromise = Promise.resolve(JSON.parse(fs.readFileSync(localFile, 'utf8')));
+        return manifestPromise;
+      } catch {
+        manifestPromise = null;
+      }
+    }
     manifestPromise = fetchJsonSafe(`${BASE_URL}/data/dict-art-manifest.json`).then((m) => {
       if (!m) manifestPromise = null;
       return m;

@@ -125,13 +125,16 @@ exports.shareOg = onRequest(
         return;
       }
 
-      // /s/img/hist/:num[/OPS-Y-m].jpg
-      const imgHistMatch = stripped.match(/^\/img\/hist\/(\d{4})(?:\/([A-Za-z]{1,11})-(\d{1,2})-(s|p))?\.jpg$/);
+      // /s/img/hist/:num[/OPS-Y-m[-v2]].jpg
+      const imgHistMatch = stripped.match(/^\/img\/hist\/(\d{4})(?:\/([A-Za-z]{1,11})-(\d{1,2})-(s|p)(?:-v\d+)?)?\.jpg$/);
       if (imgHistMatch) {
         const num = imgHistMatch[1];
         const spec = parseHistSpec(imgHistMatch[2], imgHistMatch[3], imgHistMatch[4]);
-        const stats = await fetchHistoryPreview(num, spec);
-        const buf = await renderHistoryOgJpg({ num, stats, isZh });
+        const [dictRes, stats] = await Promise.all([
+          fetchDictPreview(num, true),
+          fetchHistoryPreview(num, spec)
+        ]);
+        const buf = await renderHistoryOgJpg({ num, items: dictRes.items, stats, isZh });
         res.set('Content-Type', 'image/jpeg');
         res.set('Cache-Control', 'public, max-age=300, s-maxage=3600');
         res.status(200).send(buf);
@@ -208,8 +211,8 @@ exports.shareOg = onRequest(
         return;
       }
 
-      // /s/hist/:num[/OPS-Y-m]
-      const pageHistMatch = stripped.match(/^\/hist\/(\d{4})(?:\/([A-Za-z]{1,11})-(\d{1,2})-(s|p))?$/);
+      // /s/hist/:num[/OPS-Y-m[-v2]]
+      const pageHistMatch = stripped.match(/^\/hist\/(\d{4})(?:\/([A-Za-z]{1,11})-(\d{1,2})-(s|p)(?:-v\d+)?)?$/);
       if (pageHistMatch) {
         const num = pageHistMatch[1];
         const spec = parseHistSpec(pageHistMatch[2], pageHistMatch[3], pageHistMatch[4]);
@@ -242,8 +245,8 @@ exports.shareOg = onRequest(
           ? `${opSummary ? `${opSummary}。` : ''}最近开出：${stats ? stats.lastDate : '—'}。点击查看完整历年开彩走势。`
           : `${opSummary ? `${opSummary}. ` : ''}Last hit: ${stats ? stats.lastDate : '—'}. Tap to inspect full 4D history.`;
 
-        const imageUrl = `${BASE_URL}/s/img/hist/${num}/${spec.slug}.jpg?lang=${langKey}`;
-        const canonicalUrl = `${BASE_URL}/${langPrefix}s/hist/${num}/${spec.slug}`;
+        const imageUrl = `${BASE_URL}/s/img/hist/${num}/${spec.slug}-v2.jpg?lang=${langKey}`;
+        const canonicalUrl = `${BASE_URL}/${langPrefix}s/hist/${num}/${spec.slug}-v2`;
         const redirectUrl = `${BASE_URL}/${langPrefix}4d-history/${num}?ops=${spec.ops.join(',')}&y=${spec.years}&m=${spec.mode}`;
 
         res.set('Content-Type', 'text/html; charset=utf-8');

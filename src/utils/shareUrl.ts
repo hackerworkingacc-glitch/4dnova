@@ -69,5 +69,5 @@ export function buildHistShareUrl(
   const opsSlug = (orderedOps.length > 0 ? orderedOps : WEST_MY_OPS).join('');
   const years = opts.years && opts.years > 0 ? Math.min(42, Math.floor(opts.years)) : 0;
   const modeChar = opts.mode === 'perm' ? 'p' : 's';
-  return `${OG_SHARE_ORIGIN}${prefix}/s/hist/${num4d}/${opsSlug}-${years}-${modeChar}`;
+  return `${OG_SHARE_ORIGIN}${prefix}/s/hist/${num4d}/${opsSlug}-${years}-${modeChar}-v2`;
 }

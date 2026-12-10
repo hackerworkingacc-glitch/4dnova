@@ -420,7 +420,19 @@ async function renderDictOgJpg({ num, items, isZh }) {
   return pipeline.resize(1200, 630).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
 }
 
-async function renderHistoryOgJpg({ num, stats, isZh }) {
+async function renderHistoryOgJpg({ num, items, stats, isZh }) {
+  const cols = (items || []).slice(0, 4);
+  const startX = 38;
+  const colGap = 16;
+  const dictColW = 269; // 4 * 269 + 3 * 16 = 1124 (x: 38..1162)
+  const dictCardTop = 104;
+  const dictCardH = 294;
+  const illSize = 192;
+  const illPadX = 38; // (269 - 192) / 2 ≈ 38.5
+
+  // Render 4 cropped Nanyang sprite illustrations in parallel
+  const illBuffers = await Promise.all(cols.map((it) => renderRoundedIllustPng(it, illSize)));
+
   const opCounts = (stats && Array.isArray(stats.opCounts) && stats.opCounts.length > 0)
     ? stats.opCounts
     : [
@@ -435,32 +447,28 @@ async function renderHistoryOgJpg({ num, stats, isZh }) {
   const mode = (stats && stats.mode) === 'perm' ? 'perm' : 'straight';
   const totalHits = stats ? stats.totalHits : 0;
   const lastDate = stats ? stats.lastDate : '—';
-  const lastOpCode = stats && stats.lastOpMeta ? stats.lastOpMeta.code : '';
-  const lastOpLabel = lastOpCode && OP_STD_MAP[lastOpCode]
-    ? (isZh ? OP_STD_MAP[lastOpCode].zh : OP_STD_MAP[lastOpCode].en)
-    : '';
 
   const durationZh = years > 0
     ? `近 ${years} 年`
-    : (earliestYear === 1985 ? '全部 42 年' : `全部 (${earliestYear}–${currentYear})`);
+    : (earliestYear === 1985 ? '全部 42 年' : `全部 ${earliestYear}–${currentYear}`);
   const durationEn = years > 0
     ? `Last ${years} ${years === 1 ? 'Year' : 'Years'}`
     : (earliestYear === 1985 ? 'All 42 Years' : `All Time · ${earliestYear}–${currentYear}`);
 
-  const modeZh = mode === 'perm' ? '包字 / 跳字' : '正字直选';
+  const modeZh = mode === 'perm' ? '包字/跳字' : '正字直选';
   const modeEn = mode === 'perm' ? 'Box / Perm' : 'Straight Match';
 
-  // Horizontal table sizing (cut into exactly nCols equal columns across 1124px)
+  // Horizontal N-column table below the 4 illustrations
   const tableX = 38;
-  const tableY = 204;
+  const tableY = 410;
   const tableW = 1124;
-  const tableH = 324;
+  const tableH = 136;
   const colW = tableW / nCols;
-  const headerH = 92;
+  const tableHeaderH = 48;
 
   const useCompactName = nCols >= 7;
-  const nameFontSize = nCols >= 10 ? 16 : nCols >= 8 ? 18 : nCols >= 6 ? 21 : 25;
-  const countFontSize = nCols >= 10 ? 48 : nCols >= 8 ? 60 : nCols >= 6 ? 72 : nCols >= 4 ? 88 : 104;
+  const nameFontSize = nCols >= 10 ? 16 : nCols >= 8 ? 18 : nCols >= 6 ? 20 : 22;
+  const countFontSize = nCols >= 10 ? 38 : nCols >= 8 ? 44 : nCols >= 6 ? 48 : 54;
 
   const colSegmentsSvg = opCounts
     .map((entry, idx) => {
@@ -475,32 +483,28 @@ async function renderHistoryOgJpg({ num, stats, isZh }) {
       const isAlt = idx % 2 === 1;
       const hits = entry.count || 0;
 
-      // Top rounded corners for first/last column header mask visual
-      const topLeftClip = idx === 0;
-      const topRightClip = idx === nCols - 1;
       const divHeader = idx > 0
-        ? `<line x1="${cx.toFixed(2)}" y1="${tableY + 12}" x2="${cx.toFixed(2)}" y2="${tableY + headerH - 12}" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>`
+        ? `<line x1="${cx.toFixed(2)}" y1="${tableY + 10}" x2="${cx.toFixed(2)}" y2="${tableY + tableHeaderH - 8}" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>`
         : '';
       const divBody = idx > 0
-        ? `<line x1="${cx.toFixed(2)}" y1="${tableY + headerH}" x2="${cx.toFixed(2)}" y2="${tableY + tableH}" stroke="#E5DFD2" stroke-width="1.5"/>`
+        ? `<line x1="${cx.toFixed(2)}" y1="${tableY + tableHeaderH}" x2="${cx.toFixed(2)}" y2="${tableY + tableH}" stroke="#E5DFD2" stroke-width="1.5"/>`
         : '';
 
       return `
-      <!-- Column ${idx + 1}: ${entry.code} -->
+      <!-- Horizontal Column ${idx + 1}: ${entry.code} -->
       ${
         isAlt
-          ? `<rect x="${cx.toFixed(2)}" y="${tableY + headerH}" width="${colW.toFixed(2)}" height="${tableH - headerH - 2}" fill="#FAF8F4"/>`
+          ? `<rect x="${cx.toFixed(2)}" y="${tableY + tableHeaderH}" width="${colW.toFixed(2)}" height="${tableH - tableHeaderH - 2}" fill="#FAF8F4"/>`
           : ''
       }
-      <rect x="${cx.toFixed(2)}" y="${tableY}" width="${colW.toFixed(2)}" height="8" fill="${meta.accentHex}"/>
-      ${topLeftClip ? `<rect x="${cx.toFixed(2)}" y="${tableY}" width="16" height="16" fill="#0F1218" opacity="0"/>` : ''}
+      <rect x="${cx.toFixed(2)}" y="${tableY}" width="${colW.toFixed(2)}" height="6" fill="${meta.accentHex}"/>
       ${divHeader}
       ${divBody}
-      <text x="${centerX.toFixed(2)}" y="${tableY + 58}" text-anchor="middle" font-family="${FONT_STACK}" font-size="${nameFontSize}" font-weight="800" fill="#FFFFFF">${esc(opName)}</text>
-      <text x="${centerX.toFixed(2)}" y="${tableY + headerH + (tableH - headerH) * 0.57}" text-anchor="middle" font-family="${MONO_STACK}" font-size="${countFontSize}" font-weight="800" fill="${hits > 0 ? '#0F1218' : '#9CA3AF'}">${hits}</text>
+      <text x="${centerX.toFixed(2)}" y="${tableY + 34}" text-anchor="middle" font-family="${FONT_STACK}" font-size="${nameFontSize}" font-weight="800" fill="#FFFFFF">${esc(opName)}</text>
+      <text x="${centerX.toFixed(2)}" y="${tableY + tableHeaderH + (nCols <= 6 ? 56 : 62)}" text-anchor="middle" font-family="${MONO_STACK}" font-size="${countFontSize}" font-weight="800" fill="${hits > 0 ? '#0F1218' : '#9CA3AF'}">${hits}</text>
       ${
         nCols <= 6
-          ? `<text x="${centerX.toFixed(2)}" y="${tableY + headerH + (tableH - headerH) * 0.80}" text-anchor="middle" font-family="${FONT_STACK}" font-size="18" font-weight="700" fill="${hits > 0 ? '#6B7280' : '#B5B8BF'}">${isZh ? '累计中奖 (次)' : (hits === 1 ? 'Total Hit' : 'Total Hits')}</text>`
+          ? `<text x="${centerX.toFixed(2)}" y="${tableY + tableHeaderH + 78}" text-anchor="middle" font-family="${FONT_STACK}" font-size="14" font-weight="700" fill="${hits > 0 ? '#6B7280' : '#B5B8BF'}">${isZh ? '开彩总数 (次)' : (hits === 1 ? 'Total Hit' : 'Total Hits')}</text>`
           : ''
       }`;
     })
@@ -510,62 +514,87 @@ async function renderHistoryOgJpg({ num, stats, isZh }) {
 <svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <clipPath id="histTableClip">
-      <rect x="${tableX}" y="${tableY}" width="${tableW}" height="${tableH}" rx="18"/>
+      <rect x="${tableX}" y="${tableY}" width="${tableW}" height="${tableH}" rx="16"/>
     </clipPath>
   </defs>
 
   <rect width="1200" height="630" fill="#F7F5F0"/>
-  <rect x="24" y="16" width="1152" height="598" rx="22" fill="#FFFFFF" stroke="#E5DFD2" stroke-width="2"/>
+  <rect x="24" y="14" width="1152" height="602" rx="22" fill="#FFFFFF" stroke="#E5DFD2" stroke-width="2"/>
 
-  <!-- Header with Duration inside Main Title -->
-  <path d="M24 38 C24 25 36 16 50 16 L1150 16 C1164 16 1176 25 1176 38 L1176 114 L24 114 Z" fill="#0F1218"/>
-  <rect x="38" y="28" width="156" height="72" rx="14" fill="#C89B3C"/>
-  <text x="116" y="80" text-anchor="middle" font-family="${MONO_STACK}" font-size="48" font-weight="800" letter-spacing="3" fill="#0F1218">${esc(num)}</text>
-  <text x="214" y="61" font-family="${FONT_STACK}" font-size="31" font-weight="800" fill="#FFFFFF">${esc(
+  <!-- Header with Duration annotated cleanly in Main Title -->
+  <path d="M24 36 C24 23 36 14 50 14 L1150 14 C1164 14 1176 23 1176 36 L1176 94 L24 94 Z" fill="#0F1218"/>
+  <rect x="38" y="24" width="144" height="60" rx="14" fill="#C89B3C"/>
+  <text x="110" y="69" text-anchor="middle" font-family="${MONO_STACK}" font-size="44" font-weight="800" letter-spacing="3" fill="#0F1218">${esc(num)}</text>
+  <text x="200" y="52" font-family="${FONT_STACK}" font-size="30" font-weight="800" fill="#FFFFFF">${esc(
     isZh
-      ? `${num} · 历年开彩总数统计（${durationZh}）`
+      ? `${num} · 历年开彩统计（${durationZh}）`
       : `4D History · ${num} (${durationEn})`
   )}</text>
-  <text x="214" y="94" font-family="${FONT_STACK}" font-size="20" font-weight="700" fill="#E6B958">${esc(
+  <text x="200" y="80" font-family="${FONT_STACK}" font-size="18" font-weight="700" fill="#E6B958">${esc(
     isZh
-      ? `${modeZh} · 已选 ${nCols} 家万字机构 · 累计共开出 ${totalHits} 次`
-      : `${modeEn} · ${nCols} Selected ${nCols === 1 ? 'Operator' : 'Operators'} · ${totalHits} Combined Hits`
+      ? `${modeZh} · 已选 ${nCols} 家机构 · 总计 ${totalHits} 次${lastDate !== '—' ? ` · 最近 ${lastDate}` : ''}`
+      : `${modeEn} · ${nCols} Selected ${nCols === 1 ? 'Op' : 'Ops'} · ${totalHits} Hits${lastDate !== '—' ? ` · Last ${lastDate}` : ''}`
   )}</text>
 
-  <!-- Summary Status Pills Above Horizontal Table -->
-  <rect x="38" y="132" width="548" height="54" rx="14" fill="#FAF8F4" stroke="#E5DFD2" stroke-width="1.5"/>
-  <text x="58" y="166" font-family="${FONT_STACK}" font-size="20" font-weight="800" fill="#374151">${esc(
-    isZh ? `${modeZh} · ${durationZh}总计：` : `${modeEn} · Total:`
-  )}</text>
-  <text x="566" y="168" text-anchor="end" font-family="${MONO_STACK}" font-size="28" font-weight="800" fill="#0F1218">${esc(
-    isZh ? `${totalHits} 次` : `${totalHits} Hits`
-  )}</text>
+  <!-- Row 1: 4 Equal Illustrated Dictionary Columns (Matches 4D Dictionary fit) -->
+  ${cols
+    .map((item, idx) => {
+      const cx = startX + idx * (dictColW + colGap);
+      const title = isZh ? item.zh : item.en;
+      const primaryLines = wrapTextLines(isZh ? item.meaningZh : item.meaningEn, 14);
+      const subLines = wrapTextLines(isZh ? item.meaningEn : item.meaningZh, 20);
+      const hasIll = Boolean(illBuffers[idx]);
 
-  <rect x="606" y="132" width="556" height="54" rx="14" fill="#FBF5E6" stroke="#C89B3C" stroke-opacity="0.4" stroke-width="1.5"/>
-  <text x="884" y="166" text-anchor="middle" font-family="${FONT_STACK}" font-size="20" font-weight="800" fill="#4A3C22">${esc(
-    lastDate !== '—'
-      ? (isZh
-          ? `最近一次开出：${lastDate}${lastOpLabel ? ` · ${lastOpLabel}` : ''}`
-          : `Last Hit: ${lastDate}${lastOpLabel ? ` · ${lastOpLabel}` : ''}`)
-      : (isZh ? `${durationZh}内暂未开出` : `No hits in ${durationEn}`)
-  )}</text>
+      return `
+      <g transform="translate(${cx}, ${dictCardTop})">
+        <rect x="0" y="0" width="${dictColW}" height="${dictCardH}" rx="16" fill="#FAF8F4" stroke="#E5DFD2" stroke-width="2"/>
+        <circle cx="18" cy="20" r="6" fill="${item.dot}"/>
+        <text x="30" y="26" font-family="${FONT_STACK}" font-size="19" font-weight="800" fill="#111827">${esc(title)}</text>
+        <rect x="${dictColW - 68}" y="8" width="56" height="24" rx="7" fill="#0F1218"/>
+        <text x="${dictColW - 40}" y="25" text-anchor="middle" font-family="${MONO_STACK}" font-size="15" font-weight="800" fill="#E6B958">${esc(item.n)}</text>
 
-  <!-- Horizontal N-Column Table (1..11 equal segments) -->
+        <rect x="${illPadX}" y="38" width="${illSize}" height="${illSize}" rx="12" fill="#F3EAD3" stroke="#E6DCC6" stroke-width="1.5"/>
+        ${
+          !hasIll
+            ? `<text x="${dictColW / 2}" y="142" text-anchor="middle" font-family="${MONO_STACK}" font-size="36" font-weight="800" fill="#9A7020">${esc(item.n)}</text>`
+            : ''
+        }
+
+        <line x1="14" y1="238" x2="${dictColW - 14}" y2="238" stroke="#E5DFD2" stroke-width="1.5"/>
+        <text x="${dictColW / 2}" y="265" text-anchor="middle" font-family="${FONT_STACK}" font-size="${primaryLines.length > 1 ? 19 : 22}" font-weight="800" fill="#0F1218">${esc(primaryLines[0])}</text>
+        ${primaryLines[1] ? `<text x="${dictColW / 2}" y="286" text-anchor="middle" font-family="${FONT_STACK}" font-size="18" font-weight="800" fill="#0F1218">${esc(primaryLines[1])}</text>` : `<text x="${dictColW / 2}" y="286" text-anchor="middle" font-family="${FONT_STACK}" font-size="14" font-weight="600" fill="#6B7280">${esc(subLines[0] || '')}</text>`}
+      </g>`;
+    })
+    .join('')}
+
+  <!-- Row 2: Horizontal N-Column Operator Total Hits Table -->
   <g clip-path="url(#histTableClip)">
     <rect x="${tableX}" y="${tableY}" width="${tableW}" height="${tableH}" fill="#FFFFFF"/>
-    <rect x="${tableX}" y="${tableY}" width="${tableW}" height="${headerH}" fill="#0F1218"/>
+    <rect x="${tableX}" y="${tableY}" width="${tableW}" height="${tableHeaderH}" fill="#0F1218"/>
     ${colSegmentsSvg}
   </g>
-  <rect x="${tableX}" y="${tableY}" width="${tableW}" height="${tableH}" rx="18" fill="none" stroke="#D5CCB8" stroke-width="2"/>
+  <rect x="${tableX}" y="${tableY}" width="${tableW}" height="${tableH}" rx="16" fill="none" stroke="#D5CCB8" stroke-width="2"/>
 
   <!-- Footer -->
-  <rect x="38" y="548" width="1124" height="46" rx="12" fill="#0F1218"/>
-  <polygon points="66,559 69,568 78,571 69,574 66,583 63,574 54,571 63,568" fill="#E6B958"/>
-  <text x="90" y="578" font-family="${FONT_STACK}" font-size="19" font-weight="800" fill="#E6B958">${isZh ? '4D星耀 · 42年历年开彩数据库 (1985–2026)' : '4DNova · 42-Year 4D Draw Archive (1985–2026)'}</text>
-  <text x="1142" y="578" text-anchor="end" font-family="${MONO_STACK}" font-size="18" font-weight="700" fill="#D1D5DB">dresults-4f6ef.web.app</text>
+  <rect x="38" y="558" width="1124" height="44" rx="12" fill="#0F1218"/>
+  <polygon points="66,568 69,577 78,580 69,583 66,592 63,583 54,580 63,577" fill="#E6B958"/>
+  <text x="90" y="587" font-family="${FONT_STACK}" font-size="19" font-weight="800" fill="#E6B958">${isZh ? '4D星耀 · 万字图解 &amp; 42年历年开彩数据库' : '4DNova · Illustrated 4D Dictionary &amp; 42-Year History'}</text>
+  <text x="1142" y="587" text-anchor="end" font-family="${MONO_STACK}" font-size="18" font-weight="700" fill="#D1D5DB">dresults-4f6ef.web.app</text>
 </svg>`;
 
-  return sharp(Buffer.from(svg)).resize(1200, 630).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
+  const composites = [];
+  for (let idx = 0; idx < cols.length; idx += 1) {
+    if (illBuffers[idx]) {
+      const cx = startX + idx * (dictColW + colGap) + illPadX;
+      composites.push({ input: illBuffers[idx], top: dictCardTop + 38, left: cx });
+    }
+  }
+
+  let pipeline = sharp(Buffer.from(svg));
+  if (composites.length > 0) {
+    pipeline = pipeline.composite(composites);
+  }
+  return pipeline.resize(1200, 630).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
 }
 
 module.exports = {
