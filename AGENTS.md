@@ -176,7 +176,11 @@ See `DESIGN.md` for full design tokens (Warm Alabaster `#F7F5F0`, White `#FFFFFF
 - **2026-12-08 (`eb291bd`)**: Added `MultiSelectLogoDropdown`, default `8888` on Dictionary, and 7 UX & data polish fixes.
 - **2026-12-08 (`8053f11`, `fdf24b2`)**: Mobile 390px polish, symmetrical grids, sticky tabs overhaul, removed Dream Decoder & redundant date dropdowns.
 - **2026-12-08 (`a26eb24`, `e1743a8`, `6cf5f10`)**: Completed 100% of 31,000 bilingual dictionary entries and 100% of 4K Nanyang illustrations (1,009 sheets, 18,865 cropped concepts) + click-to-zoom lightbox (`508e4a5`).
-- **2026-12-07 (`93ec6ea`, `e24e93c`)**: Removed YouTube embed from Cambodia tab; isolated West MY `LIVE` badge from Cambodia `G`.
+- **2026-12-10 (`c5c5b2c`)**:
+  - **Dictionary Art Override Pipeline (`src/constants/dictOverrides.ts`, `functions/dictOverrides.js`, `public/images/dict-overrides/*.webp`)**: Disambiguated polysemous Chinese characters (`zh|en` lookup before `zh:` manifest), added 16 Nanyang calligraphy surname plaques (`棠`, `洛`, `傅`, `杜`, `锺`, `罗`, `艾`, `趙`, `魏`, `秦`, `陈`, `荀`, `嵇`, `阮`, `吕`, `李`), and regenerated `Maintain` / `Instructor` / `Happy Face` / `Surface` / `Tonic Injection`.
+  - **Art Prompt Standard (CRITICAL — match `scripts/art/generate-dict-art.mjs`)**: Future dictionary image edits/regenerations MUST use the original rich opaque **Nanyang editorial gouache & ink-line storybook illustration** style: *"warm nostalgic Malaysian Nanyang vintage hand-painted editorial gouache & ink-line storybook illustration, rich warm sunlit palette, fine ink contour details, authentic Southeast Asian / Malaysian shophouse everyday atmosphere, vivid warm saturation & deep shadows — NEVER muted/pastel watercolor, NEVER text/letters/numbers/characters inside panels."*
+  - **Dynamic Share OG Cards (`functions/index.js`, `functions/ogRenderer.js`)**: 4-col Dictionary OG (`1200×630` large Nanyang art) and filter-aware History OG (`1200×630` 4 top illustrations + N-col horizontal operator-total table with `44–48px` logos above counts & duration in header title); instant `#0F1218` shell skeleton in `index.html` + lazy Firebase chunk split.
+- **2026-12-08 (`93ec6ea`, `e24e93c`)**: Removed YouTube embed from Cambodia tab; isolated West MY `LIVE` badge from Cambodia `G`.
 
 ---
 
