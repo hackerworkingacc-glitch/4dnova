@@ -1032,17 +1032,17 @@ export const HistoryPage: React.FC = () => {
                       className="flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/60 p-3.5"
                     >
                       <div className="flex min-w-0 items-center justify-between gap-2">
-                        <span className="inline-flex min-w-0 items-center gap-1.5 text-sm font-bold text-[#374151]">
-                          <img src={s.logo} alt={label} className="h-5 w-5 shrink-0 rounded object-contain" />
+                        <span className="inline-flex min-w-0 items-center gap-2 text-base font-extrabold text-[#111827]">
+                          <img src={s.logo} alt={label} className="h-7 w-7 shrink-0 rounded-md object-contain" />
                           <span className="truncate whitespace-nowrap">{label}</span>
                         </span>
                         <span
                           title={s.key === 'tpk' ? t('Last 3 digits of 4D', '取 4D 后三位') : undefined}
-                          className="font-mono-num shrink-0 rounded-md border border-[#E5DFD2] bg-white px-2 py-0.5 text-xs font-extrabold text-[#111827]"
+                          className="font-mono-num shrink-0 rounded-lg border border-[#E5DFD2] bg-white px-3.5 py-1 text-xl font-extrabold tracking-[0.08em] text-[#111827]"
                         >
                           {num}
                           {s.key === 'tpk' && (
-                            <span className="ml-1 text-xs font-semibold text-[#9A7020]">3D</span>
+                            <span className="ml-1 align-middle text-xs font-bold text-[#9A7020]">3D</span>
                           )}
                         </span>
                       </div>

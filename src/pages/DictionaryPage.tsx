@@ -444,8 +444,8 @@ export const DictionaryPage: React.FC = () => {
                   className="flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-[#E5DFD2] bg-[#FAF8F4]/70 p-3.5"
                 >
                   <div className="flex min-w-0 items-center justify-between gap-2">
-                    <span className="inline-flex min-w-0 items-center gap-1.5 text-sm font-bold whitespace-nowrap text-[#374151]">
-                      <img src={src.logo} alt={isZh ? src.nameZh : src.name} className="h-5 w-5 shrink-0 rounded object-contain" />
+                    <span className="inline-flex min-w-0 items-center gap-2 text-base font-extrabold whitespace-nowrap text-[#111827]">
+                      <img src={src.logo} alt={isZh ? src.nameZh : src.name} className="h-7 w-7 shrink-0 rounded-md object-contain" />
                       {isZh ? (
                         <span className="truncate">{src.nameZh}</span>
                       ) : (
@@ -458,16 +458,16 @@ export const DictionaryPage: React.FC = () => {
                     {src.key === 'tpk' ? (
                       <span
                         title={t('Last 3 digits of 4D', '取 4D 后三位')}
-                        className="font-mono-num shrink-0 rounded-md border border-[#E5DFD2] bg-white px-2 py-0.5 text-xs font-extrabold text-[#111827]"
+                        className="font-mono-num shrink-0 rounded-lg border border-[#E5DFD2] bg-white px-3 py-1 text-xl font-extrabold tracking-[0.06em] text-[#111827]"
                       >
                         {num}
-                        <span className="ml-1 text-xs font-semibold text-[#9A7020]">3D</span>
+                        <span className="ml-1 align-middle text-xs font-bold text-[#9A7020]">3D</span>
                       </span>
                     ) : (
                       <Link
                         to={toPath(`/4d-history/${num}`)}
                         title={t(`View 4D History for ${num}`, `查看 ${num} 历年中奖记录`)}
-                        className="font-mono-num shrink-0 rounded-md bg-[#0F1218] px-2 py-0.5 text-xs font-extrabold text-[#E6B958] hover:bg-[#C89B3C] hover:text-[#0F1218]"
+                        className="font-mono-num shrink-0 rounded-lg bg-[#0F1218] px-3.5 py-1 text-xl font-extrabold tracking-[0.08em] text-[#E6B958] transition hover:bg-[#C89B3C] hover:text-[#0F1218]"
                       >
                         {num}
                       </Link>
@@ -523,16 +523,20 @@ export const DictionaryPage: React.FC = () => {
                     key={`${src.key}-${item.num}`}
                     className="flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-[#E5DFD2] bg-white p-3.5 transition hover:border-[#C89B3C] hover:shadow-md"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className={`h-2 w-2 rounded-full ${src.dot}`} />
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex min-w-0 items-center gap-2 text-base font-extrabold text-[#111827]">
+                        <img src={src.logo} alt={isZh ? src.nameZh : src.shortEn} className="h-7 w-7 shrink-0 rounded-md object-contain" />
+                        <span className="truncate">{isZh ? src.nameZh : src.shortEn}</span>
+                      </span>
                       {src.key === 'tpk' ? (
-                        <span className="font-mono-num rounded-md bg-[#F1EDE4] px-2 py-0.5 text-xs font-extrabold text-[#4A3C22] sm:text-sm">
+                        <span className="font-mono-num shrink-0 rounded-lg border border-[#E5DFD2] bg-[#FAF8F4] px-3 py-1 text-xl font-extrabold tracking-[0.06em] text-[#4A3C22]">
                           {item.num}
+                          <span className="ml-1 align-middle text-xs font-bold text-[#9A7020]">3D</span>
                         </span>
                       ) : (
                         <Link
                           to={toPath(`/4d-history/${item.num}`)}
-                          className="font-mono-num rounded-md bg-[#0F1218] px-2 py-0.5 text-xs font-extrabold text-[#E6B958] transition hover:bg-[#C89B3C] hover:text-[#0F1218] sm:text-sm"
+                          className="font-mono-num shrink-0 rounded-lg bg-[#0F1218] px-3.5 py-1 text-xl font-extrabold tracking-[0.08em] text-[#E6B958] transition hover:bg-[#C89B3C] hover:text-[#0F1218]"
                         >
                           {item.num}
                         </Link>

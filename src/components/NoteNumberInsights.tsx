@@ -218,11 +218,11 @@ export const NoteNumberInsights: React.FC<NoteNumberInsightsProps> = ({ num }) =
                 className="flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-[#E5DFD2] bg-white p-3.5"
               >
                 <div className="flex min-w-0 items-center justify-between gap-2">
-                  <span className="inline-flex min-w-0 items-center gap-1.5 text-sm font-bold text-[#374151]">
-                    <span className={`h-2 w-2 shrink-0 rounded-full ${s.dot}`} />
+                  <span className="inline-flex min-w-0 items-center gap-2 text-base font-extrabold text-[#111827]">
+                    <img src={s.logo} alt={isZh ? s.nameZh : s.shortEn} className="h-7 w-7 shrink-0 rounded-md object-contain" />
                     <span className="truncate">{isZh ? s.nameZh : s.shortEn}</span>
                   </span>
-                  <span className="font-mono-num shrink-0 rounded-md border border-[#E5DFD2] bg-[#FAF8F4] px-2 py-0.5 text-xs font-extrabold text-[#9A7020]">
+                  <span className="font-mono-num shrink-0 rounded-lg border border-[#E5DFD2] bg-[#FAF8F4] px-3 py-1 text-xl font-extrabold tracking-[0.08em] text-[#9A7020]">
                     {keyNum}
                   </span>
                 </div>
