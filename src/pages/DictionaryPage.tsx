@@ -5,6 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { DreamIllustration } from '../components/DreamIllustration';
 import { MultiSelectLogoDropdown } from '../components/MultiSelectLogoDropdown';
 import { ShareMenuButton } from '../components/ShareBar';
+import { buildDictShareUrl } from '../utils/shareUrl';
 import { DICT_SOURCES } from '../constants/operators';
 import { loadDictionary, loadDictShardFor4D, type Dict4DShard } from '../utils/staticData';
 import type { DictionaryDatabase, DictSourceKey } from '../types/lottery';
@@ -424,6 +425,7 @@ export const DictionaryPage: React.FC = () => {
                   variant="pill"
                   title={t(`4D Dictionary · ${query}`, `${query} 万字图解`)}
                   text={noteSummary ? `${query} — ${noteSummary}` : `${query} 4D Dictionary`}
+                  url={buildDictShareUrl(query, isZh)}
                   saveToNote={{ num: query, note: noteSummary }}
                 />
               );
@@ -554,6 +556,7 @@ export const DictionaryPage: React.FC = () => {
                             variant="pill"
                             title={`${srcLabel} · ${item.num}`}
                             text={meaning ? `${srcLabel} ${item.num}: ${meaning}` : `${srcLabel} ${item.num}`}
+                            url={buildDictShareUrl(item.num, isZh)}
                             saveToNote={{
                               num: item.num,
                               note: meaning ? `${srcLabel}: ${meaning}` : srcLabel

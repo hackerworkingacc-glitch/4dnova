@@ -21,6 +21,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { DreamIllustration } from '../components/DreamIllustration';
 import { MultiSelectLogoDropdown } from '../components/MultiSelectLogoDropdown';
 import { ShareMenuButton } from '../components/ShareBar';
+import { buildHistShareUrl } from '../utils/shareUrl';
 import { OPERATORS, OP_META_MAP, DICT_SOURCES, WEST_MY_OPS, ALL_OP_CODES } from '../constants/operators';
 import { loadDbStats, loadDictShardFor4D, type Dict4DShard } from '../utils/staticData';
 import type { OperatorCode } from '../types/lottery';
@@ -1085,6 +1086,7 @@ export const HistoryPage: React.FC = () => {
                       variant="pill"
                       title={t(`4D History · ${searchedNum}`, `${searchedNum} 4D 历年统计`)}
                       text={summaryShareText}
+                      url={buildHistShareUrl(searchedNum, isZh)}
                       saveToNote={{ num: searchedNum, note: firstMeaning || '' }}
                     />
                   );

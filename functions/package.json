@@ -1,0 +1,14 @@
+{
+  "name": "4dnova-functions",
+  "private": true,
+  "description": "Dedicated zero-bloat Cloud Function strictly for Share Open Graph link previews.",
+  "engines": {
+    "node": "22"
+  },
+  "main": "index.js",
+  "dependencies": {
+    "firebase-admin": "^13.2.0",
+    "firebase-functions": "^6.3.2",
+    "sharp": "^0.33.5"
+  }
+}

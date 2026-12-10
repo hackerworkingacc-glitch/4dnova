@@ -4,6 +4,7 @@ import type { Standard4DFeed } from '../types/lottery';
 import { useLanguage } from '../context/LanguageContext';
 import { localizeZodiac } from '../constants/operators';
 import { formatDrawDate } from '../utils/dateFormat';
+import { buildOpShareUrl, inferOpCodeFromLogo } from '../utils/shareUrl';
 import { ShareMenuButton } from './ShareBar';
 
 function hasPrizeValue(val?: string): boolean {
@@ -126,6 +127,7 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
   const revealedTotal = Math.min(23, revealedTop + revealedSpec + revealedCons);
   const progressPct = Math.round((revealedTotal / 23) * 100);
 
+  const shareUrl = buildOpShareUrl(inferOpCodeFromLogo(logo), data, isZh);
   const shareVariant = headerText.includes('111827') ? 'card-dark' : 'card-light';
   const shareText = (() => {
     const datePart = [ddDisplay !== '—' ? ddDisplay : '', data?.DN].filter(Boolean).join(' · ');
@@ -181,7 +183,7 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
               LIVE
             </span>
           )}
-          <ShareMenuButton title={title} text={shareText} captureRef={cardRef} variant={shareVariant} />
+          <ShareMenuButton title={title} text={shareText} url={shareUrl} captureRef={cardRef} variant={shareVariant} />
         </div>
       </div>
 
@@ -375,6 +377,7 @@ export const SportsTotoFireballCard: React.FC<{ data?: Standard4DFeed }> = ({ da
           <ShareMenuButton
             title={t('SportsToto 4D Fireball', '多多万字火球')}
             text={`${t('SportsToto 4D Fireball', '多多万字火球')} (${ddDisplay})\nFireball: ${data.FB}\n1st: ${fb1.join(', ')}\n2nd: ${fb2.join(', ')}\n3rd: ${fb3.join(', ')}`}
+            url={buildOpShareUrl('T', data, isZh)}
             captureRef={cardRef}
             variant="card-light"
           />
@@ -474,6 +477,7 @@ export const MagnumJackpotGoldCard: React.FC<{ data?: Standard4DFeed }> = ({ dat
         <ShareMenuButton
           title={t('Magnum 4D Jackpot Gold', '黄金万字积宝')}
           text={`${t('Magnum 4D Jackpot Gold', '黄金万字积宝')} (${ddDisplay})\n${t('Jackpot 1', '积宝 1')}: ${p(1)}${p(2)} + ${p(3)}${p(4)} + ${p(5)}${p(6)} + ${p(7)}${p(8)}`}
+          url={buildOpShareUrl('M', data, isZh)}
           captureRef={cardRef}
           variant="card-dark"
         />
@@ -568,6 +572,7 @@ export const MagnumLifeCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) =>
         <ShareMenuButton
           title={t('Magnum Life', '万能天天彩')}
           text={`${t('Magnum Life', '万能天天彩')} (${ddDisplay})\n${t('Winning Numbers', '开彩号码')}: ${winNums.join(' ')}\n${t('Bonus', '特别号码')}: ${bonusNums.join(' ')}`}
+          url={buildOpShareUrl('M', data, isZh)}
           captureRef={cardRef}
           variant="card-dark"
         />
@@ -637,6 +642,7 @@ export const SportsToto5D6DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
           <ShareMenuButton
             title={t('SportsToto 5D', '多多 5D')}
             text={`${t('SportsToto 5D', '多多 5D')} (${ddDisplay})\n1st: ${data?.P5D1 || '-'} | 2nd: ${data?.P5D2 || '-'} | 3rd: ${data?.P5D3 || '-'}\n4th: ${data?.P5D4 || '-'} | 5th: ${data?.P5D5 || '-'} | 6th: ${data?.P5D6 || '-'}`}
+            url={buildOpShareUrl('T', data, isZh)}
             captureRef={card5dRef}
             variant="card-light"
           />
@@ -672,6 +678,7 @@ export const SportsToto5D6DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
           <ShareMenuButton
             title={t('SportsToto 6D', '多多 6D')}
             text={`${t('SportsToto 6D', '多多 6D')} (${ddDisplay})\n1st: ${data?.P6D1 || '-'}\n2nd: ${data?.P6D2A || '-'} / ${data?.P6D2B || '-'}`}
+            url={buildOpShareUrl('T', data, isZh)}
             captureRef={card6dRef}
             variant="card-light"
           />
@@ -738,6 +745,7 @@ export const SportsTotoLottoCard: React.FC<{ data?: Standard4DFeed }> = ({ data 
         <ShareMenuButton
           title={t('SportsToto Lotto', '多多乐透六合彩')}
           text={`${t('SportsToto Lotto', '多多乐透六合彩')} (${ddDisplay})\n6/50: ${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P650${i}`] || '--').join(' ')} + ${data?.P650EX || '--'}\n6/55: ${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P655${i}`] || '--').join(' ')}\n6/58: ${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P658${i}`] || '--').join(' ')}`}
+          url={buildOpShareUrl('T', data, isZh)}
           captureRef={cardRef}
           variant="card-light"
         />
@@ -830,6 +838,7 @@ export const Damacai3Plus3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
         <ShareMenuButton
           title={t('Damacai 3+3D Bonus', '大马彩 3+3D 花红')}
           text={`${t('Damacai 3+3D Bonus', '大马彩 3+3D 花红')} (${ddDisplay})\n1st: ${data?.P1 || '------'} (${localizeZodiac(data?.PB1, isZh)})\n2nd: ${data?.P2 || '------'} (${localizeZodiac(data?.PB2, isZh)})\n3rd: ${data?.P3 || '------'} (${localizeZodiac(data?.PB3, isZh)})`}
+          url={buildOpShareUrl('D', data, isZh)}
           captureRef={cardRef}
           variant="card-light"
         />
@@ -933,6 +942,7 @@ export const Sabah3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
         <ShareMenuButton
           title={t('Sabah 3D', '沙巴 3D')}
           text={`${t('Sabah 3D', '沙巴 3D')} (${ddDisplay})\n1st: ${data?.P13D || '---'} | 2nd: ${data?.P23D || '---'} | 3rd: ${data?.P33D || '---'}`}
+          url={buildOpShareUrl('B', data, isZh)}
           captureRef={cardRef}
           variant="card-light"
         />
@@ -983,6 +993,7 @@ export const SabahLottoCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) =>
         <ShareMenuButton
           title={t('Sabah Lotto 6/45', '沙巴乐透 6/45')}
           text={`${t('Sabah Lotto 6/45', '沙巴乐透 6/45')} (${ddDisplay})\n${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P645${i}`] || '--').join(' ')} + ${data?.P645EX || '--'}`}
+          url={buildOpShareUrl('B', data, isZh)}
           captureRef={cardRef}
           variant="card-light"
         />
@@ -1045,6 +1056,7 @@ export const SingaporeTotoCard: React.FC<{ data?: Standard4DFeed }> = ({ data })
         <ShareMenuButton
           title={t('Singapore Toto', '新加坡多多')}
           text={`${t('Singapore Toto', '新加坡多多')} (${ddDisplay})\n${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P${i}`] || '--').join(' ')} + ${data?.P7 || '--'}`}
+          url={buildOpShareUrl('S', data, isZh)}
           captureRef={cardRef}
           variant="card-light"
         />
