@@ -6,9 +6,6 @@ import {
   Copy,
   Check,
   X as CloseIcon,
-  Download,
-  Image as ImageIcon,
-  Loader2,
   BookmarkPlus,
   ChevronRight
 } from 'lucide-react';
@@ -19,8 +16,6 @@ export interface ShareMenuButtonProps {
   title: string;
   text: string;
   url?: string;
-  captureRef?: React.RefObject<HTMLElement | null>;
-  fileName?: string;
   variant?: 'card-light' | 'card-dark' | 'pill';
   className?: string;
   saveToNote?: {
@@ -75,112 +70,10 @@ async function copyTextSafe(value: string): Promise<void> {
   }
 }
 
-async function copyImageBlobSafe(blob: Blob): Promise<boolean> {
-  try {
-    if (
-      typeof navigator !== 'undefined' &&
-      navigator.clipboard &&
-      typeof navigator.clipboard.write === 'function' &&
-      typeof ClipboardItem !== 'undefined'
-    ) {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      return true;
-    }
-  } catch {
-    // Fallback handled by caller
-  }
-  return false;
-}
-
-async function renderBrandedCardSnapshot(
-  el: HTMLElement,
-  isZh: boolean
-): Promise<{ blob: Blob; dataUrl: string }> {
-  const { toCanvas } = await import('html-to-image');
-  const cardCanvas = await toCanvas(el, {
-    pixelRatio: 2,
-    cacheBust: true,
-    skipFonts: true,
-    backgroundColor: '#FFFFFF',
-    filter: (node) => {
-      if (node instanceof HTMLElement && node.dataset?.shareIgnore === 'true') {
-        return false;
-      }
-      return true;
-    }
-  });
-
-  // Composite onto a sleek warm-parchment poster with 4DNova watermark footer
-  const pad = 28;
-  const footerH = 64;
-  const out = document.createElement('canvas');
-  out.width = cardCanvas.width + pad * 2;
-  out.height = cardCanvas.height + pad * 2 + footerH;
-  const ctx = out.getContext('2d');
-  if (!ctx) {
-    const fallbackUrl = cardCanvas.toDataURL('image/png');
-    const fallbackBlob = await new Promise<Blob>((resolve, reject) =>
-      cardCanvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/png')
-    );
-    return { blob: fallbackBlob, dataUrl: fallbackUrl };
-  }
-
-  ctx.fillStyle = '#F7F5F0';
-  ctx.fillRect(0, 0, out.width, out.height);
-
-  // Subtle card drop shadow
-  ctx.save();
-  ctx.shadowColor = 'rgba(15, 18, 24, 0.14)';
-  ctx.shadowBlur = 24;
-  ctx.shadowOffsetY = 8;
-  ctx.drawImage(cardCanvas, pad, pad);
-  ctx.restore();
-
-  // Branded watermark strip at bottom
-  const footerY = cardCanvas.height + pad + 18;
-  ctx.fillStyle = '#0F1218';
-  ctx.beginPath();
-  const r = 16;
-  const fx = pad;
-  const fw = cardCanvas.width;
-  const fh = footerH - 8;
-  ctx.moveTo(fx + r, footerY);
-  ctx.lineTo(fx + fw - r, footerY);
-  ctx.quadraticCurveTo(fx + fw, footerY, fx + fw, footerY + r);
-  ctx.lineTo(fx + fw, footerY + fh - r);
-  ctx.quadraticCurveTo(fx + fw, footerY + fh, fx + fw - r, footerY + fh);
-  ctx.lineTo(fx + r, footerY + fh);
-  ctx.quadraticCurveTo(fx, footerY + fh, fx, footerY + fh - r);
-  ctx.lineTo(fx, footerY + r);
-  ctx.quadraticCurveTo(fx, footerY, fx + r, footerY);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#E6B958';
-  ctx.font = '700 22px system-ui, -apple-system, sans-serif';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(isZh ? '✦ 4D星耀 · 实时开彩成绩' : '✦ 4DNova · Live 4D Results', fx + 22, footerY + fh / 2);
-
-  ctx.fillStyle = '#D1D5DB';
-  ctx.font = '600 18px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.textAlign = 'right';
-  const hostLabel =
-    typeof window !== 'undefined' && window.location.host ? window.location.host : 'dresults-4f6ef.web.app';
-  ctx.fillText(hostLabel, fx + fw - 22, footerY + fh / 2);
-
-  const dataUrl = out.toDataURL('image/png');
-  const blob = await new Promise<Blob>((resolve, reject) =>
-    out.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/png')
-  );
-  return { blob, dataUrl };
-}
-
 export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
   title,
   text,
   url,
-  captureRef,
-  fileName,
   variant = 'card-light',
   className = '',
   saveToNote
@@ -192,9 +85,6 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
     kind: 'none',
     msg: ''
   });
-  const [capturing, setCapturing] = useState(false);
-  const [snapUrl, setSnapUrl] = useState<string | null>(null);
-  const [snapBlob, setSnapBlob] = useState<Blob | null>(null);
   const [savedNotesMap, setSavedNotesMap] = useState<Record<string, string>>({});
   const [urlCopied, setUrlCopied] = useState(false);
   const socialRowRef = useRef<HTMLDivElement>(null);
@@ -217,39 +107,9 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
-  // Capture crisp 2x HD snapshot automatically whenever modal opens with captureRef
-  useEffect(() => {
-    if (!open || !captureRef?.current) return;
-    let cancelled = false;
-    setCapturing(true);
-    setSnapUrl(null);
-    setSnapBlob(null);
-    renderBrandedCardSnapshot(captureRef.current, isZh)
-      .then(({ blob, dataUrl }) => {
-        if (cancelled) return;
-        setSnapBlob(blob);
-        setSnapUrl(dataUrl);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setSnapBlob(null);
-          setSnapUrl(null);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setCapturing(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [open, captureRef, isZh]);
-
   const fullUrl =
     url || (typeof window !== 'undefined' ? window.location.href : 'https://dresults-4f6ef.web.app/');
   const combinedMessage = `${text}\n${fullUrl}`;
-  const cleanFileName =
-    (fileName || `4DNova-${title}`.replace(/[^a-zA-Z0-9\u4e00-\u9fff-_]+/g, '-').slice(0, 48)) +
-    '.png';
 
   const flashMsg = (msg: string, durationMs = 3800) => {
     setFeedback({ kind: 'info', msg });
@@ -257,38 +117,14 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
     flashTimerRef.current = window.setTimeout(() => setFeedback({ kind: 'none', msg: '' }), durationMs);
   };
 
-  const makePngFile = () => (snapBlob ? new File([snapBlob], cleanFileName, { type: 'image/png' }) : null);
-
   const canShareNative = () => typeof navigator !== 'undefined' && typeof navigator.share === 'function';
-
-  const canShareImageFile = () => {
-    const file = makePngFile();
-    if (!file || !canShareNative()) return false;
-    try {
-      return typeof navigator.canShare === 'function' ? navigator.canShare({ files: [file] }) : false;
-    } catch {
-      return false;
-    }
-  };
 
   const handleShareNative = async (): Promise<boolean> => {
     if (!canShareNative()) return false;
-    const file = makePngFile();
-    if (file && canShareImageFile()) {
-      try {
-        await navigator.share({
-          files: [file],
-          title
-        });
-        return true;
-      } catch (err) {
-        if (err instanceof Error && err.name === 'AbortError') return true;
-      }
-    }
     try {
       await navigator.share({
         title,
-        text,
+        text: shareSummaryText,
         url: fullUrl
       });
       return true;
@@ -298,46 +134,8 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
     }
   };
 
-  const handleCopyImage = async () => {
-    if (snapBlob) {
-      const ok = await copyImageBlobSafe(snapBlob);
-      if (ok) {
-        flashMsg(
-          t(
-            'HD image copied! Paste (Ctrl+V) in WhatsApp, WeChat or Telegram.',
-            '高清图片已复制！直接在 WhatsApp、微信或 Telegram 聊天框粘贴即可发送。'
-          )
-        );
-        return;
-      }
-    }
-    await copyTextSafe(combinedMessage);
-    flashMsg(t('Result text copied to clipboard!', '成绩文字已复制到剪贴板！'));
-  };
-
-  const handleDownloadImage = () => {
-    if (!snapUrl) return;
-    const a = document.createElement('a');
-    a.href = snapUrl;
-    a.download = cleanFileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    flashMsg(t('HD image saved to your device!', '高清图片已保存到相册/下载文件夹！'));
-  };
-
   const handleWeChat = async () => {
     if (await handleShareNative()) return;
-    if (snapBlob && (await copyImageBlobSafe(snapBlob))) {
-      flashMsg(
-        t(
-          'HD image copied! Open WeChat and paste (Ctrl+V) in any chat.',
-          '高清图片已复制！打开微信即可直接粘贴（Ctrl+V）发送。'
-        ),
-        4600
-      );
-      return;
-    }
     await copyTextSafe(combinedMessage);
     flashMsg(
       t(
@@ -366,11 +164,9 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
     (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
       (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches));
 
-  const shareSummaryText = captureRef
-    ? isZh
-      ? `4D星耀 · ${title}`
-      : `4DNova · ${title}`
-    : text;
+  // Keep link share concise (first line or brand title) so WhatsApp/Telegram shows the full 23-number OG card cleanly
+  const firstLine = (text || '').split('\n')[0].trim();
+  const shareSummaryText = firstLine || (isZh ? `4D星耀 · ${title}` : `4DNova · ${title}`);
 
   const waPayload = `${shareSummaryText}\n\n${fullUrl}`;
   const waHref = isMobileTouch
@@ -383,23 +179,8 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
   const xHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareSummaryText)}&url=${encodeURIComponent(fullUrl)}`;
 
   const handlePlatformClick = (platform: 'whatsapp' | 'telegram' | 'facebook' | 'x') => {
-    // On desktop browsers, also copy the HD image or text in background so user can Ctrl+V anytime if web isn't signed in
     if (!isMobileTouch && (platform === 'whatsapp' || platform === 'telegram')) {
-      if (snapBlob) {
-        void copyImageBlobSafe(snapBlob).then((ok) => {
-          if (ok) {
-            flashMsg(
-              t(
-                `HD image also copied — press Ctrl+V in ${platform === 'whatsapp' ? 'WhatsApp' : 'Telegram'} to send.`,
-                '同时已复制高清图片，如网页未登录可直接切回电脑端按 Ctrl+V 发送。'
-              ),
-              4800
-            );
-          }
-        });
-      } else {
-        void copyTextSafe(combinedMessage);
-      }
+      void copyTextSafe(combinedMessage);
     }
   };
 
@@ -424,7 +205,6 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
     <>
       <button
         type="button"
-        data-share-ignore="true"
         onClick={(e) => {
           e.stopPropagation();
           setFeedback({ kind: 'none', msg: '' });
@@ -468,63 +248,6 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
               </div>
 
               <div className="space-y-4 p-4 sm:p-5">
-                {/* HD Card Snapshot Preview & Direct Image Actions */}
-                {captureRef && (
-                  <div className="overflow-hidden rounded-2xl border border-[#E5DFD2] bg-[#F7F5F0] p-3">
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6B5B3E]">
-                        <ImageIcon className="h-3.5 w-3.5 text-[#C89B3C]" />
-                        <span>{t('HD Snapshot', '高清截图海报')}</span>
-                      </span>
-                      {snapUrl && (
-                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-700">
-                          PNG · 2× HD
-                        </span>
-                      )}
-                    </div>
-
-                    {capturing ? (
-                      <div className="flex h-36 flex-col items-center justify-center gap-2 rounded-xl bg-white/70 text-xs font-semibold text-[#6B7280]">
-                        <Loader2 className="h-5 w-5 animate-spin text-[#C89B3C]" />
-                        <span>{t('Generating HD Snapshot...', '正在生成高清图片...')}</span>
-                      </div>
-                    ) : snapUrl ? (
-                      <div className="flex justify-center">
-                        <img
-                          src={snapUrl}
-                          alt={`${title} snapshot`}
-                          className="max-h-48 w-auto rounded-xl border border-[#E5DFD2] object-contain shadow-sm"
-                        />
-                      </div>
-                    ) : (
-                      <div className="rounded-xl bg-white p-3 text-center text-xs text-[#6B7280]">
-                        {t('Snapshot unavailable — share via links below', '暂无法生成截图，可直接使用下方分享')}
-                      </div>
-                    )}
-
-                    {snapUrl && (
-                      <div className="mt-3 grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => void handleCopyImage()}
-                          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[#0F1218] px-3 text-xs font-bold text-[#F0CB75] shadow-xs transition hover:bg-[#1E2433]"
-                        >
-                          <Copy className="h-3.5 w-3.5 shrink-0" />
-                          <span>{t('Copy Image', '复制图片')}</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleDownloadImage}
-                          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#C89B3C]/60 bg-[#FBF5E6] px-3 text-xs font-bold text-[#4A3C22] transition hover:bg-[#F3E6C4]"
-                        >
-                          <Download className="h-3.5 w-3.5 shrink-0" />
-                          <span>{t('Save Image', '保存图片')}</span>
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )}
-
                 {/* Feedback Toast */}
                 {feedback.kind === 'info' && (
                   <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs leading-relaxed font-semibold text-emerald-800">
@@ -564,7 +287,7 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#059669] text-white shadow-sm">
                               <Check className="h-6 w-6" />
                             </span>
-                            <span className="text-xs font-semibold text-emerald-700 whitespace-nowrap">
+                            <span className="text-xs font-semibold whitespace-nowrap text-emerald-700">
                               {t('Saved ↗', '已存·查看')}
                             </span>
                           </Link>
@@ -577,7 +300,7 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FBF5E6] text-[#9A7020] ring-1 ring-[#C89B3C]/60 shadow-sm">
                               <BookmarkPlus className="h-6 w-6" />
                             </span>
-                            <span className="text-xs font-medium text-[#111827] whitespace-nowrap">
+                            <span className="text-xs font-medium whitespace-nowrap text-[#111827]">
                               {t('Notes', '存笔记')}
                             </span>
                           </button>

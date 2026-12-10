@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import type { Standard4DFeed } from '../types/lottery';
 import { useLanguage } from '../context/LanguageContext';
@@ -104,7 +104,6 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
   flashKeys
 }) => {
   const { isZh, t } = useLanguage();
-  const cardRef = useRef<HTMLElement>(null);
   const isLive = data?.LS === '1';
   const ddDisplay = formatDrawDate(data?.DD, isZh);
 
@@ -160,7 +159,6 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
 
   return (
     <article
-      ref={cardRef}
       className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] transition-shadow hover:shadow-[0_8px_28px_-6px_rgba(17,24,39,0.1)]"
     >
       {/* Operator Brand Header */}
@@ -183,7 +181,7 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
               LIVE
             </span>
           )}
-          <ShareMenuButton title={title} text={shareText} url={shareUrl} captureRef={cardRef} variant={shareVariant} />
+          <ShareMenuButton title={title} text={shareText} url={shareUrl} variant={shareVariant} />
         </div>
       </div>
 
@@ -345,7 +343,6 @@ export const Standard4DCard: React.FC<Standard4DCardProps> = ({
 /* SportsToto 4D Fireball */
 export const SportsTotoFireballCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
   const { isZh, t } = useLanguage();
-  const cardRef = useRef<HTMLElement>(null);
   const ddDisplay = formatDrawDate(data?.DD, isZh);
   const extract4D = (raw?: string) => (raw ? raw.match(/\d{4}/g) || [] : []);
   const fb1 = extract4D(data?.FB1);
@@ -357,7 +354,7 @@ export const SportsTotoFireballCard: React.FC<{ data?: Standard4DFeed }> = ({ da
   if (!data?.FB || data.FB === '----') return null;
 
   return (
-    <article ref={cardRef} className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
       <div className="flex items-center justify-between gap-2 bg-[#B91C1C] px-3.5 py-3 text-white sm:gap-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
@@ -378,7 +375,6 @@ export const SportsTotoFireballCard: React.FC<{ data?: Standard4DFeed }> = ({ da
             title={t('SportsToto 4D Fireball', '多多万字火球')}
             text={`${t('SportsToto 4D Fireball', '多多万字火球')} (${ddDisplay})\nFireball: ${data.FB}\n1st: ${fb1.join(', ')}\n2nd: ${fb2.join(', ')}\n3rd: ${fb3.join(', ')}`}
             url={buildOpShareUrl('T', data, isZh)}
-            captureRef={cardRef}
             variant="card-light"
           />
         </div>
@@ -441,7 +437,6 @@ export const SportsTotoFireballCard: React.FC<{ data?: Standard4DFeed }> = ({ da
 /* Magnum 4D Jackpot Gold */
 export const MagnumJackpotGoldCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
   const { isZh, t } = useLanguage();
-  const cardRef = useRef<HTMLElement>(null);
   const ddDisplay = formatDrawDate(data?.DD, isZh);
   const p = (i: number) => data?.[`P${i}`] || '-';
 
@@ -461,7 +456,7 @@ export const MagnumJackpotGoldCard: React.FC<{ data?: Standard4DFeed }> = ({ dat
   );
 
   return (
-    <article ref={cardRef} className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
       <div className="flex items-center justify-between gap-2.5 bg-[#FACC15] px-3.5 py-3 text-[#111827] sm:px-4">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
@@ -478,7 +473,6 @@ export const MagnumJackpotGoldCard: React.FC<{ data?: Standard4DFeed }> = ({ dat
           title={t('Magnum 4D Jackpot Gold', '黄金万字积宝')}
           text={`${t('Magnum 4D Jackpot Gold', '黄金万字积宝')} (${ddDisplay})\n${t('Jackpot 1', '积宝 1')}: ${p(1)}${p(2)} + ${p(3)}${p(4)} + ${p(5)}${p(6)} + ${p(7)}${p(8)}`}
           url={buildOpShareUrl('M', data, isZh)}
-          captureRef={cardRef}
           variant="card-dark"
         />
       </div>
@@ -550,13 +544,12 @@ export const MagnumJackpotGoldCard: React.FC<{ data?: Standard4DFeed }> = ({ dat
 /* Magnum Life */
 export const MagnumLifeCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
   const { isZh, t } = useLanguage();
-  const cardRef = useRef<HTMLElement>(null);
   const ddDisplay = formatDrawDate(data?.DD, isZh);
   const winNums = Array.from({ length: 8 }, (_, i) => data?.[`L${i + 1}`] || '--');
   const bonusNums = [data?.LB1 || '--', data?.LB2 || '--'];
 
   return (
-    <article ref={cardRef} className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
       <div className="flex items-center justify-between gap-2.5 bg-[#FACC15] px-3.5 py-3 text-[#111827] sm:px-4">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
@@ -573,7 +566,6 @@ export const MagnumLifeCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) =>
           title={t('Magnum Life', '万能天天彩')}
           text={`${t('Magnum Life', '万能天天彩')} (${ddDisplay})\n${t('Winning Numbers', '开彩号码')}: ${winNums.join(' ')}\n${t('Bonus', '特别号码')}: ${bonusNums.join(' ')}`}
           url={buildOpShareUrl('M', data, isZh)}
-          captureRef={cardRef}
           variant="card-dark"
         />
       </div>
@@ -618,15 +610,13 @@ export const MagnumLifeCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) =>
 /* SportsToto 5D & 6D */
 export const SportsToto5D6DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
   const { isZh, t } = useLanguage();
-  const card5dRef = useRef<HTMLElement>(null);
-  const card6dRef = useRef<HTMLElement>(null);
   const ddDisplay = formatDrawDate(data?.DD, isZh);
   const rankLabel = (idx: number) =>
     isZh ? ['首奖', '二奖', '三奖', '四奖', '五奖', '六奖'][idx - 1] || `${idx}奖` : idx === 1 ? '1st' : idx === 2 ? '2nd' : idx === 3 ? '3rd' : `${idx}th`;
   return (
     <div className="space-y-5">
       {/* 5D */}
-      <article ref={card5dRef} className="overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
+      <article className="overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
         <div className="flex items-center justify-between gap-2.5 bg-[#B91C1C] px-3.5 py-3 text-white sm:px-4">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
@@ -643,7 +633,6 @@ export const SportsToto5D6DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
             title={t('SportsToto 5D', '多多 5D')}
             text={`${t('SportsToto 5D', '多多 5D')} (${ddDisplay})\n1st: ${data?.P5D1 || '-'} | 2nd: ${data?.P5D2 || '-'} | 3rd: ${data?.P5D3 || '-'}\n4th: ${data?.P5D4 || '-'} | 5th: ${data?.P5D5 || '-'} | 6th: ${data?.P5D6 || '-'}`}
             url={buildOpShareUrl('T', data, isZh)}
-            captureRef={card5dRef}
             variant="card-light"
           />
         </div>
@@ -662,7 +651,7 @@ export const SportsToto5D6DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
       </article>
 
       {/* 6D */}
-      <article ref={card6dRef} className="overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
+      <article className="overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
         <div className="flex items-center justify-between gap-2.5 bg-[#B91C1C] px-3.5 py-3 text-white sm:px-4">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
@@ -679,7 +668,6 @@ export const SportsToto5D6DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
             title={t('SportsToto 6D', '多多 6D')}
             text={`${t('SportsToto 6D', '多多 6D')} (${ddDisplay})\n1st: ${data?.P6D1 || '-'}\n2nd: ${data?.P6D2A || '-'} / ${data?.P6D2B || '-'}`}
             url={buildOpShareUrl('T', data, isZh)}
-            captureRef={card6dRef}
             variant="card-light"
           />
         </div>
@@ -709,7 +697,6 @@ export const SportsToto5D6DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
 /* SportsToto Lotto 6/50, 6/55, 6/58 */
 export const SportsTotoLottoCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
   const { isZh, t } = useLanguage();
-  const cardRef = useRef<HTMLElement>(null);
   const ddDisplay = formatDrawDate(data?.DD, isZh);
   const Ball: React.FC<{ n?: string; extra?: boolean }> = ({ n, extra }) => (
     <span
@@ -729,7 +716,7 @@ export const SportsTotoLottoCard: React.FC<{ data?: Standard4DFeed }> = ({ data 
   const has658Jp = hasPrizeValue(data?.P658JP);
 
   return (
-    <article ref={cardRef} className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
       <div className="flex items-center justify-between gap-2.5 bg-[#B91C1C] px-3.5 py-3 text-white sm:px-4">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
@@ -746,7 +733,6 @@ export const SportsTotoLottoCard: React.FC<{ data?: Standard4DFeed }> = ({ data 
           title={t('SportsToto Lotto', '多多乐透六合彩')}
           text={`${t('SportsToto Lotto', '多多乐透六合彩')} (${ddDisplay})\n6/50: ${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P650${i}`] || '--').join(' ')} + ${data?.P650EX || '--'}\n6/55: ${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P655${i}`] || '--').join(' ')}\n6/58: ${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P658${i}`] || '--').join(' ')}`}
           url={buildOpShareUrl('T', data, isZh)}
-          captureRef={cardRef}
           variant="card-light"
         />
       </div>
@@ -819,10 +805,9 @@ export const SportsTotoLottoCard: React.FC<{ data?: Standard4DFeed }> = ({ data 
 /* Damacai 3+3D Bonus */
 export const Damacai3Plus3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
   const { isZh, t } = useLanguage();
-  const cardRef = useRef<HTMLElement>(null);
   const ddDisplay = formatDrawDate(data?.DD, isZh);
   return (
-    <article ref={cardRef} className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
       <div className="flex items-center justify-between gap-2.5 bg-[#14247B] px-3.5 py-3 text-white sm:px-4">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
@@ -839,7 +824,6 @@ export const Damacai3Plus3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
           title={t('Damacai 3+3D Bonus', '大马彩 3+3D 花红')}
           text={`${t('Damacai 3+3D Bonus', '大马彩 3+3D 花红')} (${ddDisplay})\n1st: ${data?.P1 || '------'} (${localizeZodiac(data?.PB1, isZh)})\n2nd: ${data?.P2 || '------'} (${localizeZodiac(data?.PB2, isZh)})\n3rd: ${data?.P3 || '------'} (${localizeZodiac(data?.PB3, isZh)})`}
           url={buildOpShareUrl('D', data, isZh)}
-          captureRef={cardRef}
           variant="card-light"
         />
       </div>
@@ -923,10 +907,9 @@ export const Damacai3Plus3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }
 /* Sabah 3D */
 export const Sabah3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
   const { isZh, t } = useLanguage();
-  const cardRef = useRef<HTMLElement>(null);
   const ddDisplay = formatDrawDate(data?.DD, isZh);
   return (
-    <article ref={cardRef} className="overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
+    <article className="overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
       <div className="flex items-center justify-between gap-2.5 bg-[#2563EB] px-3.5 py-3 text-white sm:px-4">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
@@ -943,7 +926,6 @@ export const Sabah3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
           title={t('Sabah 3D', '沙巴 3D')}
           text={`${t('Sabah 3D', '沙巴 3D')} (${ddDisplay})\n1st: ${data?.P13D || '---'} | 2nd: ${data?.P23D || '---'} | 3rd: ${data?.P33D || '---'}`}
           url={buildOpShareUrl('B', data, isZh)}
-          captureRef={cardRef}
           variant="card-light"
         />
       </div>
@@ -974,10 +956,9 @@ export const Sabah3DCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
 /* Sabah Lotto 6/45 */
 export const SabahLottoCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
   const { isZh, t } = useLanguage();
-  const cardRef = useRef<HTMLElement>(null);
   const ddDisplay = formatDrawDate(data?.DD, isZh);
   return (
-    <article ref={cardRef} className="overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
+    <article className="overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
       <div className="flex items-center justify-between gap-2.5 bg-[#2563EB] px-3.5 py-3 text-white sm:px-4">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
@@ -994,7 +975,6 @@ export const SabahLottoCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) =>
           title={t('Sabah Lotto 6/45', '沙巴乐透 6/45')}
           text={`${t('Sabah Lotto 6/45', '沙巴乐透 6/45')} (${ddDisplay})\n${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P645${i}`] || '--').join(' ')} + ${data?.P645EX || '--'}`}
           url={buildOpShareUrl('B', data, isZh)}
-          captureRef={cardRef}
           variant="card-light"
         />
       </div>
@@ -1037,10 +1017,9 @@ export const SabahLottoCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) =>
 /* Singapore Toto */
 export const SingaporeTotoCard: React.FC<{ data?: Standard4DFeed }> = ({ data }) => {
   const { isZh, t } = useLanguage();
-  const cardRef = useRef<HTMLElement>(null);
   const ddDisplay = formatDrawDate(data?.DD, isZh);
   return (
-    <article ref={cardRef} className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
       <div className="flex items-center justify-between gap-2.5 bg-[#0284C7] px-3.5 py-3 text-white sm:px-4">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs sm:h-10 sm:w-10">
@@ -1057,7 +1036,6 @@ export const SingaporeTotoCard: React.FC<{ data?: Standard4DFeed }> = ({ data })
           title={t('Singapore Toto', '新加坡多多')}
           text={`${t('Singapore Toto', '新加坡多多')} (${ddDisplay})\n${[1, 2, 3, 4, 5, 6].map((i) => data?.[`P${i}`] || '--').join(' ')} + ${data?.P7 || '--'}`}
           url={buildOpShareUrl('S', data, isZh)}
-          captureRef={cardRef}
           variant="card-light"
         />
       </div>
