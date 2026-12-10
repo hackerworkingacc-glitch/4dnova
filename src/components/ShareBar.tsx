@@ -361,42 +361,37 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
     flashMsg(t('Link copied to clipboard!', '链接已复制到剪贴板！'), 2400);
   };
 
+  const isMobileTouch =
+    typeof window !== 'undefined' &&
+    (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+      (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches));
+
   const shareSummaryText = captureRef
     ? isZh
       ? `4D星耀 · ${title}`
       : `4DNova · ${title}`
     : text;
 
-  const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(`${shareSummaryText}\n${fullUrl}`)}`;
-  const tgHref = `https://t.me/share/url?url=${encodeURIComponent(fullUrl)}&text=${encodeURIComponent(shareSummaryText)}`;
+  const waPayload = `${shareSummaryText}\n${fullUrl}`;
+  const waHref = isMobileTouch
+    ? `whatsapp://send?text=${encodeURIComponent(waPayload)}`
+    : `https://api.whatsapp.com/send?text=${encodeURIComponent(waPayload)}`;
+  const tgHref = isMobileTouch
+    ? `tg://msg_url?url=${encodeURIComponent(fullUrl)}&text=${encodeURIComponent(shareSummaryText)}`
+    : `https://t.me/share/url?url=${encodeURIComponent(fullUrl)}&text=${encodeURIComponent(shareSummaryText)}`;
   const fbHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(fullUrl)}&quote=${encodeURIComponent(shareSummaryText)}`;
   const xHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareSummaryText)}&url=${encodeURIComponent(fullUrl)}`;
 
-  const handlePlatformClick = async (
-    e: React.MouseEvent,
-    platform: 'whatsapp' | 'telegram' | 'facebook' | 'x'
-  ) => {
-    const isTouchDevice =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(pointer: coarse)').matches;
-
-    // On mobile phones, trigger native OS share sheet first (no web login walls, sends PNG directly if available)
-    if (isTouchDevice && canShareNative()) {
-      e.preventDefault();
-      await handleShareNative();
-      return;
-    }
-
-    // On desktop browsers, also copy the HD image or text in background so the user can Ctrl+V anytime
-    if (platform === 'whatsapp' || platform === 'telegram') {
+  const handlePlatformClick = (platform: 'whatsapp' | 'telegram' | 'facebook' | 'x') => {
+    // On desktop browsers, also copy the HD image or text in background so user can Ctrl+V anytime if web isn't signed in
+    if (!isMobileTouch && (platform === 'whatsapp' || platform === 'telegram')) {
       if (snapBlob) {
         void copyImageBlobSafe(snapBlob).then((ok) => {
           if (ok) {
             flashMsg(
               t(
                 `HD image also copied — press Ctrl+V in ${platform === 'whatsapp' ? 'WhatsApp' : 'Telegram'} to send.`,
-                `同时已复制高清图片，如网页未登录可直接切回电脑端按 Ctrl+V 发送。`
+                '同时已复制高清图片，如网页未登录可直接切回电脑端按 Ctrl+V 发送。'
               ),
               4800
             );
@@ -586,9 +581,9 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                     >
                       <a
                         href={waHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => void handlePlatformClick(e, 'whatsapp')}
+                        target={isMobileTouch ? undefined : '_blank'}
+                        rel={isMobileTouch ? undefined : 'noopener noreferrer'}
+                        onClick={() => handlePlatformClick('whatsapp')}
                         className="flex w-14 shrink-0 flex-col items-center gap-1.5 text-center transition hover:opacity-90 active:scale-95"
                       >
                         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-sm">
@@ -612,7 +607,7 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                         href={fbHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={(e) => void handlePlatformClick(e, 'facebook')}
+                        onClick={() => handlePlatformClick('facebook')}
                         className="flex w-14 shrink-0 flex-col items-center gap-1.5 text-center transition hover:opacity-90 active:scale-95"
                       >
                         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1877F2] text-white shadow-sm">
@@ -625,7 +620,7 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                         href={xHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={(e) => void handlePlatformClick(e, 'x')}
+                        onClick={() => handlePlatformClick('x')}
                         className="flex w-14 shrink-0 flex-col items-center gap-1.5 text-center transition hover:opacity-90 active:scale-95"
                       >
                         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#0F1218] text-white shadow-sm">
@@ -636,9 +631,9 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
 
                       <a
                         href={tgHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => void handlePlatformClick(e, 'telegram')}
+                        target={isMobileTouch ? undefined : '_blank'}
+                        rel={isMobileTouch ? undefined : 'noopener noreferrer'}
+                        onClick={() => handlePlatformClick('telegram')}
                         className="flex w-14 shrink-0 flex-col items-center gap-1.5 text-center transition hover:opacity-90 active:scale-95"
                       >
                         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#229ED9] text-white shadow-sm">

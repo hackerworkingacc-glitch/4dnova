@@ -558,7 +558,6 @@ export const HistoryPage: React.FC = () => {
   const [searchedNum, setSearchedNum] = useState(initialNum);
   const [permutation, setPermutation] = useState(true);
   const [showDict, setShowDict] = useState(false);
-  const summarySectionRef = useRef<HTMLElement>(null);
   const [selectedOps, setSelectedOps] = useState<Set<OperatorCode>>(
     () => new Set(OPERATORS.filter((o) => o.defaultChecked).map((o) => o.code))
   );
@@ -1062,10 +1061,7 @@ export const HistoryPage: React.FC = () => {
           )}
 
           {/* Per-Operator Winning Summary Table */}
-          <section
-            ref={summarySectionRef}
-            className="rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]"
-          >
+          <section className="rounded-2xl border border-[#E5DFD2] bg-white shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)]">
             <div className="border-b border-[#EFECE4] px-4 py-3.5 sm:px-5 sm:py-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
@@ -1089,7 +1085,6 @@ export const HistoryPage: React.FC = () => {
                       variant="pill"
                       title={t(`4D History · ${searchedNum}`, `${searchedNum} 4D 历年统计`)}
                       text={summaryShareText}
-                      captureRef={summarySectionRef}
                       saveToNote={{ num: searchedNum, note: firstMeaning || '' }}
                     />
                   );

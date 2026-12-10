@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useRef } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Search, Sparkles } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -172,7 +172,6 @@ export const DictionaryPage: React.FC = () => {
   const [dictData, setDictData] = useState<DictionaryDatabase | null>(null);
   const [shardData, setShardData] = useState<Dict4DShard | null>(null);
   const [loading, setLoading] = useState(true);
-  const exactSectionRef = useRef<HTMLElement>(null);
 
   const isExact4D = /^\d{4}$/.test(query);
 
@@ -404,10 +403,7 @@ export const DictionaryPage: React.FC = () => {
           </p>
         </div>
       ) : isExact4D ? (
-        <section
-          ref={exactSectionRef}
-          className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5"
-        >
+        <section className="rounded-2xl border border-[#E5DFD2] bg-white p-4 shadow-[0_4px_20px_-4px_rgba(17,24,39,0.06)] sm:p-5">
           <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
             <h2 className="text-base font-extrabold text-[#111827] sm:text-lg">
               {t(`4D Dictionary · ${query}`, `${query} 万字图解`)}
@@ -428,7 +424,6 @@ export const DictionaryPage: React.FC = () => {
                   variant="pill"
                   title={t(`4D Dictionary · ${query}`, `${query} 万字图解`)}
                   text={noteSummary ? `${query} — ${noteSummary}` : `${query} 4D Dictionary`}
-                  captureRef={exactSectionRef}
                   saveToNote={{ num: query, note: noteSummary }}
                 />
               );
