@@ -372,7 +372,7 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
       : `4DNova · ${title}`
     : text;
 
-  const waPayload = `${shareSummaryText}\n${fullUrl}`;
+  const waPayload = `${shareSummaryText}\n\n${fullUrl}`;
   const waHref = isMobileTouch
     ? `whatsapp://send?text=${encodeURIComponent(waPayload)}`
     : `https://api.whatsapp.com/send?text=${encodeURIComponent(waPayload)}`;
@@ -468,31 +468,6 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
               </div>
 
               <div className="space-y-4 p-4 sm:p-5">
-                {/* Save to Notes Top Action (when enabled on History / Dictionary) */}
-                {saveToNote && (
-                  <div className="border-b border-[#EFECE4] pb-4">
-                    {savedNoteId ? (
-                      <Link
-                        to={toPath(`/notes?id=${savedNoteId}`)}
-                        onClick={() => setOpen(false)}
-                        className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
-                      >
-                        <Check className="h-4 w-4 shrink-0" />
-                        <span>{t('Saved · View in 4D Notes', '已保存 · 去心水笔记查看')}</span>
-                      </Link>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={handleSaveNote}
-                        className="btn-tactile flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0F1218] px-5 text-sm font-extrabold text-[#F0CB75] shadow-xs transition hover:bg-[#1E2433]"
-                      >
-                        <BookmarkPlus className="h-4 w-4 shrink-0" />
-                        <span>{t('Save to Notes', '保存到笔记')}</span>
-                      </button>
-                    )}
-                  </div>
-                )}
-
                 {/* HD Card Snapshot Preview & Direct Image Actions */}
                 {captureRef && (
                   <div className="overflow-hidden rounded-2xl border border-[#E5DFD2] bg-[#F7F5F0] p-3">
@@ -579,6 +554,36 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                       ref={socialRowRef}
                       className="flex items-start gap-4 overflow-x-auto py-1 pr-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                     >
+                      {saveToNote && (
+                        savedNoteId ? (
+                          <Link
+                            to={toPath(`/notes?id=${savedNoteId}`)}
+                            onClick={() => setOpen(false)}
+                            className="flex w-14 shrink-0 flex-col items-center gap-1.5 text-center transition hover:opacity-90 active:scale-95"
+                          >
+                            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#059669] text-white shadow-sm">
+                              <Check className="h-6 w-6" />
+                            </span>
+                            <span className="text-xs font-semibold text-emerald-700 whitespace-nowrap">
+                              {t('Saved ↗', '已存·查看')}
+                            </span>
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={handleSaveNote}
+                            className="flex w-14 shrink-0 flex-col items-center gap-1.5 text-center transition hover:opacity-90 active:scale-95"
+                          >
+                            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FBF5E6] text-[#9A7020] ring-1 ring-[#C89B3C]/60 shadow-sm">
+                              <BookmarkPlus className="h-6 w-6" />
+                            </span>
+                            <span className="text-xs font-medium text-[#111827] whitespace-nowrap">
+                              {t('Notes', '存笔记')}
+                            </span>
+                          </button>
+                        )
+                      )}
+
                       <a
                         href={waHref}
                         target={isMobileTouch ? undefined : '_blank'}

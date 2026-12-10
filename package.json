@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/build-og-pages.mjs",
     "preview": "vite preview",
     "db:backfill": "node scripts/db/backfill.mjs",
     "db:backfill-daily": "node scripts/db/backfill-daily.mjs",
