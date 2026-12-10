@@ -1,3 +1,4 @@
+import { OPERATORS, WEST_MY_OPS } from '../constants/operators';
 import type { OperatorCode, Standard4DFeed } from '../types/lottery';
 import { parseFeedDateToIso } from './dateFormat';
 
@@ -47,8 +48,26 @@ export function buildDictShareUrl(num4d: string, isZh: boolean): string | undefi
   return `${OG_SHARE_ORIGIN}${prefix}/s/dict/${num4d}`;
 }
 
-export function buildHistShareUrl(num4d: string, isZh: boolean): string | undefined {
+export interface HistShareOptions {
+  ops?: Iterable<OperatorCode>;
+  years?: number;
+  mode?: 'straight' | 'perm';
+}
+
+export function buildHistShareUrl(
+  num4d: string,
+  isZh: boolean,
+  opts?: HistShareOptions
+): string | undefined {
   if (!/^\d{4}$/.test(num4d)) return undefined;
   const prefix = isZh ? '/zh-cn' : '';
-  return `${OG_SHARE_ORIGIN}${prefix}/s/hist/${num4d}`;
+  if (!opts) {
+    return `${OG_SHARE_ORIGIN}${prefix}/s/hist/${num4d}`;
+  }
+  const selectedSet = new Set(opts.ops || []);
+  const orderedOps = OPERATORS.map((o) => o.code).filter((c) => selectedSet.has(c));
+  const opsSlug = (orderedOps.length > 0 ? orderedOps : WEST_MY_OPS).join('');
+  const years = opts.years && opts.years > 0 ? Math.min(42, Math.floor(opts.years)) : 0;
+  const modeChar = opts.mode === 'perm' ? 'p' : 's';
+  return `${OG_SHARE_ORIGIN}${prefix}/s/hist/${num4d}/${opsSlug}-${years}-${modeChar}`;
 }

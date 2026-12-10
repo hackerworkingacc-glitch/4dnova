@@ -5,6 +5,7 @@ const {
   OP_META,
   parseIsoDate,
   formatDisplayDate,
+  parseHistSpec,
   fetchOperatorResult,
   fetchDictPreview,
   fetchHistoryPreview
@@ -116,22 +117,20 @@ exports.shareOg = onRequest(
       const imgDictMatch = stripped.match(/^\/img\/dict\/(\d{4})\.jpg$/);
       if (imgDictMatch) {
         const num = imgDictMatch[1];
-        const [dictRes, stats] = await Promise.all([
-          fetchDictPreview(num, true),
-          fetchHistoryPreview(num)
-        ]);
-        const buf = await renderDictOgJpg({ num, items: dictRes.items, stats, isZh });
+        const dictRes = await fetchDictPreview(num, true);
+        const buf = await renderDictOgJpg({ num, items: dictRes.items, isZh });
         res.set('Content-Type', 'image/jpeg');
         res.set('Cache-Control', 'public, max-age=600, s-maxage=86400');
         res.status(200).send(buf);
         return;
       }
 
-      // /s/img/hist/:num.jpg
-      const imgHistMatch = stripped.match(/^\/img\/hist\/(\d{4})\.jpg$/);
+      // /s/img/hist/:num[/OPS-Y-m].jpg
+      const imgHistMatch = stripped.match(/^\/img\/hist\/(\d{4})(?:\/([A-Za-z]{1,11})-(\d{1,2})-(s|p))?\.jpg$/);
       if (imgHistMatch) {
         const num = imgHistMatch[1];
-        const stats = await fetchHistoryPreview(num);
+        const spec = parseHistSpec(imgHistMatch[2], imgHistMatch[3], imgHistMatch[4]);
+        const stats = await fetchHistoryPreview(num, spec);
         const buf = await renderHistoryOgJpg({ num, stats, isZh });
         res.set('Content-Type', 'image/jpeg');
         res.set('Cache-Control', 'public, max-age=300, s-maxage=3600');
@@ -209,21 +208,43 @@ exports.shareOg = onRequest(
         return;
       }
 
-      // /s/hist/:num
-      const pageHistMatch = stripped.match(/^\/hist\/(\d{4})$/);
+      // /s/hist/:num[/OPS-Y-m]
+      const pageHistMatch = stripped.match(/^\/hist\/(\d{4})(?:\/([A-Za-z]{1,11})-(\d{1,2})-(s|p))?$/);
       if (pageHistMatch) {
         const num = pageHistMatch[1];
-        const stats = await fetchHistoryPreview(num);
-        const title = isZh
-          ? `${num} 4D 历年统计 · 正字 ${stats ? stats.straightTotal : 0} 次 | 前三 ${stats ? stats.straightTop3 : 0} 次`
-          : `4D History · ${num} — ${stats ? stats.straightTotal : 0} Straight Hits | ${stats ? stats.straightTop3 : 0} Top 3`;
-        const description = isZh
-          ? `1985–2026 年 42 年万字大数据统计：正字中奖 ${stats ? stats.straightTotal : 0} 次，包字/跳字 ${stats ? stats.boxTotal : 0} 次，最近开出 ${stats ? stats.lastDate : '—'}。`
-          : `1985–2026 42-year archive for ${num}: ${stats ? stats.straightTotal : 0} straight hits, ${stats ? stats.boxTotal : 0} box hits, last seen ${stats ? stats.lastDate : '—'}.`;
+        const spec = parseHistSpec(pageHistMatch[2], pageHistMatch[3], pageHistMatch[4]);
+        const stats = await fetchHistoryPreview(num, spec);
+        const earliestYear = (stats && stats.earliestYear) || 1985;
+        const currentYear = (stats && stats.currentYear) || 2026;
+        const durZh = spec.years > 0
+          ? `近 ${spec.years} 年`
+          : (earliestYear === 1985 ? '全部 42 年' : `全部 (${earliestYear}–${currentYear})`);
+        const durEn = spec.years > 0
+          ? `Last ${spec.years} ${spec.years === 1 ? 'Year' : 'Years'}`
+          : (earliestYear === 1985 ? 'All 42 Years' : `All Time ${earliestYear}–${currentYear}`);
+        const modeZh = spec.mode === 'perm' ? '包字/跳字' : '正字';
+        const modeEn = spec.mode === 'perm' ? 'Box' : 'Straight';
+        const totalHits = stats ? stats.totalHits : 0;
+        const opSummary = stats && Array.isArray(stats.opCounts)
+          ? stats.opCounts
+              .map((c) => {
+                const m = OP_META[c.code];
+                const name = m ? (isZh ? m.labelZh : m.labelEn) : c.code;
+                return `${name}: ${c.count}`;
+              })
+              .join(' | ')
+          : '';
 
-        const imageUrl = `${BASE_URL}/s/img/hist/${num}.jpg?lang=${langKey}`;
-        const canonicalUrl = `${BASE_URL}/${langPrefix}s/hist/${num}`;
-        const redirectUrl = `${BASE_URL}/${langPrefix}4d-history/${num}`;
+        const title = isZh
+          ? `${num} 历年开彩统计（${durZh} · ${modeZh}）· 共 ${totalHits} 次`
+          : `4D History · ${num} (${durEn} · ${modeEn}) — ${totalHits} Hits`;
+        const description = isZh
+          ? `${opSummary ? `${opSummary}。` : ''}最近开出：${stats ? stats.lastDate : '—'}。点击查看完整历年开彩走势。`
+          : `${opSummary ? `${opSummary}. ` : ''}Last hit: ${stats ? stats.lastDate : '—'}. Tap to inspect full 4D history.`;
+
+        const imageUrl = `${BASE_URL}/s/img/hist/${num}/${spec.slug}.jpg?lang=${langKey}`;
+        const canonicalUrl = `${BASE_URL}/${langPrefix}s/hist/${num}/${spec.slug}`;
+        const redirectUrl = `${BASE_URL}/${langPrefix}4d-history/${num}?ops=${spec.ops.join(',')}&y=${spec.years}&m=${spec.mode}`;
 
         res.set('Content-Type', 'text/html; charset=utf-8');
         res.set('Cache-Control', 'public, max-age=180, s-maxage=1800');

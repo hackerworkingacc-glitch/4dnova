@@ -307,42 +307,48 @@ function wrapTextLines(str, maxChars = 14) {
   return [line1, rest.slice(0, limit) + (rest.length > limit ? '…' : '')];
 }
 
-const OP_SHORT_MAP = {
+const { OP_META } = require('./ogData');
+
+const OP_COMPACT_MAP = {
+  M: { en: 'Magnum', zh: '万能' },
+  D: { en: 'Damacai', zh: '大马彩' },
+  T: { en: 'Toto', zh: '多多' },
+  G: { en: 'GD Lotto', zh: '豪龙' },
+  N: { en: '9Lotto', zh: '9Lotto' },
+  P: { en: 'Perdana', zh: 'Perdana' },
+  H: { en: 'Hari', zh: '天天' },
+  K: { en: 'STC 4D', zh: '山打根' },
+  B: { en: 'Sabah88', zh: '沙巴88' },
+  W: { en: 'Sweep', zh: '砂劳越' },
+  S: { en: 'SG 4D', zh: '新加坡' }
+};
+
+const OP_STD_MAP = {
   M: { en: 'Magnum', zh: '万能 4D' },
   D: { en: 'Damacai', zh: '大马彩' },
   T: { en: 'SportsToto', zh: '多多 4D' },
-  S: { en: 'Singapore', zh: '新加坡 4D' },
+  G: { en: 'Grand Dragon', zh: '豪龙 4D' },
+  N: { en: 'Nine Lotto', zh: 'Nine Lotto' },
+  P: { en: 'Perdana', zh: 'Perdana' },
+  H: { en: 'Hari Hari', zh: '天天好运' },
   K: { en: 'Sandakan', zh: '山打根' },
   B: { en: 'Sabah 88', zh: '沙巴 88' },
   W: { en: 'CashSweep', zh: '砂劳越' },
-  G: { en: 'GD Lotto', zh: '豪龙 4D' },
-  N: { en: 'Nine Lotto', zh: 'Nine Lotto' },
-  P: { en: 'Perdana', zh: 'Perdana' },
-  H: { en: 'Hari Hari', zh: '天天好运' }
+  S: { en: 'Singapore', zh: '新加坡 4D' }
 };
 
-async function renderDictOgJpg({ num, items, stats, isZh }) {
+async function renderDictOgJpg({ num, items, isZh }) {
   const cols = (items || []).slice(0, 4);
-  const illSize = 182;
-  const colW = 204;
-  const colGap = 12;
-  const startX = 36;
+  const startX = 38;
+  const colGap = 16;
+  const colW = 269; // 4 * 269 + 3 * 16 = 1124 (x: 38..1162)
+  const illSize = 236;
+  const illPadX = 16;
   const cardTop = 108;
-  const cardH = 426;
+  const cardH = 432;
 
-  // Render cropped sprite illustrations in parallel
+  // Render 4 cropped Nanyang sprite illustrations in parallel
   const illBuffers = await Promise.all(cols.map((it) => renderRoundedIllustPng(it, illSize)));
-
-  const straightTotal = stats ? stats.straightTotal : 0;
-  const boxTotal = stats ? stats.boxTotal : 0;
-  const byOp = (stats && stats.byOp) || {};
-  const priorityOrder = ['M', 'D', 'T', 'S', 'K', 'B', 'W', 'G', 'N', 'P', 'H'];
-  const sortedOps = [...priorityOrder]
-    .sort((a, b) => (byOp[b] || 0) - (byOp[a] || 0) || priorityOrder.indexOf(a) - priorityOrder.indexOf(b))
-    .slice(0, 8);
-
-  const histX = startX + 4 * (colW + colGap); // 900
-  const histW = 1164 - histX; // 264
 
   const svg = `
 <svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
@@ -353,86 +359,57 @@ async function renderDictOgJpg({ num, items, stats, isZh }) {
   <path d="M24 38 C24 25 36 16 50 16 L1150 16 C1164 16 1176 25 1176 38 L1176 96 L24 96 Z" fill="#0F1218"/>
   <rect x="38" y="25" width="144" height="62" rx="14" fill="#C89B3C"/>
   <text x="110" y="70" text-anchor="middle" font-family="${MONO_STACK}" font-size="44" font-weight="800" letter-spacing="3" fill="#0F1218">${esc(num)}</text>
-  <text x="200" y="54" font-family="${FONT_STACK}" font-size="30" font-weight="800" fill="#FFFFFF">${isZh ? `${num} 万字图解 &amp; 历年统计` : `4D Dictionary · ${num} &amp; 42Y Hits`}</text>
-  <text x="200" y="82" font-family="${FONT_STACK}" font-size="18" font-weight="600" fill="#E6B958">${isZh ? '万能 · 多多 · 大马彩 · 大伯公 3D 手绘万字图 + 各公司开彩总数' : 'Magnum · SportsToto · Damacai · TPK 3D + 42-Year Operator Hits'}</text>
+  <text x="200" y="54" font-family="${FONT_STACK}" font-size="31" font-weight="800" fill="#FFFFFF">${isZh ? `${num} 万字图解大全` : `4D Dictionary · ${num}`}</text>
+  <text x="200" y="82" font-family="${FONT_STACK}" font-size="18" font-weight="600" fill="#E6B958">${isZh ? '万能 · 多多 · 大马彩 · 大伯公 3D 手绘万字图对照' : 'Magnum · SportsToto · Damacai · TPK 3D Illustrated Meanings'}</text>
 
-  <!-- Columns 1–4: 4 Illustrated Dictionary Cards -->
+  <!-- 4 Equal Illustrated Columns -->
   ${cols
     .map((item, idx) => {
       const cx = startX + idx * (colW + colGap);
       const title = isZh ? item.zh : item.en;
       const primaryLines = wrapTextLines(isZh ? item.meaningZh : item.meaningEn, 15);
-      const subLines = wrapTextLines(isZh ? item.meaningEn : item.meaningZh, 19);
+      const subLines = wrapTextLines(isZh ? item.meaningEn : item.meaningZh, 20);
       const hasIll = Boolean(illBuffers[idx]);
 
       return `
       <g transform="translate(${cx}, ${cardTop})">
-        <rect x="0" y="0" width="${colW}" height="${cardH}" rx="16" fill="#FAF8F4" stroke="#E5DFD2" stroke-width="2"/>
+        <rect x="0" y="0" width="${colW}" height="${cardH}" rx="18" fill="#FAF8F4" stroke="#E5DFD2" stroke-width="2"/>
         <!-- Top Operator + Number Pill -->
-        <circle cx="18" cy="24" r="6" fill="${item.dot}"/>
-        <text x="30" y="30" font-family="${FONT_STACK}" font-size="18" font-weight="800" fill="#111827">${esc(title)}</text>
-        <rect x="${colW - 68}" y="11" width="58" height="25" rx="7" fill="#0F1218"/>
-        <text x="${colW - 39}" y="29" text-anchor="middle" font-family="${MONO_STACK}" font-size="15" font-weight="800" fill="#E6B958">${esc(item.n)}</text>
+        <circle cx="20" cy="25" r="7" fill="${item.dot}"/>
+        <text x="34" y="32" font-family="${FONT_STACK}" font-size="21" font-weight="800" fill="#111827">${esc(title)}</text>
+        <rect x="${colW - 74}" y="11" width="60" height="28" rx="8" fill="#0F1218"/>
+        <text x="${colW - 44}" y="30" text-anchor="middle" font-family="${MONO_STACK}" font-size="17" font-weight="800" fill="#E6B958">${esc(item.n)}</text>
 
-        <!-- Illustration Slot Placeholder Frame -->
-        <rect x="11" y="44" width="${illSize}" height="${illSize}" rx="12" fill="#F3EAD3" stroke="#E6DCC6" stroke-width="1.5"/>
+        <!-- Large Cropped Illustration Frame -->
+        <rect x="${illPadX}" y="48" width="${illSize}" height="${illSize}" rx="14" fill="#F3EAD3" stroke="#E6DCC6" stroke-width="1.5"/>
         ${
           !hasIll
-            ? `<text x="${colW / 2}" y="144" text-anchor="middle" font-family="${MONO_STACK}" font-size="36" font-weight="800" fill="#9A7020">${esc(item.n)}</text>`
+            ? `<text x="${colW / 2}" y="178" text-anchor="middle" font-family="${MONO_STACK}" font-size="44" font-weight="800" fill="#9A7020">${esc(item.n)}</text>`
             : ''
         }
 
-        <!-- Meaning Below Illustration -->
-        <line x1="12" y1="240" x2="${colW - 12}" y2="240" stroke="#E5DFD2" stroke-width="1.5"/>
-        <text x="${colW / 2}" y="274" text-anchor="middle" font-family="${FONT_STACK}" font-size="${primaryLines.length > 1 ? 21 : 24}" font-weight="800" fill="#0F1218">${esc(primaryLines[0])}</text>
-        ${primaryLines[1] ? `<text x="${colW / 2}" y="302" text-anchor="middle" font-family="${FONT_STACK}" font-size="21" font-weight="800" fill="#0F1218">${esc(primaryLines[1])}</text>` : ''}
-        <text x="${colW / 2}" y="${primaryLines[1] ? 336 : 314}" text-anchor="middle" font-family="${FONT_STACK}" font-size="15" font-weight="600" fill="#6B7280">${esc(subLines[0] || '')}</text>
-        ${subLines[1] ? `<text x="${colW / 2}" y="${primaryLines[1] ? 356 : 334}" text-anchor="middle" font-family="${FONT_STACK}" font-size="15" font-weight="600" fill="#6B7280">${esc(subLines[1])}</text>` : ''}
+        <!-- Annotations Below Illustration -->
+        <line x1="16" y1="298" x2="${colW - 16}" y2="298" stroke="#E5DFD2" stroke-width="1.5"/>
+        <text x="${colW / 2}" y="335" text-anchor="middle" font-family="${FONT_STACK}" font-size="${primaryLines.length > 1 ? 23 : 27}" font-weight="800" fill="#0F1218">${esc(primaryLines[0])}</text>
+        ${primaryLines[1] ? `<text x="${colW / 2}" y="365" text-anchor="middle" font-family="${FONT_STACK}" font-size="23" font-weight="800" fill="#0F1218">${esc(primaryLines[1])}</text>` : ''}
+        <text x="${colW / 2}" y="${primaryLines[1] ? 398 : 375}" text-anchor="middle" font-family="${FONT_STACK}" font-size="16" font-weight="600" fill="#6B7280">${esc(subLines[0] || '')}</text>
+        ${subLines[1] ? `<text x="${colW / 2}" y="${primaryLines[1] ? 419 : 397}" text-anchor="middle" font-family="${FONT_STACK}" font-size="16" font-weight="600" fill="#6B7280">${esc(subLines[1])}</text>` : ''}
       </g>`;
     })
     .join('')}
 
-  <!-- Column 5: 42-Year Operator Hit Counts -->
-  <g transform="translate(${histX}, ${cardTop})">
-    <rect x="0" y="0" width="${histW}" height="${cardH}" rx="16" fill="#FFFFFF" stroke="#E5DFD2" stroke-width="2"/>
-    <path d="M0 16 C0 7 7 0 16 0 L${histW - 16} 0 C${histW - 7} 0 ${histW} 7 ${histW} 16 L${histW} 40 L0 40 Z" fill="#0F1218"/>
-    <text x="${histW / 2}" y="26" text-anchor="middle" font-family="${FONT_STACK}" font-size="17" font-weight="800" fill="#F0CB75">${isZh ? '42年各家开彩次数' : '42Y DRAW HITS'}</text>
-
-    <!-- Straight & Box Pills -->
-    <rect x="10" y="49" width="${(histW - 28) / 2}" height="44" rx="10" fill="#FAF8F4" stroke="#E5DFD2"/>
-    <text x="${10 + (histW - 28) / 4}" y="66" text-anchor="middle" font-family="${FONT_STACK}" font-size="12" font-weight="700" fill="#6B7280">${isZh ? '正字总计' : 'STRAIGHT'}</text>
-    <text x="${10 + (histW - 28) / 4}" y="87" text-anchor="middle" font-family="${MONO_STACK}" font-size="20" font-weight="800" fill="#0F1218">${straightTotal}</text>
-
-    <rect x="${18 + (histW - 28) / 2}" y="49" width="${(histW - 28) / 2}" height="44" rx="10" fill="#FBF5E6" stroke="#C89B3C" stroke-opacity="0.4"/>
-    <text x="${18 + ((histW - 28) * 3) / 4}" y="66" text-anchor="middle" font-family="${FONT_STACK}" font-size="12" font-weight="700" fill="#9A7020">${isZh ? '包字/跳字' : 'BOX HITS'}</text>
-    <text x="${18 + ((histW - 28) * 3) / 4}" y="87" text-anchor="middle" font-family="${MONO_STACK}" font-size="20" font-weight="800" fill="#9A7020">${boxTotal}</text>
-
-    <!-- Per-Operator Rows -->
-    ${sortedOps
-      .map((opCode, rIdx) => {
-        const ry = 104 + rIdx * 39;
-        const opName = OP_SHORT_MAP[opCode] ? (isZh ? OP_SHORT_MAP[opCode].zh : OP_SHORT_MAP[opCode].en) : opCode;
-        const hits = byOp[opCode] || 0;
-        const divider = rIdx > 0 ? `<line x1="12" y1="${ry}" x2="${histW - 12}" y2="${ry}" stroke="#F3F0E8" stroke-width="1.5"/>` : '';
-        return `${divider}
-          <text x="14" y="${ry + 26}" font-family="${FONT_STACK}" font-size="17" font-weight="700" fill="#374151">${esc(opName)}</text>
-          <text x="${histW - 14}" y="${ry + 26}" text-anchor="end" font-family="${MONO_STACK}" font-size="20" font-weight="800" fill="${hits > 0 ? '#0F1218' : '#9CA3AF'}">${hits}</text>`;
-      })
-      .join('')}
-  </g>
-
   <!-- Footer -->
-  <rect x="36" y="552" width="1128" height="44" rx="12" fill="#0F1218"/>
-  <polygon points="64,562 67,571 76,574 67,577 64,586 61,577 52,574 61,571" fill="#E6B958"/>
-  <text x="88" y="581" font-family="${FONT_STACK}" font-size="19" font-weight="800" fill="#E6B958">${isZh ? '4D星耀 · 31,000+ 手绘万字图解与42年数据库' : '4DNova · 31,000+ Illustrated 4D Dictionary &amp; History'}</text>
-  <text x="1142" y="581" text-anchor="end" font-family="${MONO_STACK}" font-size="18" font-weight="700" fill="#D1D5DB">dresults-4f6ef.web.app</text>
+  <rect x="38" y="554" width="1124" height="44" rx="12" fill="#0F1218"/>
+  <polygon points="66,564 69,573 78,576 69,579 66,588 63,579 54,576 63,573" fill="#E6B958"/>
+  <text x="90" y="583" font-family="${FONT_STACK}" font-size="19" font-weight="800" fill="#E6B958">${isZh ? '4D星耀 · 31,000+ 手绘南洋万字图解大全' : '4DNova · 31,000+ Illustrated 4D Dream &amp; Number Guide'}</text>
+  <text x="1142" y="583" text-anchor="end" font-family="${MONO_STACK}" font-size="18" font-weight="700" fill="#D1D5DB">dresults-4f6ef.web.app</text>
 </svg>`;
 
   const composites = [];
   for (let idx = 0; idx < cols.length; idx += 1) {
     if (illBuffers[idx]) {
-      const cx = startX + idx * (colW + colGap) + 11;
-      composites.push({ input: illBuffers[idx], top: cardTop + 44, left: cx });
+      const cx = startX + idx * (colW + colGap) + illPadX;
+      composites.push({ input: illBuffers[idx], top: cardTop + 48, left: cx });
     }
   }
 
@@ -444,54 +421,151 @@ async function renderDictOgJpg({ num, items, stats, isZh }) {
 }
 
 async function renderHistoryOgJpg({ num, stats, isZh }) {
-  const straight = stats ? stats.straightTotal : 0;
-  const top3 = stats ? stats.straightTop3 : 0;
-  const box = stats ? stats.boxTotal : 0;
+  const opCounts = (stats && Array.isArray(stats.opCounts) && stats.opCounts.length > 0)
+    ? stats.opCounts
+    : [
+        { code: 'M', count: 0 },
+        { code: 'D', count: 0 },
+        { code: 'T', count: 0 }
+      ];
+  const nCols = opCounts.length;
+  const years = stats && Number.isFinite(stats.years) ? stats.years : 0;
+  const earliestYear = (stats && stats.earliestYear) || 1985;
+  const currentYear = (stats && stats.currentYear) || 2026;
+  const mode = (stats && stats.mode) === 'perm' ? 'perm' : 'straight';
+  const totalHits = stats ? stats.totalHits : 0;
   const lastDate = stats ? stats.lastDate : '—';
-  const lastOp = stats && stats.lastOpMeta ? (isZh ? stats.lastOpMeta.labelZh : stats.lastOpMeta.labelEn) : '';
+  const lastOpCode = stats && stats.lastOpMeta ? stats.lastOpMeta.code : '';
+  const lastOpLabel = lastOpCode && OP_STD_MAP[lastOpCode]
+    ? (isZh ? OP_STD_MAP[lastOpCode].zh : OP_STD_MAP[lastOpCode].en)
+    : '';
+
+  const durationZh = years > 0
+    ? `近 ${years} 年`
+    : (earliestYear === 1985 ? '全部 42 年' : `全部 (${earliestYear}–${currentYear})`);
+  const durationEn = years > 0
+    ? `Last ${years} ${years === 1 ? 'Year' : 'Years'}`
+    : (earliestYear === 1985 ? 'All 42 Years' : `All Time · ${earliestYear}–${currentYear}`);
+
+  const modeZh = mode === 'perm' ? '包字 / 跳字' : '正字直选';
+  const modeEn = mode === 'perm' ? 'Box / Perm' : 'Straight Match';
+
+  // Horizontal table sizing (cut into exactly nCols equal columns across 1124px)
+  const tableX = 38;
+  const tableY = 204;
+  const tableW = 1124;
+  const tableH = 324;
+  const colW = tableW / nCols;
+  const headerH = 92;
+
+  const useCompactName = nCols >= 7;
+  const nameFontSize = nCols >= 10 ? 16 : nCols >= 8 ? 18 : nCols >= 6 ? 21 : 25;
+  const countFontSize = nCols >= 10 ? 48 : nCols >= 8 ? 60 : nCols >= 6 ? 72 : nCols >= 4 ? 88 : 104;
+
+  const colSegmentsSvg = opCounts
+    .map((entry, idx) => {
+      const cx = tableX + idx * colW;
+      const centerX = cx + colW / 2;
+      const meta = OP_META[entry.code] || { accentHex: '#C89B3C' };
+      const labelObj = (useCompactName ? OP_COMPACT_MAP[entry.code] : OP_STD_MAP[entry.code]) || {
+        en: entry.code,
+        zh: entry.code
+      };
+      const opName = isZh ? labelObj.zh : labelObj.en;
+      const isAlt = idx % 2 === 1;
+      const hits = entry.count || 0;
+
+      // Top rounded corners for first/last column header mask visual
+      const topLeftClip = idx === 0;
+      const topRightClip = idx === nCols - 1;
+      const divHeader = idx > 0
+        ? `<line x1="${cx.toFixed(2)}" y1="${tableY + 12}" x2="${cx.toFixed(2)}" y2="${tableY + headerH - 12}" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>`
+        : '';
+      const divBody = idx > 0
+        ? `<line x1="${cx.toFixed(2)}" y1="${tableY + headerH}" x2="${cx.toFixed(2)}" y2="${tableY + tableH}" stroke="#E5DFD2" stroke-width="1.5"/>`
+        : '';
+
+      return `
+      <!-- Column ${idx + 1}: ${entry.code} -->
+      ${
+        isAlt
+          ? `<rect x="${cx.toFixed(2)}" y="${tableY + headerH}" width="${colW.toFixed(2)}" height="${tableH - headerH - 2}" fill="#FAF8F4"/>`
+          : ''
+      }
+      <rect x="${cx.toFixed(2)}" y="${tableY}" width="${colW.toFixed(2)}" height="8" fill="${meta.accentHex}"/>
+      ${topLeftClip ? `<rect x="${cx.toFixed(2)}" y="${tableY}" width="16" height="16" fill="#0F1218" opacity="0"/>` : ''}
+      ${divHeader}
+      ${divBody}
+      <text x="${centerX.toFixed(2)}" y="${tableY + 58}" text-anchor="middle" font-family="${FONT_STACK}" font-size="${nameFontSize}" font-weight="800" fill="#FFFFFF">${esc(opName)}</text>
+      <text x="${centerX.toFixed(2)}" y="${tableY + headerH + (tableH - headerH) * 0.57}" text-anchor="middle" font-family="${MONO_STACK}" font-size="${countFontSize}" font-weight="800" fill="${hits > 0 ? '#0F1218' : '#9CA3AF'}">${hits}</text>
+      ${
+        nCols <= 6
+          ? `<text x="${centerX.toFixed(2)}" y="${tableY + headerH + (tableH - headerH) * 0.80}" text-anchor="middle" font-family="${FONT_STACK}" font-size="18" font-weight="700" fill="${hits > 0 ? '#6B7280' : '#B5B8BF'}">${isZh ? '累计中奖 (次)' : (hits === 1 ? 'Total Hit' : 'Total Hits')}</text>`
+          : ''
+      }`;
+    })
+    .join('');
 
   const svg = `
 <svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="histTableClip">
+      <rect x="${tableX}" y="${tableY}" width="${tableW}" height="${tableH}" rx="18"/>
+    </clipPath>
+  </defs>
+
   <rect width="1200" height="630" fill="#F7F5F0"/>
-  <rect x="28" y="24" width="1144" height="582" rx="28" fill="#FFFFFF" stroke="#E5DFD2" stroke-width="2"/>
+  <rect x="24" y="16" width="1152" height="598" rx="22" fill="#FFFFFF" stroke="#E5DFD2" stroke-width="2"/>
 
-  <!-- Header -->
-  <path d="M28 52 C28 36 40 24 56 24 L1144 24 C1160 24 1172 36 1172 52 L1172 142 L28 142 Z" fill="#0F1218"/>
-  <rect x="56" y="42" width="196" height="78" rx="16" fill="#C89B3C"/>
-  <text x="154" y="98" text-anchor="middle" font-family="${MONO_STACK}" font-size="52" font-weight="800" letter-spacing="4" fill="#0F1218">${esc(num)}</text>
-  <text x="278" y="78" font-family="${FONT_STACK}" font-size="35" font-weight="800" fill="#FFFFFF">${isZh ? `${num} · 42年历年中奖统计` : `4D History · ${num} (1985–2026)`}</text>
-  <text x="278" y="114" font-family="${FONT_STACK}" font-size="22" font-weight="600" fill="#E6B958">${isZh ? '涵盖新马柬 11 家万字超过 100 万条开彩记录' : 'All-time Straight &amp; Box permutation analytics across 11 operators'}</text>
-
-  <!-- 3 KPI Boxes -->
-  ${[
-    { label: isZh ? '正字总中奖' : 'STRAIGHT HITS', val: String(straight), x: 56, color: '#0F1218' },
-    { label: isZh ? '入围前三奖' : 'TOP 3 PODIUM', val: String(top3), x: 424, color: '#C81E1E' },
-    { label: isZh ? '包字 / 跳字总数' : 'BOX / PERM HITS', val: String(box), x: 792, color: '#9A7020' }
-  ]
-    .map(
-      (k) => `
-    <g transform="translate(${k.x}, 182)">
-      <rect x="0" y="0" width="352" height="236" rx="22" fill="#FAF8F4" stroke="#E5DFD2" stroke-width="2"/>
-      <text x="176" y="54" text-anchor="middle" font-family="${FONT_STACK}" font-size="24" font-weight="800" fill="#4A3C22">${esc(k.label)}</text>
-      <text x="176" y="176" text-anchor="middle" font-family="${MONO_STACK}" font-size="92" font-weight="800" fill="${k.color}">${esc(k.val)}</text>
-    </g>`
-    )
-    .join('')}
-
-  <rect x="56" y="446" width="1088" height="60" rx="14" fill="#FBF5E6" stroke="#C89B3C" stroke-opacity="0.35"/>
-  <text x="600" y="485" text-anchor="middle" font-family="${FONT_STACK}" font-size="26" font-weight="800" fill="#4A3C22">${esc(
+  <!-- Header with Duration inside Main Title -->
+  <path d="M24 38 C24 25 36 16 50 16 L1150 16 C1164 16 1176 25 1176 38 L1176 114 L24 114 Z" fill="#0F1218"/>
+  <rect x="38" y="28" width="156" height="72" rx="14" fill="#C89B3C"/>
+  <text x="116" y="80" text-anchor="middle" font-family="${MONO_STACK}" font-size="48" font-weight="800" letter-spacing="3" fill="#0F1218">${esc(num)}</text>
+  <text x="214" y="61" font-family="${FONT_STACK}" font-size="31" font-weight="800" fill="#FFFFFF">${esc(
     isZh
-      ? `最近正字开出：${lastDate}${lastOp ? ` · ${lastOp}` : ''}`
-      : `Last Straight Hit: ${lastDate}${lastOp ? ` · ${lastOp}` : ''}`
+      ? `${num} · 历年开彩总数统计（${durationZh}）`
+      : `4D History · ${num} (${durationEn})`
+  )}</text>
+  <text x="214" y="94" font-family="${FONT_STACK}" font-size="20" font-weight="700" fill="#E6B958">${esc(
+    isZh
+      ? `${modeZh} · 已选 ${nCols} 家万字机构 · 累计共开出 ${totalHits} 次`
+      : `${modeEn} · ${nCols} Selected ${nCols === 1 ? 'Operator' : 'Operators'} · ${totalHits} Combined Hits`
   )}</text>
 
-  <rect x="56" y="528" width="1088" height="54" rx="14" fill="#0F1218"/>
-  <polygon points="90,543 93,552 102,555 93,558 90,567 87,558 78,555 87,552" fill="#E6B958"/>
-  <text x="114" y="563" font-family="${FONT_STACK}" font-size="22" font-weight="800" fill="#E6B958">${isZh ? '4D星耀 · 42年历年开彩数据库' : '4DNova · 42-Year 4D Draw Archive'}</text>
-  <text x="1120" y="563" text-anchor="end" font-family="${MONO_STACK}" font-size="20" font-weight="700" fill="#D1D5DB">dresults-4f6ef.web.app</text>
+  <!-- Summary Status Pills Above Horizontal Table -->
+  <rect x="38" y="132" width="548" height="54" rx="14" fill="#FAF8F4" stroke="#E5DFD2" stroke-width="1.5"/>
+  <text x="58" y="166" font-family="${FONT_STACK}" font-size="20" font-weight="800" fill="#374151">${esc(
+    isZh ? `${modeZh} · ${durationZh}总计：` : `${modeEn} · Total:`
+  )}</text>
+  <text x="566" y="168" text-anchor="end" font-family="${MONO_STACK}" font-size="28" font-weight="800" fill="#0F1218">${esc(
+    isZh ? `${totalHits} 次` : `${totalHits} Hits`
+  )}</text>
+
+  <rect x="606" y="132" width="556" height="54" rx="14" fill="#FBF5E6" stroke="#C89B3C" stroke-opacity="0.4" stroke-width="1.5"/>
+  <text x="884" y="166" text-anchor="middle" font-family="${FONT_STACK}" font-size="20" font-weight="800" fill="#4A3C22">${esc(
+    lastDate !== '—'
+      ? (isZh
+          ? `最近一次开出：${lastDate}${lastOpLabel ? ` · ${lastOpLabel}` : ''}`
+          : `Last Hit: ${lastDate}${lastOpLabel ? ` · ${lastOpLabel}` : ''}`)
+      : (isZh ? `${durationZh}内暂未开出` : `No hits in ${durationEn}`)
+  )}</text>
+
+  <!-- Horizontal N-Column Table (1..11 equal segments) -->
+  <g clip-path="url(#histTableClip)">
+    <rect x="${tableX}" y="${tableY}" width="${tableW}" height="${tableH}" fill="#FFFFFF"/>
+    <rect x="${tableX}" y="${tableY}" width="${tableW}" height="${headerH}" fill="#0F1218"/>
+    ${colSegmentsSvg}
+  </g>
+  <rect x="${tableX}" y="${tableY}" width="${tableW}" height="${tableH}" rx="18" fill="none" stroke="#D5CCB8" stroke-width="2"/>
+
+  <!-- Footer -->
+  <rect x="38" y="548" width="1124" height="46" rx="12" fill="#0F1218"/>
+  <polygon points="66,559 69,568 78,571 69,574 66,583 63,574 54,571 63,568" fill="#E6B958"/>
+  <text x="90" y="578" font-family="${FONT_STACK}" font-size="19" font-weight="800" fill="#E6B958">${isZh ? '4D星耀 · 42年历年开彩数据库 (1985–2026)' : '4DNova · 42-Year 4D Draw Archive (1985–2026)'}</text>
+  <text x="1142" y="578" text-anchor="end" font-family="${MONO_STACK}" font-size="18" font-weight="700" fill="#D1D5DB">dresults-4f6ef.web.app</text>
 </svg>`;
 
-  return sharp(Buffer.from(svg)).resize(1200, 630).jpeg({ quality: 86, mozjpeg: true }).toBuffer();
+  return sharp(Buffer.from(svg)).resize(1200, 630).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
 }
 
 module.exports = {

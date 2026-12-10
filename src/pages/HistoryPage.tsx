@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import {
   Search,
   BookOpen,
@@ -551,6 +551,7 @@ const LazyHistoryTableCard: React.FC<LazyHistoryTableCardProps> = ({
 
 export const HistoryPage: React.FC = () => {
   const { num4d: urlNum } = useParams<{ num4d?: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { isZh, t, toPath } = useLanguage();
 
@@ -587,6 +588,33 @@ export const HistoryPage: React.FC = () => {
     setSearchedNum(nextNum);
     setErrorMsg('');
   }, [urlNum]);
+
+  useEffect(() => {
+    const opsRaw = searchParams.get('ops');
+    if (opsRaw) {
+      const parsedOps = opsRaw
+        .split(/[\s,]+/)
+        .map((c) => c.trim().toUpperCase())
+        .filter((c): c is OperatorCode => (ALL_OP_CODES as string[]).includes(c));
+      if (parsedOps.length > 0) {
+        setSelectedOps(new Set(parsedOps));
+      }
+    }
+    const yRaw = searchParams.get('y');
+    if (yRaw !== null) {
+      const yNum = Number.parseInt(yRaw, 10);
+      if (Number.isFinite(yNum) && yNum >= 0 && yNum <= MAX_LOOKBACK_YEARS) {
+        setSummaryYears(yNum);
+      }
+    }
+    const mRaw = searchParams.get('m');
+    if (mRaw === 'perm') {
+      setPermutation(true);
+      setSummaryMode('perm');
+    } else if (mRaw === 'straight') {
+      setSummaryMode('straight');
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (!searchedNum || !/^\d{4}$/.test(searchedNum)) {
@@ -1078,15 +1106,22 @@ export const HistoryPage: React.FC = () => {
                     const entry = dictShard?.[s.key]?.[num];
                     return isZh ? entry?.[1] || entry?.[0] : entry?.[0] || entry?.[1];
                   }).find(Boolean);
+                  const activeOption = lookbackOptions.find((o) => o.years === summaryYears);
+                  const durLabel = activeOption?.label || (summaryYears > 0 ? t(`Last ${summaryYears} Years`, `近 ${summaryYears} 年`) : t('All Time', '全部'));
+                  const modeLabel = summaryMode === 'perm' ? t('Box', '跳字') : t('Straight', '正字');
                   const summaryShareText = isZh
-                    ? `${searchedNum} 4D 历年统计：正字 ${straightSummaryCount} 次 · 跳字 ${permSummaryCount} 次${firstMeaning ? `（${firstMeaning}）` : ''}`
-                    : `4D History ${searchedNum}: Straight ${straightSummaryCount} hits · Box ${permSummaryCount} hits${firstMeaning ? ` (${firstMeaning})` : ''}`;
+                    ? `${searchedNum} 4D 历年统计（${durLabel} · ${modeLabel}）：共 ${summaryTotals.total} 次${firstMeaning ? `（${firstMeaning}）` : ''}`
+                    : `4D History ${searchedNum} (${durLabel} · ${modeLabel}): ${summaryTotals.total} hits${firstMeaning ? ` (${firstMeaning})` : ''}`;
                   return (
                     <ShareMenuButton
                       variant="pill"
-                      title={t(`4D History · ${searchedNum}`, `${searchedNum} 4D 历年统计`)}
+                      title={t(`4D History · ${searchedNum} (${durLabel})`, `${searchedNum} 4D 历年统计（${durLabel}）`)}
                       text={summaryShareText}
-                      url={buildHistShareUrl(searchedNum, isZh)}
+                      url={buildHistShareUrl(searchedNum, isZh, {
+                        ops: selectedOps,
+                        years: summaryYears,
+                        mode: summaryMode
+                      })}
                       saveToNote={{ num: searchedNum, note: firstMeaning || '' }}
                     />
                   );

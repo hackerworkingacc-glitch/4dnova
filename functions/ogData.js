@@ -8,6 +8,11 @@ const DAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const DAYS_ZH = ['日', '一', '二', '三', '四', '五', '六'];
 
 const OP_CODES = ['M', 'D', 'T', 'K', 'B', 'W', 'S', 'G', 'N', 'P', 'H'];
+const UI_OP_ORDER = ['M', 'D', 'T', 'G', 'N', 'P', 'H', 'K', 'B', 'W', 'S'];
+const OPERATOR_EARLIEST_YEAR = {
+  M: 1985, D: 1992, T: 1992, K: 1995, W: 1996,
+  B: 2001, S: 2007, P: 2018, H: 2019, G: 2020, N: 2022
+};
 const TIERS = ['1st', '2nd', '3rd', 'Special', 'Consolation'];
 
 let manifestPromise = null;
@@ -420,10 +425,41 @@ function shardForCanonical(canon) {
   return (h >>> 0) % 64;
 }
 
-async function fetchHistoryPreview(num4d) {
+function parseHistSpec(opsSlug = '', yearsRaw = '0', modeChar = 's') {
+  const upperChars = String(opsSlug || '').toUpperCase().split('');
+  const charSet = new Set(upperChars.filter((c) => UI_OP_ORDER.includes(c)));
+  const ops = UI_OP_ORDER.filter((c) => charSet.has(c));
+  const activeOps = ops.length > 0 ? ops : ['M', 'D', 'T'];
+  const parsedY = Number.parseInt(String(yearsRaw || '0'), 10);
+  const years = Number.isFinite(parsedY) && parsedY > 0 && parsedY <= 42 ? parsedY : 0;
+  const mode = String(modeChar || 's').toLowerCase() === 'p' ? 'perm' : 'straight';
+  return {
+    ops: activeOps,
+    years,
+    mode,
+    slug: `${activeOps.join('')}-${years}-${mode === 'perm' ? 'p' : 's'}`
+  };
+}
+
+async function fetchHistoryPreview(num4d, spec = {}) {
   if (!/^\d{4}$/.test(num4d)) return null;
   const canon = canonicalKey(num4d);
   const shardFile = `s${String(shardForCanonical(canon)).padStart(2, '0')}.json`;
+
+  const activeOps = Array.isArray(spec.ops) && spec.ops.length > 0 ? spec.ops : ['M', 'D', 'T'];
+  const opsSet = new Set(activeOps);
+  const years = Number.isFinite(spec.years) && spec.years > 0 ? Math.min(42, spec.years) : 0;
+  const mode = spec.mode === 'perm' ? 'perm' : 'straight';
+
+  let cutoffIso = '';
+  if (years > 0) {
+    const nowMyt = new Date(Date.now() + 8 * 3600 * 1000);
+    nowMyt.setUTCFullYear(nowMyt.getUTCFullYear() - years);
+    cutoffIso = nowMyt.toISOString().slice(0, 10);
+  }
+
+  const currentYear = new Date(Date.now() + 8 * 3600 * 1000).getUTCFullYear() || 2026;
+  const earliestYear = Math.min(...activeOps.map((op) => OPERATOR_EARLIEST_YEAR[op] || 1985));
 
   const [meta, shardMap] = await Promise.all([
     getHistoryDatesCached(),
@@ -434,36 +470,45 @@ async function fetchHistoryPreview(num4d) {
   const dates = Array.isArray(meta.dates) ? meta.dates : [];
   const rows = Array.isArray(shardMap[canon]) ? shardMap[canon] : [];
   let straightTotal = 0;
-  let straightTop3 = 0;
   let boxTotal = 0;
+  let totalHits = 0;
   let lastDate = '';
   let lastOp = '';
   const byOp = {};
-  for (const c of OP_CODES) byOp[c] = 0;
+  for (const c of activeOps) byOp[c] = 0;
 
   for (const tuple of rows) {
-    const [opIdx, dateIdx, drawnNum, tierIdx] = tuple;
-    const d = dates[dateIdx] || '';
+    const [opIdx, dateIdx, drawnNum] = tuple;
     const op = OP_CODES[opIdx] || 'M';
-    const tier = TIERS[tierIdx] || 'Consolation';
-    boxTotal += 1;
-    if (drawnNum === num4d) {
-      straightTotal += 1;
-      byOp[op] = (byOp[op] || 0) + 1;
-      if (tier === '1st' || tier === '2nd' || tier === '3rd') {
-        straightTop3 += 1;
-      }
-      if (!lastDate || d > lastDate) {
-        lastDate = d;
-        lastOp = op;
-      }
+    if (!opsSet.has(op)) continue;
+    const d = dates[dateIdx] || '';
+    if (!d || (cutoffIso && d < cutoffIso)) continue;
+
+    const isStraight = drawnNum === num4d;
+    if (isStraight) straightTotal += 1;
+    else boxTotal += 1;
+
+    const includeRow = mode === 'perm' ? !isStraight : isStraight;
+    if (!includeRow) continue;
+
+    totalHits += 1;
+    byOp[op] = (byOp[op] || 0) + 1;
+    if (!lastDate || d > lastDate) {
+      lastDate = d;
+      lastOp = op;
     }
   }
 
   return {
     num: num4d,
+    ops: activeOps,
+    years,
+    mode,
+    earliestYear,
+    currentYear,
+    totalHits,
+    opCounts: activeOps.map((code) => ({ code, count: byOp[code] || 0 })),
     straightTotal,
-    straightTop3,
     boxTotal,
     lastDate: lastDate || '—',
     lastOpMeta: lastOp ? OP_META[lastOp] : null,
@@ -476,6 +521,7 @@ module.exports = {
   OP_META,
   parseIsoDate,
   formatDisplayDate,
+  parseHistSpec,
   fetchOperatorResult,
   fetchDictPreview,
   fetchHistoryPreview,
