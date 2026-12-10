@@ -57,84 +57,146 @@ async function renderOperatorOgJpg({ opCode, meta, draw, isZh }) {
   const dateDisplay = formatDisplayDate(draw.DD, isZh);
   const subMeta = draw.DN ? `${dateDisplay}  ·  ${draw.DN}` : dateDisplay;
 
-  const p1Label = isZh ? '首奖 1ST' : '1ST PRIZE';
-  const p2Label = isZh ? '二奖 2ND' : '2ND PRIZE';
-  const p3Label = isZh ? '三奖 3RD' : '3RD PRIZE';
+  const specSlots =
+    Array.isArray(draw.specials) && draw.specials.length > 0
+      ? draw.specials
+      : Array(opCode === 'M' || opCode === 'T' ? 13 : 10).fill('----');
+  const consSlots =
+    Array.isArray(draw.consolations) && draw.consolations.length > 0
+      ? draw.consolations
+      : Array(10).fill('----');
 
-  const specPreview = (draw.specials || []).slice(0, 6);
-  const consPreview = (draw.consolations || []).slice(0, 6);
-  const highlightLine =
-    specPreview.length > 0
-      ? `${isZh ? '特别奖' : 'Special'}: ${specPreview.join(' · ')}${draw.specials.length > 6 ? ' ...' : ''}`
-      : consPreview.length > 0
-        ? `${isZh ? '安慰奖' : 'Consolation'}: ${consPreview.join(' · ')}`
-        : isZh
-          ? '完整前三、特别奖、安慰奖与积宝金额尽在 4DNova'
-          : 'Tap to inspect all 23 winning numbers & jackpot prizes';
+  const isSpec13 = specSlots.length > 10;
+  // Build clean 15-cell (5x3) layout for M/T 13 specials (cells 10 & 14 blank like official sheet), or 10-cell (5x2) for others
+  const specGrid = isSpec13
+    ? [
+        ...specSlots.slice(0, 10),
+        '',
+        specSlots[10] || '----',
+        specSlots[11] || '----',
+        specSlots[12] || '----',
+        ''
+      ]
+    : specSlots.slice(0, 10);
+
+  const specRows = isSpec13 ? 3 : 2;
+  const specY = 124;
+  const specHeaderH = 38;
+  const specRowH = isSpec13 ? 59 : 78;
+  const specBoxH = specHeaderH + specRows * specRowH;
+
+  const gapY = 14;
+  const consY = specY + specBoxH + gapY;
+  const consHeaderH = 38;
+  const consRowH = isSpec13 ? 69 : 80;
+  const consBoxH = consHeaderH + 2 * consRowH;
+
+  const gridW = 752;
+  const colW = gridW / 5;
+  const specFontSize = isSpec13 ? 35 : 40;
+  const consFontSize = isSpec13 ? 37 : 40;
 
   const liveBadge = draw.isLive
-    ? `<rect x="766" y="42" width="124" height="44" rx="22" fill="#0F1218" fill-opacity="0.88"/>
-       <circle cx="792" cy="64" r="7" fill="#34D399"/>
-       <text x="812" y="72" font-family="${FONT_STACK}" font-size="22" font-weight="800" fill="#FFFFFF">LIVE</text>`
+    ? `<rect x="816" y="42" width="114" height="42" rx="21" fill="#0F1218" fill-opacity="0.9"/>
+       <circle cx="841" cy="63" r="6" fill="#34D399"/>
+       <text x="859" y="70" font-family="${FONT_STACK}" font-size="20" font-weight="800" fill="#FFFFFF">LIVE</text>`
     : '';
+
+  const podiumRows = [
+    { label: isZh ? '首奖  1ST' : '1ST PRIZE', val: draw.P1, y: 124, h: 128, barBg: '#0F1218', barTxt: '#F0CB75' },
+    { label: isZh ? '二奖  2ND' : '2ND PRIZE', val: draw.P2, y: 265, h: 128, barBg: '#1E2433', barTxt: '#FFFFFF' },
+    { label: isZh ? '三奖  3RD' : '3RD PRIZE', val: draw.P3, y: 406, h: 128, barBg: '#1E2433', barTxt: '#FFFFFF' }
+  ];
+
+  const renderGridCells = (cells, baseY, headerH, rowH, rowsCount, fontSize) => {
+    const hLines = Array.from({ length: rowsCount - 1 }, (_, r) => {
+      const ly = baseY + headerH + (r + 1) * rowH;
+      return `<line x1="404" y1="${ly}" x2="1156" y2="${ly}" stroke="#EFECE4" stroke-width="1.5"/>`;
+    }).join('');
+
+    const vLines = [1, 2, 3, 4].map((c) => {
+      const lx = 404 + c * colW;
+      return `<line x1="${lx}" y1="${baseY + headerH}" x2="${lx}" y2="${baseY + headerH + rowsCount * rowH}" stroke="#EFECE4" stroke-width="1.5"/>`;
+    }).join('');
+
+    const texts = cells
+      .map((val, idx) => {
+        if (!val) return '';
+        const col = idx % 5;
+        const row = Math.floor(idx / 5);
+        const cx = 404 + col * colW + colW / 2;
+        const cy = baseY + headerH + row * rowH + rowH / 2 + fontSize * 0.34;
+        const isPending = val === '----';
+        return `<text x="${cx}" y="${cy}" text-anchor="middle" font-family="${MONO_STACK}" font-size="${fontSize}" font-weight="800" letter-spacing="1.5" fill="${isPending ? '#B8B0A0' : '#111827'}">${esc(val)}</text>`;
+      })
+      .join('');
+
+    return hLines + vLines + texts;
+  };
 
   const svg = `
 <svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
   <rect width="1200" height="630" fill="#F7F5F0"/>
 
   <!-- Outer Card -->
-  <rect x="28" y="24" width="1144" height="582" rx="28" fill="#FFFFFF" stroke="#E5DFD2" stroke-width="2"/>
+  <rect x="24" y="20" width="1152" height="590" rx="24" fill="#FFFFFF" stroke="#E5DFD2" stroke-width="2"/>
 
   <!-- Top Operator Header Band -->
-  <path d="M28 52 C28 36 40 24 56 24 L1144 24 C1160 24 1172 36 1172 52 L1172 146 L28 146 Z" fill="${meta.accentHex}"/>
+  <path d="M24 44 C24 30 36 20 50 20 L1150 20 C1164 20 1176 30 1176 44 L1176 108 L24 108 Z" fill="${meta.accentHex}"/>
 
   <!-- Logo White Backing Box -->
-  <rect x="56" y="42" width="88" height="88" rx="20" fill="#FFFFFF"/>
+  <rect x="44" y="30" width="68" height="68" rx="16" fill="#FFFFFF"/>
 
   <!-- Operator Name & Date -->
-  <text x="166" y="82" font-family="${FONT_STACK}" font-size="40" font-weight="800" fill="${meta.headerTextHex}">${esc(title)}</text>
-  <text x="166" y="120" font-family="${FONT_STACK}" font-size="24" font-weight="700" fill="${meta.headerTextHex}" fill-opacity="0.92">${esc(subMeta)}</text>
+  <text x="128" y="60" font-family="${FONT_STACK}" font-size="34" font-weight="800" fill="${meta.headerTextHex}">${esc(title)}</text>
+  <text x="128" y="90" font-family="${FONT_STACK}" font-size="20" font-weight="700" fill="${meta.headerTextHex}" fill-opacity="0.92">${esc(subMeta)}</text>
 
   ${liveBadge}
 
   <!-- Brand Pill on Right -->
-  <rect x="910" y="42" width="234" height="44" rx="22" fill="#0F1218"/>
-  <text x="1027" y="72" text-anchor="middle" font-family="${FONT_STACK}" font-size="21" font-weight="800" fill="#F0CB75">${isZh ? '4D星耀直播' : '4DNova Live'}</text>
+  <rect x="946" y="42" width="210" height="42" rx="21" fill="#0F1218"/>
+  <text x="1051" y="70" text-anchor="middle" font-family="${FONT_STACK}" font-size="19" font-weight="800" fill="#F0CB75">${isZh ? '4D星耀直播' : '4DNova Live'}</text>
 
-  <!-- 3 Podium Cards -->
-  ${[
-    { label: p1Label, val: draw.P1, x: 56, badgeBg: '#0F1218', badgeTxt: '#F0CB75' },
-    { label: p2Label, val: draw.P2, x: 424, badgeBg: '#1E2433', badgeTxt: '#FFFFFF' },
-    { label: p3Label, val: draw.P3, x: 792, badgeBg: '#1E2433', badgeTxt: '#FFFFFF' }
-  ]
-    .map(
-      (col) => `
-    <g transform="translate(${col.x}, 178)">
-      <rect x="0" y="0" width="352" height="248" rx="22" fill="#FAF8F4" stroke="#E5DFD2" stroke-width="2"/>
-      <path d="M0 22 C0 10 10 0 22 0 L330 0 C342 0 352 10 352 22 L352 58 L0 58 Z" fill="${col.badgeBg}"/>
-      <text x="176" y="38" text-anchor="middle" font-family="${FONT_STACK}" font-size="25" font-weight="800" fill="${col.badgeTxt}">${esc(col.label)}</text>
-      <text x="176" y="182" text-anchor="middle" font-family="${MONO_STACK}" font-size="96" font-weight="800" letter-spacing="4" fill="#0F1218">${esc(col.val || '----')}</text>
-    </g>`
-    )
+  <!-- Left Column: Top 3 Podium -->
+  ${podiumRows
+    .map((p) => {
+      const isPending = !p.val || p.val === '----';
+      return `
+      <g>
+        <rect x="44" y="${p.y}" width="340" height="${p.h}" rx="18" fill="#FAF8F4" stroke="#E5DFD2" stroke-width="2"/>
+        <path d="M44 ${p.y + 18} C44 ${p.y + 8} 52 ${p.y} 62 ${p.y} L366 ${p.y} C376 ${p.y} 384 ${p.y + 8} 384 ${p.y + 18} L384 ${p.y + 38} L44 ${p.y + 38} Z" fill="${p.barBg}"/>
+        <text x="214" y="${p.y + 26}" text-anchor="middle" font-family="${FONT_STACK}" font-size="20" font-weight="800" fill="${p.barTxt}">${esc(p.label)}</text>
+        <text x="214" y="${p.y + 104}" text-anchor="middle" font-family="${MONO_STACK}" font-size="68" font-weight="800" letter-spacing="4" fill="${isPending ? '#B8B0A0' : '#0F1218'}">${esc(p.val || '----')}</text>
+      </g>`;
+    })
     .join('')}
 
-  <!-- Special Highlight Bar -->
-  <rect x="56" y="450" width="1088" height="60" rx="14" fill="#FBF5E6" stroke="#C89B3C" stroke-opacity="0.35"/>
-  <text x="600" y="489" text-anchor="middle" font-family="${MONO_STACK}" font-size="25" font-weight="700" fill="#4A3C22">${esc(highlightLine)}</text>
+  <!-- Right Column Top: Special Grid -->
+  <rect x="404" y="${specY}" width="${gridW}" height="${specBoxH}" rx="16" fill="#FFFFFF" stroke="#E5DFD2" stroke-width="2"/>
+  <path d="M404 ${specY + 16} C404 ${specY + 7} 412 ${specY} 422 ${specY} L1138 ${specY} C1148 ${specY} 1156 ${specY + 7} 1156 ${specY + 16} L1156 ${specY + specHeaderH} L404 ${specY + specHeaderH} Z" fill="#0F1218"/>
+  <text x="780" y="${specY + 26}" text-anchor="middle" font-family="${FONT_STACK}" font-size="20" font-weight="800" letter-spacing="2" fill="#FFFFFF">${isZh ? '特别奖 · SPECIAL' : 'SPECIAL'}</text>
+  ${renderGridCells(specGrid, specY, specHeaderH, specRowH, specRows, specFontSize)}
+
+  <!-- Right Column Bottom: Consolation Grid -->
+  <rect x="404" y="${consY}" width="${gridW}" height="${consBoxH}" rx="16" fill="#FFFFFF" stroke="#E5DFD2" stroke-width="2"/>
+  <path d="M404 ${consY + 16} C404 ${consY + 7} 412 ${consY} 422 ${consY} L1138 ${consY} C1148 ${consY} 1156 ${consY + 7} 1156 ${consY + 16} L1156 ${consY + consHeaderH} L404 ${consY + consHeaderH} Z" fill="#0F1218"/>
+  <text x="780" y="${consY + 26}" text-anchor="middle" font-family="${FONT_STACK}" font-size="20" font-weight="800" letter-spacing="2" fill="#FFFFFF">${isZh ? '安慰奖 · CONSOLATION' : 'CONSOLATION'}</text>
+  ${renderGridCells(consSlots, consY, consHeaderH, consRowH, 2, consFontSize)}
 
   <!-- Bottom Obsidian Watermark Strip -->
-  <rect x="56" y="528" width="1088" height="54" rx="14" fill="#0F1218"/>
-  <polygon points="90,543 93,552 102,555 93,558 90,567 87,558 78,555 87,552" fill="#E6B958"/>
-  <text x="114" y="563" font-family="${FONT_STACK}" font-size="22" font-weight="800" fill="#E6B958">${isZh ? '4D星耀 · 实时开彩与42年历史' : '4DNova · Real-Time 4D Results'}</text>
-  <text x="1120" y="563" text-anchor="end" font-family="${MONO_STACK}" font-size="20" font-weight="700" fill="#D1D5DB">dresults-4f6ef.web.app</text>
+  <rect x="44" y="548" width="1112" height="46" rx="12" fill="#0F1218"/>
+  <polygon points="74,559 77,568 86,571 77,574 74,583 71,574 62,571 71,568" fill="#E6B958"/>
+  <text x="98" y="578" font-family="${FONT_STACK}" font-size="20" font-weight="800" fill="#E6B958">${isZh ? '4D星耀 · 实时开彩与42年历史' : '4DNova · Real-Time 4D Results &amp; 42-Year Archive'}</text>
+  <text x="1136" y="578" text-anchor="end" font-family="${MONO_STACK}" font-size="19" font-weight="700" fill="#D1D5DB">dresults-4f6ef.web.app</text>
 </svg>`;
 
   const logoBuf = getLogoPng(opCode);
   let pipeline = sharp(Buffer.from(svg));
   if (logoBuf) {
-    pipeline = pipeline.composite([{ input: logoBuf, top: 48, left: 62 }]);
+    const resizedLogo = await sharp(logoBuf).resize(60, 60, { fit: 'contain' }).png().toBuffer();
+    pipeline = pipeline.composite([{ input: resizedLogo, top: 34, left: 48 }]);
   }
-  return pipeline.resize(1200, 630).jpeg({ quality: 86, mozjpeg: true }).toBuffer();
+  return pipeline.resize(1200, 630).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
 }
 
 async function renderDictOgJpg({ num, items, isZh }) {

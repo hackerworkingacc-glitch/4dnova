@@ -153,13 +153,14 @@ exports.shareOg = onRequest(
             ? `${opName} (${dateLabel}) · 首奖 ${draw.P1} | 二奖 ${draw.P2} | 三奖 ${draw.P3}`
             : `${opName} (${dateLabel}) · 1st ${draw.P1} | 2nd ${draw.P2} | 3rd ${draw.P3}`;
 
-          const specText =
-            draw.specials && draw.specials.length > 0
-              ? `${isZh ? '特别奖' : 'Special'}: ${draw.specials.slice(0, 5).join(' ')}`
-              : '';
+          const validSpec = (draw.specials || []).filter((v) => /^\d{3,4}$/.test(v));
+          const validCons = (draw.consolations || []).filter((v) => /^\d{3,4}$/.test(v));
+          const specText = validSpec.length > 0 ? `${isZh ? '特别奖' : 'Special'}: ${validSpec.join(' ')}` : '';
+          const consText = validCons.length > 0 ? `${isZh ? '安慰奖' : 'Consolation'}: ${validCons.join(' ')}` : '';
+          const extras = [specText, consText].filter(Boolean).join(' · ');
           const description = isZh
-            ? `${opName} ${dateLabel}${draw.DN ? ` ${draw.DN}` : ''} 最新开彩成绩。${specText ? specText + '。' : ''}点击查看全部 23 组奖项与历史分析。`
-            : `${opName} ${dateLabel}${draw.DN ? ` ${draw.DN}` : ''} results. ${specText ? specText + '. ' : ''}Tap to inspect all 23 winning numbers on 4DNova.`;
+            ? `${opName} ${dateLabel}${draw.DN ? ` ${draw.DN}` : ''}。${extras ? extras + '。' : '点击查看全部 23 组中奖号码。'}`
+            : `${opName} ${dateLabel}${draw.DN ? ` ${draw.DN}` : ''}. ${extras || 'Tap to view all 23 winning numbers on 4DNova.'}`;
 
           const dateSeg = draw.DD || isoDate || 'latest';
           const imageUrl = `${BASE_URL}/s/img/op/${opCode}/${dateSeg}/${encodeURIComponent(ver)}.jpg?lang=${langKey}`;

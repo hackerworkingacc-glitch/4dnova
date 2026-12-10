@@ -150,17 +150,16 @@ function cleanVal(v) {
   return /^\d{3,4}$/.test(s) ? s : '----';
 }
 
-function extractFeedNumbers(feed) {
+function extractFeedNumbers(feed, opCode) {
   if (!feed || typeof feed !== 'object') return null;
+  const specLen = opCode === 'M' || opCode === 'T' ? 13 : 10;
   const specials = [];
-  for (let i = 1; i <= 13; i += 1) {
-    const v = cleanVal(feed[`S${i}`]);
-    if (v !== '----') specials.push(v);
+  for (let i = 1; i <= specLen; i += 1) {
+    specials.push(cleanVal(feed[`S${i}`]));
   }
   const consolations = [];
   for (let i = 1; i <= 10; i += 1) {
-    const v = cleanVal(feed[`C${i}`]);
-    if (v !== '----') consolations.push(v);
+    consolations.push(cleanVal(feed[`C${i}`]));
   }
   return {
     P1: cleanVal(feed.P1),
@@ -176,8 +175,10 @@ function extractFeedNumbers(feed) {
 
 function extractCompactDraw(raw, isoDate) {
   if (!raw || typeof raw !== 'object') return null;
-  const specials = Array.isArray(raw.s) ? raw.s.map(cleanVal).filter((v) => v !== '----') : [];
-  const consolations = Array.isArray(raw.c) ? raw.c.map(cleanVal).filter((v) => v !== '----') : [];
+  const rawS = Array.isArray(raw.s) ? raw.s.map(cleanVal) : [];
+  const rawC = Array.isArray(raw.c) ? raw.c.map(cleanVal) : [];
+  const specials = Array.from({ length: 10 }, (_, i) => rawS[i] || '----');
+  const consolations = Array.from({ length: 10 }, (_, i) => rawC[i] || '----');
   return {
     P1: cleanVal(raw.p1),
     P2: cleanVal(raw.p2),
@@ -205,8 +206,9 @@ function parseLegacyHtmlBlock(htmlStr, opCode, isoDate) {
   const others = [...block.matchAll(/<td[^>]*class="rbn"[^>]*>(\d{4}|----)<\/td>/gi)].map((m) => m[1]);
 
   if (top3.length < 3) return null;
-  const specSlice = opCode === 'M' || opCode === 'T' ? others.slice(0, 13) : others.slice(0, 10);
-  const consSlice = opCode === 'M' || opCode === 'T' ? others.slice(13, 23) : others.slice(10, 20);
+  const specLen = opCode === 'M' || opCode === 'T' ? 13 : 10;
+  const specSlice = others.slice(0, specLen);
+  const consSlice = others.slice(specLen, specLen + 10);
 
   return {
     P1: cleanVal(top3[0]),
@@ -215,8 +217,8 @@ function parseLegacyHtmlBlock(htmlStr, opCode, isoDate) {
     DN: drawMatch ? drawMatch[0] : '',
     DD: isoDate,
     isLive: false,
-    specials: specSlice.filter((v) => /^\d{4}$/.test(v)),
-    consolations: consSlice.filter((v) => /^\d{4}$/.test(v))
+    specials: Array.from({ length: specLen }, (_, i) => cleanVal(specSlice[i])),
+    consolations: Array.from({ length: 10 }, (_, i) => cleanVal(consSlice[i]))
   };
 }
 
@@ -245,7 +247,7 @@ async function fetchOperatorResult(db, opCode, requestedIsoDate) {
       const payloadRaw = docData.payloadEn || '{}';
       const parsed = typeof payloadRaw === 'string' ? JSON.parse(payloadRaw) : payloadRaw;
       const feed = parsed && parsed[opCode];
-      const extracted = extractFeedNumbers(feed);
+      const extracted = extractFeedNumbers(feed, opCode);
       if (extracted) {
         liveLatestFallback = extracted;
         if (!requestedIsoDate || extracted.DD === requestedIsoDate) {
@@ -273,7 +275,7 @@ async function fetchOperatorResult(db, opCode, requestedIsoDate) {
     if (dayObj) {
       let archiveDraw = null;
       if (dayObj.ops && dayObj.ops[opCode]) {
-        archiveDraw = extractFeedNumbers(dayObj.ops[opCode]);
+        archiveDraw = extractFeedNumbers(dayObj.ops[opCode], opCode);
         if (archiveDraw) archiveDraw.DD = requestedIsoDate;
       }
       if (!archiveDraw && (opCode === 'G' || opCode === 'N' || opCode === 'P' || opCode === 'H')) {
