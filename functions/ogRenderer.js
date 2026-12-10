@@ -245,7 +245,13 @@ async function renderRoundedIllustPng(item, targetSize = 184) {
   try {
     let rawBuf = null;
     if (item.overridePath) {
-      const buf = await fetchBufferSafe(`${BASE_URL}${item.overridePath}`);
+      const localOverride = path.join(__dirname, 'dict-overrides', path.basename(item.overridePath));
+      let buf = null;
+      if (fs.existsSync(localOverride)) {
+        buf = fs.readFileSync(localOverride);
+      } else {
+        buf = await fetchBufferSafe(`${BASE_URL}${item.overridePath}`);
+      }
       if (buf) {
         rawBuf = await sharp(buf).resize(targetSize, targetSize, { fit: 'cover' }).png().toBuffer();
       }

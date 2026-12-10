@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Sparkles, ZoomIn, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { DICT_SOURCE_MAP } from '../constants/operators';
+import { getExactDictOverride } from '../constants/dictOverrides';
 import { getCachedArtManifest, loadArtManifest, type DictArtManifest } from '../utils/staticData';
 import type { DictSourceKey } from '../types/lottery';
 
@@ -94,10 +95,6 @@ const SOURCE_ACCENT: Record<DictSourceKey, { ring: string; bg: string; icon: str
   }
 };
 
-const EXACT_OVERRIDES: Record<string, string> = {
-  '金条|gold bar': '/images/dict-overrides/gold-bar-single.webp'
-};
-
 export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
   en = '',
   zh = '',
@@ -125,8 +122,7 @@ export const DreamIllustration: React.FC<DreamIllustrationProps> = ({
     }
   }, [manifest]);
 
-  const exactOverrideKey = `${String(zh || '').trim()}|${String(en || '').trim().toLowerCase()}`;
-  const overrideUrl = EXACT_OVERRIDES[exactOverrideKey];
+  const overrideUrl = getExactDictOverride(zh, en);
   const conceptKey = normalizeConceptKey(en, zh);
   const artHit = conceptKey && manifest?.map ? manifest.map[conceptKey] : undefined;
   const hasArt = Boolean(overrideUrl || artHit);

@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const { getExactDictOverride } = require('./dictOverrides');
 const BASE_URL = 'https://dresults-4f6ef.web.app';
 
 const MONTHS = {
@@ -413,7 +414,6 @@ async function fetchDictPreview(num4d, includeManifest = false) {
     const hit = shard[s.key] && shard[s.key][s.n];
     const meaningEn = (hit && hit[0]) || '—';
     const meaningZh = (hit && hit[1]) || (hit && hit[0]) || '—';
-    const exactOverride = `${String(hit?.[1] || '').trim()}|${String(hit?.[0] || '').trim().toLowerCase()}`;
     const conceptKey = normalizeConceptKey(hit?.[0], hit?.[1]);
     const artHit = manifest && manifest.map ? manifest.map[conceptKey] : null;
     const crop = artHit && manifest && manifest.crops ? manifest.crops[`${artHit[0]}:${artHit[1]}`] : null;
@@ -421,7 +421,7 @@ async function fetchDictPreview(num4d, includeManifest = false) {
       ...s,
       meaningEn,
       meaningZh,
-      overridePath: exactOverride === '金条|gold bar' ? '/images/dict-overrides/gold-bar-single.webp' : '',
+      overridePath: getExactDictOverride(hit?.[1], hit?.[0]),
       artHit,
       crop
     };
