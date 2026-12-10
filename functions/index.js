@@ -245,8 +245,8 @@ exports.shareOg = onRequest(
           ? `${opSummary ? `${opSummary}。` : ''}最近开出：${stats ? stats.lastDate : '—'}。点击查看完整历年开彩走势。`
           : `${opSummary ? `${opSummary}. ` : ''}Last hit: ${stats ? stats.lastDate : '—'}. Tap to inspect full 4D history.`;
 
-        const imageUrl = `${BASE_URL}/s/img/hist/${num}/${spec.slug}-v2.jpg?lang=${langKey}`;
-        const canonicalUrl = `${BASE_URL}/${langPrefix}s/hist/${num}/${spec.slug}-v2`;
+        const imageUrl = `${BASE_URL}/s/img/hist/${num}/${spec.slug}-v3.jpg?lang=${langKey}`;
+        const canonicalUrl = `${BASE_URL}/${langPrefix}s/hist/${num}/${spec.slug}-v3`;
         const redirectUrl = `${BASE_URL}/${langPrefix}4d-history/${num}?ops=${spec.ops.join(',')}&y=${spec.years}&m=${spec.mode}`;
 
         res.set('Content-Type', 'text/html; charset=utf-8');

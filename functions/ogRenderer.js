@@ -32,6 +32,7 @@ const {
 } = require('./ogData');
 
 const LOGO_CACHE = new Map();
+const RESIZED_LOGO_CACHE = new Map();
 
 function getLogoPng(opCode) {
   if (!LOGO_CACHE.has(opCode)) {
@@ -43,6 +44,32 @@ function getLogoPng(opCode) {
     }
   }
   return LOGO_CACHE.get(opCode);
+}
+
+async function getRoundedLogoBadgePng(opCode, size = 44) {
+  const cacheKey = `${opCode}:${size}`;
+  if (RESIZED_LOGO_CACHE.has(cacheKey)) {
+    return RESIZED_LOGO_CACHE.get(cacheKey);
+  }
+  const raw = getLogoPng(opCode);
+  if (!raw) return null;
+  try {
+    const resized = await sharp(raw)
+      .resize(size, size, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 1 } })
+      .png()
+      .toBuffer();
+    const mask = Buffer.from(
+      `<svg width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="${size}" height="${size}" rx="9" ry="9" fill="#FFFFFF"/></svg>`
+    );
+    const out = await sharp(resized)
+      .composite([{ input: mask, blend: 'dest-in' }])
+      .png()
+      .toBuffer();
+    RESIZED_LOGO_CACHE.set(cacheKey, out);
+    return out;
+  } catch {
+    return null;
+  }
 }
 
 function esc(str) {
@@ -425,13 +452,10 @@ async function renderHistoryOgJpg({ num, items, stats, isZh }) {
   const startX = 38;
   const colGap = 16;
   const dictColW = 269; // 4 * 269 + 3 * 16 = 1124 (x: 38..1162)
-  const dictCardTop = 104;
-  const dictCardH = 294;
-  const illSize = 192;
-  const illPadX = 38; // (269 - 192) / 2 ≈ 38.5
-
-  // Render 4 cropped Nanyang sprite illustrations in parallel
-  const illBuffers = await Promise.all(cols.map((it) => renderRoundedIllustPng(it, illSize)));
+  const dictCardTop = 102;
+  const dictCardH = 284;
+  const illSize = 184;
+  const illPadX = 42; // (269 - 184) / 2 ≈ 42.5
 
   const opCounts = (stats && Array.isArray(stats.opCounts) && stats.opCounts.length > 0)
     ? stats.opCounts
@@ -441,6 +465,13 @@ async function renderHistoryOgJpg({ num, items, stats, isZh }) {
         { code: 'T', count: 0 }
       ];
   const nCols = opCounts.length;
+  const logoSize = nCols >= 7 ? 44 : 48;
+
+  // Render 4 dictionary art crops & N operator logos in parallel
+  const [illBuffers, logoBuffers] = await Promise.all([
+    Promise.all(cols.map((it) => renderRoundedIllustPng(it, illSize))),
+    Promise.all(opCounts.map((entry) => getRoundedLogoBadgePng(entry.code, logoSize)))
+  ]);
   const years = stats && Number.isFinite(stats.years) ? stats.years : 0;
   const earliestYear = (stats && stats.earliestYear) || 1985;
   const currentYear = (stats && stats.currentYear) || 2026;
@@ -460,15 +491,16 @@ async function renderHistoryOgJpg({ num, items, stats, isZh }) {
 
   // Horizontal N-column table below the 4 illustrations
   const tableX = 38;
-  const tableY = 410;
+  const tableY = 398;
   const tableW = 1124;
-  const tableH = 136;
+  const tableH = 152;
   const colW = tableW / nCols;
-  const tableHeaderH = 48;
+  const tableHeaderH = 38;
+  const logoTopY = tableY + tableHeaderH + 9; // 445
 
   const useCompactName = nCols >= 7;
-  const nameFontSize = nCols >= 10 ? 16 : nCols >= 8 ? 18 : nCols >= 6 ? 20 : 22;
-  const countFontSize = nCols >= 10 ? 38 : nCols >= 8 ? 44 : nCols >= 6 ? 48 : 54;
+  const nameFontSize = nCols >= 10 ? 15 : nCols >= 8 ? 17 : nCols >= 6 ? 19 : 21;
+  const countFontSize = nCols >= 10 ? 40 : nCols >= 8 ? 44 : 50;
 
   const colSegmentsSvg = opCounts
     .map((entry, idx) => {
@@ -482,9 +514,10 @@ async function renderHistoryOgJpg({ num, items, stats, isZh }) {
       const opName = isZh ? labelObj.zh : labelObj.en;
       const isAlt = idx % 2 === 1;
       const hits = entry.count || 0;
+      const logoLeft = Math.round(centerX - logoSize / 2);
 
       const divHeader = idx > 0
-        ? `<line x1="${cx.toFixed(2)}" y1="${tableY + 10}" x2="${cx.toFixed(2)}" y2="${tableY + tableHeaderH - 8}" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>`
+        ? `<line x1="${cx.toFixed(2)}" y1="${tableY + 8}" x2="${cx.toFixed(2)}" y2="${tableY + tableHeaderH - 6}" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>`
         : '';
       const divBody = idx > 0
         ? `<line x1="${cx.toFixed(2)}" y1="${tableY + tableHeaderH}" x2="${cx.toFixed(2)}" y2="${tableY + tableH}" stroke="#E5DFD2" stroke-width="1.5"/>`
@@ -497,16 +530,13 @@ async function renderHistoryOgJpg({ num, items, stats, isZh }) {
           ? `<rect x="${cx.toFixed(2)}" y="${tableY + tableHeaderH}" width="${colW.toFixed(2)}" height="${tableH - tableHeaderH - 2}" fill="#FAF8F4"/>`
           : ''
       }
-      <rect x="${cx.toFixed(2)}" y="${tableY}" width="${colW.toFixed(2)}" height="6" fill="${meta.accentHex}"/>
+      <rect x="${cx.toFixed(2)}" y="${tableY}" width="${colW.toFixed(2)}" height="5" fill="${meta.accentHex}"/>
       ${divHeader}
       ${divBody}
-      <text x="${centerX.toFixed(2)}" y="${tableY + 34}" text-anchor="middle" font-family="${FONT_STACK}" font-size="${nameFontSize}" font-weight="800" fill="#FFFFFF">${esc(opName)}</text>
-      <text x="${centerX.toFixed(2)}" y="${tableY + tableHeaderH + (nCols <= 6 ? 56 : 62)}" text-anchor="middle" font-family="${MONO_STACK}" font-size="${countFontSize}" font-weight="800" fill="${hits > 0 ? '#0F1218' : '#9CA3AF'}">${hits}</text>
-      ${
-        nCols <= 6
-          ? `<text x="${centerX.toFixed(2)}" y="${tableY + tableHeaderH + 78}" text-anchor="middle" font-family="${FONT_STACK}" font-size="14" font-weight="700" fill="${hits > 0 ? '#6B7280' : '#B5B8BF'}">${isZh ? '开彩总数 (次)' : (hits === 1 ? 'Total Hit' : 'Total Hits')}</text>`
-          : ''
-      }`;
+      <text x="${centerX.toFixed(2)}" y="${tableY + 28}" text-anchor="middle" font-family="${FONT_STACK}" font-size="${nameFontSize}" font-weight="800" fill="#FFFFFF">${esc(opName)}</text>
+      <!-- Operator Logo Backing Frame Above Hit Count -->
+      <rect x="${logoLeft - 1}" y="${logoTopY - 1}" width="${logoSize + 2}" height="${logoSize + 2}" rx="10" fill="#FFFFFF" stroke="#D5CCB8" stroke-width="1.5"/>
+      <text x="${centerX.toFixed(2)}" y="${tableY + tableH - 16}" text-anchor="middle" font-family="${MONO_STACK}" font-size="${countFontSize}" font-weight="800" fill="${hits > 0 ? '#0F1218' : '#9CA3AF'}">${hits}</text>`;
     })
     .join('');
 
@@ -522,21 +552,21 @@ async function renderHistoryOgJpg({ num, items, stats, isZh }) {
   <rect x="24" y="14" width="1152" height="602" rx="22" fill="#FFFFFF" stroke="#E5DFD2" stroke-width="2"/>
 
   <!-- Header with Duration annotated cleanly in Main Title -->
-  <path d="M24 36 C24 23 36 14 50 14 L1150 14 C1164 14 1176 23 1176 36 L1176 94 L24 94 Z" fill="#0F1218"/>
-  <rect x="38" y="24" width="144" height="60" rx="14" fill="#C89B3C"/>
-  <text x="110" y="69" text-anchor="middle" font-family="${MONO_STACK}" font-size="44" font-weight="800" letter-spacing="3" fill="#0F1218">${esc(num)}</text>
-  <text x="200" y="52" font-family="${FONT_STACK}" font-size="30" font-weight="800" fill="#FFFFFF">${esc(
+  <path d="M24 36 C24 23 36 14 50 14 L1150 14 C1164 14 1176 23 1176 36 L1176 92 L24 92 Z" fill="#0F1218"/>
+  <rect x="38" y="23" width="144" height="58" rx="14" fill="#C89B3C"/>
+  <text x="110" y="67" text-anchor="middle" font-family="${MONO_STACK}" font-size="43" font-weight="800" letter-spacing="3" fill="#0F1218">${esc(num)}</text>
+  <text x="200" y="51" font-family="${FONT_STACK}" font-size="30" font-weight="800" fill="#FFFFFF">${esc(
     isZh
       ? `${num} · 历年开彩统计（${durationZh}）`
       : `4D History · ${num} (${durationEn})`
   )}</text>
-  <text x="200" y="80" font-family="${FONT_STACK}" font-size="18" font-weight="700" fill="#E6B958">${esc(
+  <text x="200" y="79" font-family="${FONT_STACK}" font-size="18" font-weight="700" fill="#E6B958">${esc(
     isZh
       ? `${modeZh} · 已选 ${nCols} 家机构 · 总计 ${totalHits} 次${lastDate !== '—' ? ` · 最近 ${lastDate}` : ''}`
       : `${modeEn} · ${nCols} Selected ${nCols === 1 ? 'Op' : 'Ops'} · ${totalHits} Hits${lastDate !== '—' ? ` · Last ${lastDate}` : ''}`
   )}</text>
 
-  <!-- Row 1: 4 Equal Illustrated Dictionary Columns (Matches 4D Dictionary fit) -->
+  <!-- Row 1: 4 Equal Illustrated Dictionary Columns -->
   ${cols
     .map((item, idx) => {
       const cx = startX + idx * (dictColW + colGap);
@@ -548,26 +578,26 @@ async function renderHistoryOgJpg({ num, items, stats, isZh }) {
       return `
       <g transform="translate(${cx}, ${dictCardTop})">
         <rect x="0" y="0" width="${dictColW}" height="${dictCardH}" rx="16" fill="#FAF8F4" stroke="#E5DFD2" stroke-width="2"/>
-        <circle cx="18" cy="20" r="6" fill="${item.dot}"/>
-        <text x="30" y="26" font-family="${FONT_STACK}" font-size="19" font-weight="800" fill="#111827">${esc(title)}</text>
-        <rect x="${dictColW - 68}" y="8" width="56" height="24" rx="7" fill="#0F1218"/>
-        <text x="${dictColW - 40}" y="25" text-anchor="middle" font-family="${MONO_STACK}" font-size="15" font-weight="800" fill="#E6B958">${esc(item.n)}</text>
+        <circle cx="18" cy="19" r="6" fill="${item.dot}"/>
+        <text x="30" y="25" font-family="${FONT_STACK}" font-size="19" font-weight="800" fill="#111827">${esc(title)}</text>
+        <rect x="${dictColW - 68}" y="7" width="56" height="24" rx="7" fill="#0F1218"/>
+        <text x="${dictColW - 40}" y="24" text-anchor="middle" font-family="${MONO_STACK}" font-size="15" font-weight="800" fill="#E6B958">${esc(item.n)}</text>
 
-        <rect x="${illPadX}" y="38" width="${illSize}" height="${illSize}" rx="12" fill="#F3EAD3" stroke="#E6DCC6" stroke-width="1.5"/>
+        <rect x="${illPadX}" y="36" width="${illSize}" height="${illSize}" rx="12" fill="#F3EAD3" stroke="#E6DCC6" stroke-width="1.5"/>
         ${
           !hasIll
-            ? `<text x="${dictColW / 2}" y="142" text-anchor="middle" font-family="${MONO_STACK}" font-size="36" font-weight="800" fill="#9A7020">${esc(item.n)}</text>`
+            ? `<text x="${dictColW / 2}" y="138" text-anchor="middle" font-family="${MONO_STACK}" font-size="36" font-weight="800" fill="#9A7020">${esc(item.n)}</text>`
             : ''
         }
 
-        <line x1="14" y1="238" x2="${dictColW - 14}" y2="238" stroke="#E5DFD2" stroke-width="1.5"/>
-        <text x="${dictColW / 2}" y="265" text-anchor="middle" font-family="${FONT_STACK}" font-size="${primaryLines.length > 1 ? 19 : 22}" font-weight="800" fill="#0F1218">${esc(primaryLines[0])}</text>
-        ${primaryLines[1] ? `<text x="${dictColW / 2}" y="286" text-anchor="middle" font-family="${FONT_STACK}" font-size="18" font-weight="800" fill="#0F1218">${esc(primaryLines[1])}</text>` : `<text x="${dictColW / 2}" y="286" text-anchor="middle" font-family="${FONT_STACK}" font-size="14" font-weight="600" fill="#6B7280">${esc(subLines[0] || '')}</text>`}
+        <line x1="14" y1="228" x2="${dictColW - 14}" y2="228" stroke="#E5DFD2" stroke-width="1.5"/>
+        <text x="${dictColW / 2}" y="255" text-anchor="middle" font-family="${FONT_STACK}" font-size="${primaryLines.length > 1 ? 19 : 21}" font-weight="800" fill="#0F1218">${esc(primaryLines[0])}</text>
+        ${primaryLines[1] ? `<text x="${dictColW / 2}" y="276" text-anchor="middle" font-family="${FONT_STACK}" font-size="18" font-weight="800" fill="#0F1218">${esc(primaryLines[1])}</text>` : `<text x="${dictColW / 2}" y="276" text-anchor="middle" font-family="${FONT_STACK}" font-size="14" font-weight="600" fill="#6B7280">${esc(subLines[0] || '')}</text>`}
       </g>`;
     })
     .join('')}
 
-  <!-- Row 2: Horizontal N-Column Operator Total Hits Table -->
+  <!-- Row 2: Horizontal N-Column Operator Logo + Total Hits Table -->
   <g clip-path="url(#histTableClip)">
     <rect x="${tableX}" y="${tableY}" width="${tableW}" height="${tableH}" fill="#FFFFFF"/>
     <rect x="${tableX}" y="${tableY}" width="${tableW}" height="${tableHeaderH}" fill="#0F1218"/>
@@ -576,17 +606,27 @@ async function renderHistoryOgJpg({ num, items, stats, isZh }) {
   <rect x="${tableX}" y="${tableY}" width="${tableW}" height="${tableH}" rx="16" fill="none" stroke="#D5CCB8" stroke-width="2"/>
 
   <!-- Footer -->
-  <rect x="38" y="558" width="1124" height="44" rx="12" fill="#0F1218"/>
-  <polygon points="66,568 69,577 78,580 69,583 66,592 63,583 54,580 63,577" fill="#E6B958"/>
-  <text x="90" y="587" font-family="${FONT_STACK}" font-size="19" font-weight="800" fill="#E6B958">${isZh ? '4D星耀 · 万字图解 &amp; 42年历年开彩数据库' : '4DNova · Illustrated 4D Dictionary &amp; 42-Year History'}</text>
-  <text x="1142" y="587" text-anchor="end" font-family="${MONO_STACK}" font-size="18" font-weight="700" fill="#D1D5DB">dresults-4f6ef.web.app</text>
+  <rect x="38" y="560" width="1124" height="42" rx="12" fill="#0F1218"/>
+  <polygon points="66,569 69,578 78,581 69,584 66,593 63,584 54,581 63,578" fill="#E6B958"/>
+  <text x="90" y="588" font-family="${FONT_STACK}" font-size="19" font-weight="800" fill="#E6B958">${isZh ? '4D星耀 · 万字图解 &amp; 42年历年开彩数据库' : '4DNova · Illustrated 4D Dictionary &amp; 42-Year History'}</text>
+  <text x="1142" y="588" text-anchor="end" font-family="${MONO_STACK}" font-size="18" font-weight="700" fill="#D1D5DB">dresults-4f6ef.web.app</text>
 </svg>`;
 
   const composites = [];
   for (let idx = 0; idx < cols.length; idx += 1) {
     if (illBuffers[idx]) {
       const cx = startX + idx * (dictColW + colGap) + illPadX;
-      composites.push({ input: illBuffers[idx], top: dictCardTop + 38, left: cx });
+      composites.push({ input: illBuffers[idx], top: dictCardTop + 36, left: cx });
+    }
+  }
+  for (let idx = 0; idx < opCounts.length; idx += 1) {
+    if (logoBuffers[idx]) {
+      const centerX = tableX + idx * colW + colW / 2;
+      composites.push({
+        input: logoBuffers[idx],
+        top: logoTopY,
+        left: Math.round(centerX - logoSize / 2)
+      });
     }
   }
 
