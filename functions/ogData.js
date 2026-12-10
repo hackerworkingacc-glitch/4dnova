@@ -10,6 +10,10 @@ const DAYS_ZH = ['日', '一', '二', '三', '四', '五', '六'];
 const OP_CODES = ['M', 'D', 'T', 'K', 'B', 'W', 'S', 'G', 'N', 'P', 'H'];
 const TIERS = ['1st', '2nd', '3rd', 'Special', 'Consolation'];
 
+let manifestPromise = null;
+let datesPromise = null;
+const sheetBufferCache = new Map();
+
 const OP_META = {
   M: {
     code: 'M',
@@ -311,10 +315,69 @@ async function fetchOperatorResult(db, opCode, requestedIsoDate) {
   };
 }
 
-async function fetchDictPreview(num4d) {
-  if (!/^\d{4}$/.test(num4d)) return [];
-  const shard = await fetchJsonSafe(`${BASE_URL}/data/dict-4d/${num4d.slice(-2)}.json`);
-  if (!shard) return [];
+async function fetchBufferSafe(url) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    return Buffer.from(await res.arrayBuffer());
+  } catch {
+    return null;
+  }
+}
+
+function getArtManifestCached() {
+  if (!manifestPromise) {
+    manifestPromise = fetchJsonSafe(`${BASE_URL}/data/dict-art-manifest.json`).then((m) => {
+      if (!m) manifestPromise = null;
+      return m;
+    });
+  }
+  return manifestPromise;
+}
+
+function getHistoryDatesCached() {
+  if (!datesPromise) {
+    datesPromise = fetchJsonSafe(`${BASE_URL}/data/history/dates.json`).then((d) => {
+      if (!d) datesPromise = null;
+      return d;
+    });
+  }
+  return datesPromise;
+}
+
+function getSheetBufferCached(sheetId) {
+  if (!sheetBufferCache.has(sheetId)) {
+    // Cap memory cache cleanly at 60 sheets (~6 MB) inside the container
+    if (sheetBufferCache.size >= 60) {
+      const firstKey = sheetBufferCache.keys().next().value;
+      if (firstKey) sheetBufferCache.delete(firstKey);
+    }
+    sheetBufferCache.set(
+      sheetId,
+      fetchBufferSafe(`${BASE_URL}/images/dict-sheets/${sheetId}.webp`).then((buf) => {
+        if (!buf) sheetBufferCache.delete(sheetId);
+        return buf;
+      })
+    );
+  }
+  return sheetBufferCache.get(sheetId);
+}
+
+function normalizeConceptKey(en = '', zh = '') {
+  const cleanZh = String(zh || '').trim().replace(/\s+/g, '');
+  if (cleanZh && cleanZh !== '—' && cleanZh !== '-') return `zh:${cleanZh}`;
+  const cleanEn = String(en || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (cleanEn && cleanEn !== '—' && cleanEn !== '-') return `en:${cleanEn}`;
+  return '';
+}
+
+async function fetchDictPreview(num4d, includeManifest = false) {
+  if (!/^\d{4}$/.test(num4d)) return { items: [], manifest: null };
+  const [shard, manifest] = await Promise.all([
+    fetchJsonSafe(`${BASE_URL}/data/dict-4d/${num4d.slice(-2)}.json`),
+    includeManifest ? getArtManifestCached() : Promise.resolve(null)
+  ]);
+  if (!shard) return { items: [], manifest };
 
   const sources = [
     { key: 'magnum', en: 'Magnum', zh: '万能', dot: '#FACC15', n: num4d },
@@ -323,14 +386,25 @@ async function fetchDictPreview(num4d) {
     { key: 'tpk', en: 'TPK 3D', zh: '大伯公 3D', dot: '#D97706', n: num4d.slice(1) }
   ];
 
-  return sources.map((s) => {
+  const items = sources.map((s) => {
     const hit = shard[s.key] && shard[s.key][s.n];
+    const meaningEn = (hit && hit[0]) || '—';
+    const meaningZh = (hit && hit[1]) || (hit && hit[0]) || '—';
+    const exactOverride = `${String(hit?.[1] || '').trim()}|${String(hit?.[0] || '').trim().toLowerCase()}`;
+    const conceptKey = normalizeConceptKey(hit?.[0], hit?.[1]);
+    const artHit = manifest && manifest.map ? manifest.map[conceptKey] : null;
+    const crop = artHit && manifest && manifest.crops ? manifest.crops[`${artHit[0]}:${artHit[1]}`] : null;
     return {
       ...s,
-      meaningEn: (hit && hit[0]) || '—',
-      meaningZh: (hit && hit[1]) || (hit && hit[0]) || '—'
+      meaningEn,
+      meaningZh,
+      overridePath: exactOverride === '金条|gold bar' ? '/images/dict-overrides/gold-bar-single.webp' : '',
+      artHit,
+      crop
     };
   });
+
+  return { items, manifest };
 }
 
 function canonicalKey(num4d) {
@@ -352,7 +426,7 @@ async function fetchHistoryPreview(num4d) {
   const shardFile = `s${String(shardForCanonical(canon)).padStart(2, '0')}.json`;
 
   const [meta, shardMap] = await Promise.all([
-    fetchJsonSafe(`${BASE_URL}/data/history/dates.json`),
+    getHistoryDatesCached(),
     fetchJsonSafe(`${BASE_URL}/data/history/${shardFile}`)
   ]);
   if (!meta || !shardMap) return null;
@@ -364,6 +438,8 @@ async function fetchHistoryPreview(num4d) {
   let boxTotal = 0;
   let lastDate = '';
   let lastOp = '';
+  const byOp = {};
+  for (const c of OP_CODES) byOp[c] = 0;
 
   for (const tuple of rows) {
     const [opIdx, dateIdx, drawnNum, tierIdx] = tuple;
@@ -373,6 +449,7 @@ async function fetchHistoryPreview(num4d) {
     boxTotal += 1;
     if (drawnNum === num4d) {
       straightTotal += 1;
+      byOp[op] = (byOp[op] || 0) + 1;
       if (tier === '1st' || tier === '2nd' || tier === '3rd') {
         straightTop3 += 1;
       }
@@ -389,7 +466,8 @@ async function fetchHistoryPreview(num4d) {
     straightTop3,
     boxTotal,
     lastDate: lastDate || '—',
-    lastOpMeta: lastOp ? OP_META[lastOp] : null
+    lastOpMeta: lastOp ? OP_META[lastOp] : null,
+    byOp
   };
 }
 
@@ -400,5 +478,7 @@ module.exports = {
   formatDisplayDate,
   fetchOperatorResult,
   fetchDictPreview,
-  fetchHistoryPreview
+  fetchHistoryPreview,
+  fetchBufferSafe,
+  getSheetBufferCached
 };

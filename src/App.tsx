@@ -2,15 +2,13 @@ import React, { Suspense, lazy, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
 import { NotesProvider } from './context/NotesContext';
+import { LiveResultsPage } from './pages/LiveResultsPage';
 import { Navbar } from './components/Navbar';
 import { LiveNoteMatchBanner } from './components/LiveNoteMatchBanner';
 import { Footer } from './components/Footer';
 
 const AddToHomeModal = lazy(() =>
   import('./components/AddToHomeModal').then((m) => ({ default: m.AddToHomeModal }))
-);
-const LiveResultsPage = lazy(() =>
-  import('./pages/LiveResultsPage').then((m) => ({ default: m.LiveResultsPage }))
 );
 const PastResultsPage = lazy(() =>
   import('./pages/PastResultsPage').then((m) => ({ default: m.PastResultsPage }))

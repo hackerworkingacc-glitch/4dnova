@@ -15,14 +15,7 @@ import {
   pullVaultState,
   syncNotebookToCloud
 } from '../utils/notesCloudSync.ts';
-import {
-  signInWithGooglePopupOrRedirect,
-  signOutGoogleUser,
-  subscribeGoogleAuth,
-  subscribeLiveDraw,
-  type LiveDrawFirestoreDoc,
-  type LiveRegion
-} from '../lib/firebase.ts';
+import type { LiveDrawFirestoreDoc, LiveRegion } from '../lib/firebase.ts';
 import {
   formatNeutralMatchMessage,
   matchNotesAgainstLiveDoc,
@@ -269,36 +262,39 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     let unsub: (() => void) | null = null;
     let cancelled = false;
-    void subscribeGoogleAuth(async (user) => {
-      if (cancelled || !user || linkingGoogleRef.current) return;
-      if (localLoadPromiseRef.current) {
-        await localLoadPromiseRef.current;
-      }
-      if (cancelled || linkingGoogleRef.current) return;
-      if (stateRef.current.meta.google?.uid === user.uid) return;
-      try {
-        const gRemote = await pullGoogleUserState(user.uid);
+    void import('../lib/firebase.ts').then(({ subscribeGoogleAuth }) => {
+      if (cancelled) return;
+      void subscribeGoogleAuth(async (user) => {
+        if (cancelled || !user || linkingGoogleRef.current) return;
+        if (localLoadPromiseRef.current) {
+          await localLoadPromiseRef.current;
+        }
         if (cancelled || linkingGoogleRef.current) return;
-        const latest = stateRef.current;
-        let next = gRemote ? mergeNotebookStates(latest, gRemote) : { ...latest };
-        next = {
-          ...next,
-          meta: {
-            ...next.meta,
-            backupAcked: true,
-            google: user
-          }
-        };
-        stateRef.current = next;
-        setState(next);
-        await saveDualNotebook(next);
-        await syncNotebookToCloud(next);
-      } catch {
-        setSyncError('sync_failed');
-      }
-    }).then((fn) => {
-      if (cancelled) fn();
-      else unsub = fn;
+        if (stateRef.current.meta.google?.uid === user.uid) return;
+        try {
+          const gRemote = await pullGoogleUserState(user.uid);
+          if (cancelled || linkingGoogleRef.current) return;
+          const latest = stateRef.current;
+          let next = gRemote ? mergeNotebookStates(latest, gRemote) : { ...latest };
+          next = {
+            ...next,
+            meta: {
+              ...next.meta,
+              backupAcked: true,
+              google: user
+            }
+          };
+          stateRef.current = next;
+          setState(next);
+          await saveDualNotebook(next);
+          await syncNotebookToCloud(next);
+        } catch {
+          setSyncError('sync_failed');
+        }
+      }).then((fn) => {
+        if (cancelled) fn();
+        else unsub = fn;
+      });
     });
 
     return () => {
@@ -363,20 +359,26 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setUnackedMatches([]);
       return;
     }
-    const unsubs = REGIONS.map((region) =>
-      subscribeLiveDraw(
-        region,
-        (docData) => {
-          docsByRegionRef.current[region] = docData;
-          recomputeMatches();
-        },
-        () => {
-          // Non-fatal: match silently waits for next successful connection
-        }
-      )
-    );
-    recomputeMatches();
+    let cancelled = false;
+    let unsubs: (() => void)[] = [];
+    void import('../lib/firebase.ts').then(({ subscribeLiveDraw }) => {
+      if (cancelled) return;
+      unsubs = REGIONS.map((region) =>
+        subscribeLiveDraw(
+          region,
+          (docData) => {
+            docsByRegionRef.current[region] = docData;
+            recomputeMatches();
+          },
+          () => {
+            // Non-fatal: match silently waits for next successful connection
+          }
+        )
+      );
+      recomputeMatches();
+    });
     return () => {
+      cancelled = true;
       for (const u of unsubs) u();
     };
   }, [hasFourDigitNote, recomputeMatches]);
@@ -563,6 +565,7 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setSyncing(true);
     setSyncError(null);
     try {
+      const { signInWithGooglePopupOrRedirect } = await import('../lib/firebase.ts');
       const user = await signInWithGooglePopupOrRedirect();
       if (!user) return;
       let remote: NotebookState | null = null;
@@ -605,6 +608,7 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   const unlinkGoogle = useCallback(async () => {
+    const { signOutGoogleUser } = await import('../lib/firebase.ts');
     await signOutGoogleUser();
     const { google: _removed, ...restMeta } = stateRef.current.meta;
     const next: NotebookState = {

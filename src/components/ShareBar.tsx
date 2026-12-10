@@ -7,6 +7,7 @@ import {
   Check,
   X as CloseIcon,
   BookmarkPlus,
+  ChevronLeft,
   ChevronRight
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -87,9 +88,28 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
   });
   const [savedNotesMap, setSavedNotesMap] = useState<Record<string, string>>({});
   const [urlCopied, setUrlCopied] = useState(false);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
   const socialRowRef = useRef<HTMLDivElement>(null);
   const flashTimerRef = useRef<number | null>(null);
   const urlCopiedTimerRef = useRef<number | null>(null);
+
+  const syncScrollArrows = () => {
+    const el = socialRowRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const raf = window.requestAnimationFrame(syncScrollArrows);
+    window.addEventListener('resize', syncScrollArrows);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener('resize', syncScrollArrows);
+    };
+  }, [open, saveToNote]);
 
   useEffect(() => {
     return () => {
@@ -275,7 +295,8 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                   <div className="relative">
                     <div
                       ref={socialRowRef}
-                      className="flex items-start gap-4 overflow-x-auto py-1 pr-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                      onScroll={syncScrollArrows}
+                      className="flex items-start gap-4 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                     >
                       {saveToNote && (
                         savedNoteId ? (
@@ -384,16 +405,31 @@ export const ShareMenuButton: React.FC<ShareMenuButtonProps> = ({
                       )}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        socialRowRef.current?.scrollBy({ left: 160, behavior: 'smooth' });
-                      }}
-                      aria-label={t('Scroll more platforms', '查看更多分享平台')}
-                      className="absolute top-2.5 right-0 flex h-8 w-8 items-center justify-center rounded-full border border-[#E5DFD2] bg-white/95 text-[#374151] shadow-md transition hover:bg-[#FAF8F4]"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </button>
+                    {canScrollLeft && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          socialRowRef.current?.scrollBy({ left: -160, behavior: 'smooth' });
+                        }}
+                        aria-label={t('Scroll left', '向左滚动')}
+                        className="absolute top-2.5 left-0 flex h-8 w-8 items-center justify-center rounded-full border border-[#E5DFD2] bg-white/95 text-[#374151] shadow-md transition hover:bg-[#FAF8F4]"
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                      </button>
+                    )}
+
+                    {canScrollRight && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          socialRowRef.current?.scrollBy({ left: 160, behavior: 'smooth' });
+                        }}
+                        aria-label={t('Scroll right', '查看更多分享平台')}
+                        className="absolute top-2.5 right-0 flex h-8 w-8 items-center justify-center rounded-full border border-[#E5DFD2] bg-white/95 text-[#374151] shadow-md transition hover:bg-[#FAF8F4]"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
 

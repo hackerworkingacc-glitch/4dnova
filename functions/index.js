@@ -116,8 +116,11 @@ exports.shareOg = onRequest(
       const imgDictMatch = stripped.match(/^\/img\/dict\/(\d{4})\.jpg$/);
       if (imgDictMatch) {
         const num = imgDictMatch[1];
-        const items = await fetchDictPreview(num);
-        const buf = await renderDictOgJpg({ num, items, isZh });
+        const [dictRes, stats] = await Promise.all([
+          fetchDictPreview(num, true),
+          fetchHistoryPreview(num)
+        ]);
+        const buf = await renderDictOgJpg({ num, items: dictRes.items, stats, isZh });
         res.set('Content-Type', 'image/jpeg');
         res.set('Cache-Control', 'public, max-age=600, s-maxage=86400');
         res.status(200).send(buf);
@@ -182,7 +185,7 @@ exports.shareOg = onRequest(
       const pageDictMatch = stripped.match(/^\/dict\/(\d{4})$/);
       if (pageDictMatch) {
         const num = pageDictMatch[1];
-        const items = await fetchDictPreview(num);
+        const { items } = await fetchDictPreview(num, false);
         const topMeaning = items
           .map((it) => `${isZh ? it.zh : it.en}: ${isZh ? it.meaningZh : it.meaningEn}`)
           .slice(0, 2)

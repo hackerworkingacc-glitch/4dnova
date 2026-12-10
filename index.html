@@ -43,7 +43,40 @@
     />
   </head>
   <body class="bg-[#F7F5F0] text-[#111827] antialiased selection:bg-[#C89B3C]/20 selection:text-[#4A3C22]">
-    <div id="root"></div>
+    <div id="root">
+      <style>
+        @keyframes _4dS{0%,100%{opacity:1}50%{opacity:.5}}
+        ._4d-sk{animation:_4dS 1.4s ease-in-out infinite}
+        ._4d-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+        @media(min-width:768px){._4d-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+      </style>
+      <div style="min-height:100vh;background:#F7F5F0;font-family:'Plus Jakarta Sans','Noto Sans SC',system-ui,sans-serif">
+        <header style="height:56px;background:#0F1218;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;padding:0 16px">
+          <div style="max-width:1200px;width:100%;margin:0 auto;display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#C89B3C,#E4C16D);display:flex;align-items:center;justify-content:center;color:#0F1218;font-weight:800;font-size:12px">4D</div>
+              <span style="color:#FFFFFF;font-weight:800;font-size:15px;letter-spacing:-0.01em">4DNova</span>
+            </div>
+            <div class="_4d-sk" style="width:84px;height:28px;border-radius:999px;background:rgba(255,255,255,0.08)"></div>
+          </div>
+        </header>
+        <div style="height:44px;background:#FFFFFF;border-bottom:1px solid #E5DFD2"></div>
+        <main style="max-width:1200px;margin:0 auto;padding:16px">
+          <div class="_4d-sk" style="height:52px;background:#FFFFFF;border:1px solid #E5DFD2;border-radius:14px"></div>
+          <div class="_4d-grid">
+            <div class="_4d-sk" style="height:260px;background:#FFFFFF;border:1px solid #E5DFD2;border-radius:16px;overflow:hidden">
+              <div style="height:44px;background:#0F1218"></div>
+            </div>
+            <div class="_4d-sk" style="height:260px;background:#FFFFFF;border:1px solid #E5DFD2;border-radius:16px;overflow:hidden">
+              <div style="height:44px;background:#0F1218"></div>
+            </div>
+            <div class="_4d-sk" style="height:260px;background:#FFFFFF;border:1px solid #E5DFD2;border-radius:16px;overflow:hidden">
+              <div style="height:44px;background:#0F1218"></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

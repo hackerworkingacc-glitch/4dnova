@@ -14,7 +14,7 @@ import {
   type SpecialDrawEntry
 } from '../utils/drawSchedule';
 import { loadSpecialDraws } from '../utils/staticData';
-import { subscribeLiveDraw, type LiveRegion, type LiveDrawFirestoreDoc } from '../lib/firebase';
+import type { LiveRegion, LiveDrawFirestoreDoc } from '../lib/firebase';
 import type {
   WestFeedData,
   EastFeedData,
@@ -348,44 +348,50 @@ export const LiveResultsPage: React.FC<LiveResultsPageProps> = ({ region }) => {
     [applyIncomingFeed]
   );
 
-  // Single shared set of 4 Firestore listeners (zero duplicate 5th listener and zero churn on tab switch)
+  // Single shared set of 4 Firestore listeners (loaded lazily so static feed paints first without waiting for Firebase SDK)
   useEffect(() => {
+    let cancelled = false;
+    let unsubs: (() => void)[] = [];
     const regions: Region[] = ['west', 'east', 'sg', 'cambodia'];
-    const unsubs = regions.map((r) =>
-      subscribeLiveDraw(
-        r,
-        (docData) => {
-          firestoreDocsRef.current[r] = docData;
-          let active = false;
-          if (docData?.payloadEn) {
-            try {
-              const parsed = JSON.parse(docData.payloadEn) as Record<string, { LS?: string }>;
-              active = REGION_OPS[r].some((code) => parsed?.[code]?.LS === '1');
-            } catch {
+    void import('../lib/firebase').then(({ subscribeLiveDraw }) => {
+      if (cancelled) return;
+      unsubs = regions.map((r) =>
+        subscribeLiveDraw(
+          r,
+          (docData) => {
+            firestoreDocsRef.current[r] = docData;
+            let active = false;
+            if (docData?.payloadEn) {
+              try {
+                const parsed = JSON.parse(docData.payloadEn) as Record<string, { LS?: string }>;
+                active = REGION_OPS[r].some((code) => parsed?.[code]?.LS === '1');
+              } catch {
+                active = Boolean(docData?.isLive);
+              }
+            } else {
               active = Boolean(docData?.isLive);
             }
-          } else {
-            active = Boolean(docData?.isLive);
-          }
-          setLiveRegions((prev) => (prev[r] === active ? prev : { ...prev, [r]: active }));
+            setLiveRegions((prev) => (prev[r] === active ? prev : { ...prev, [r]: active }));
 
-          if (r === regionRef.current) {
-            const ok = applyDocForRegion(r, docData);
-            if (!ok) {
+            if (r === regionRef.current) {
+              const ok = applyDocForRegion(r, docData);
+              if (!ok) {
+                firestoreActiveRef.current = false;
+                void fetchFeed(false, r);
+              }
+            }
+          },
+          () => {
+            if (r === regionRef.current) {
               firestoreActiveRef.current = false;
               void fetchFeed(false, r);
             }
           }
-        },
-        () => {
-          if (r === regionRef.current) {
-            firestoreActiveRef.current = false;
-            void fetchFeed(false, r);
-          }
-        }
-      )
-    );
+        )
+      );
+    });
     return () => {
+      cancelled = true;
       unsubs.forEach((u) => u());
     };
   }, [applyDocForRegion, fetchFeed]);
