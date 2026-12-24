@@ -1,10 +1,10 @@
 {
   "earliestDate": "1985-05-04",
-  "latestDate": "2026-12-23",
-  "drawDays": 8204,
-  "pastPageDays": 8204,
-  "operatorDraws": 44146,
-  "winningRecords": 1010776,
+  "latestDate": "2026-12-24",
+  "drawDays": 8205,
+  "pastPageDays": 8205,
+  "operatorDraws": 44148,
+  "winningRecords": 1010822,
   "shardCount": 64,
-  "updatedAt": "2026-12-23T20:31:39.668Z"
+  "updatedAt": "2026-12-24T13:52:00.273Z"
 }
